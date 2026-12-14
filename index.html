@@ -1,7 +1,7 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <script>
 /* Self-update stub: BUILD is this file's version. A newer downloaded copy (Settings > App update) runs instead. */
-var BUILD=341;
+var BUILD=342;
 (function(){
   if(window.__ovr)return;
   try{
@@ -1250,6 +1250,7 @@ header.brand .zoomctl{justify-content:center}
     <div class="sbar"><button type="button" class="btn small" id="si-x" aria-label="Back to party">&larr;</button><b id="si-who">Select Items</b><input id="si-q" type="search" placeholder="Search dish" autocomplete="off" aria-label="Search dish"></div>
     <div class="si-top"><button type="button" class="btn" id="si-item">+ Item</button><button type="button" class="btn" id="si-hold">HOLD</button><button type="button" class="btn" id="si-parcel">Parcel</button><button type="button" class="btn" id="si-rapido">Rapido</button><button type="button" class="btn" id="si-dc">Disc / Svc</button><button type="button" class="btn" id="si-est">Estimate</button></div>
     <div class="bdrow"><span>Bill date &amp; time</span><input type="date" class="bd-in" aria-label="Bill date"><input type="time" class="bt-in" aria-label="Bill time" style="flex:0 0 7.6rem"><button type="button" class="btn small bd-now">Today</button></div>
+    <div id="si-rnd" hidden style="display:flex;gap:8px;align-items:center;padding:8px max(12px,env(safe-area-inset-right,0px)) 0 max(12px,env(safe-area-inset-left,0px));font-weight:700;flex:none"><span>Add to round</span><select id="si-rndsel" aria-label="Add this order to a delivery round" style="flex:1;min-width:0"></select></div>
     <div class="si-extra" id="si-ci" hidden><input id="si-cn" type="text" placeholder="Item name" autocomplete="off" aria-label="Custom item name"><input id="si-cr" type="number" inputmode="decimal" min="0" placeholder="Rate" style="max-width:5.5rem" aria-label="Custom item rate"><input id="si-cq" type="number" inputmode="numeric" min="1" step="1" value="1" placeholder="Qty" style="max-width:4.5rem" aria-label="Custom item quantity"><button type="button" class="btn small primary" id="si-cadd">Add</button></div>
     <div class="si-extra" id="si-dcp" hidden style="display:grid;gap:8px"><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><b style="min-width:4.8rem">Discount</b><div class="seg" id="si-dtype" role="group" aria-label="Discount type"><button type="button" data-t="amt" aria-pressed="true">&#8377;</button><button type="button" data-t="pct" aria-pressed="false">%</button></div><input id="si-dv" type="number" inputmode="decimal" min="0" placeholder="0" style="max-width:6rem" aria-label="Discount"></div><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><b style="min-width:4.8rem">Service &#8377;</b><input id="si-sv" type="number" inputmode="decimal" min="0" placeholder="0" style="max-width:6rem" aria-label="Service charge"><button type="button" class="btn small" data-sp5="5">5%</button><button type="button" class="btn small" data-sp5="10">10%</button></div><button type="button" class="btn small primary" id="si-dcok">Set</button></div>
     <div class="si-extra" id="si-rp" hidden><label for="si-rpv" style="margin:0">Rapido &#8377;</label><input id="si-rpv" type="number" inputmode="decimal" min="0" placeholder="0" style="max-width:6rem"><button type="button" class="btn small primary" id="si-rpok">Set</button></div>
@@ -1280,6 +1281,11 @@ var SHOP_NAME='North Indian HR 12 Dhaba', SHOP_MOB='9050071223';
 var OM=(location.hash==='#order'),ORDER_URL='https://claude.ai/artifact/EGirUEGSq3Y5sRgwgFrBuQ#order';
 var DLVKEY='hr12-dhaba-delivery-v1',DELIVERY_NAME='Mr Ramesh', DELIVERY_MOB='9818874818';
 try{var _d=JSON.parse(localStorage.getItem(DLVKEY)||'null');if(_d&&_d.n&&_d.m){DELIVERY_NAME=_d.n;DELIVERY_MOB=_d.m;}}catch(e){}
+var DBXK='hr12-dhaba-dboys-v1',DBX=[];
+try{var _x=localStorage.getItem(DBXK);DBX=_x===null?[{n:'Arvind Yadav',m:'7988120864'}]:(JSON.parse(_x)||[]);if(_x===null)localStorage.setItem(DBXK,JSON.stringify(DBX));}catch(e){}
+function dbSaveX(){try{localStorage.setItem(DBXK,JSON.stringify(DBX));}catch(e){}}
+function dboys(){var a=[{n:(DELIVERY_NAME||'Delivery boy'),m:DELIVERY_MOB}];DBX.forEach(function(x){if(x&&x.n&&x.n!==a[0].n)a.push(x);});return a;}
+function dbFind(nm){var l=dboys();for(var i=0;i<l.length;i++)if(l[i].n.toLowerCase()===String(nm||'').trim().toLowerCase())return l[i];return null;}
 var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});};
 var r2=function(n){return Math.round((n+Number.EPSILON)*100)/100;};
 var num=function(v){var n=parseFloat(v);return isFinite(n)&&n>0?n:0;};
@@ -4343,15 +4349,17 @@ function closeSale(){SALE.open=false;SALE.editing=false;$('#si-x').innerHTML='&l
 document.addEventListener('click',function(e){var nb=e.target.closest&&e.target.closest('.nav button');if(nb&&SALE.open&&!$('#sale').hidden){closeSale();}},true);
 function salePartyShow(){SALE.step='p';SALE.po=S.ot||'delivery';$('#sale-p').hidden=false;$('#sale-i').hidden=true;$('#sp-form').hidden=true;syncDateRows();renderParty();}
 function rndOpts(){
-  var sel=$('#sp-rndsel');if(!sel)return;var cur=SALE.rnd||'',t=dateKey(),h='<option value="">No round</option>';
+  var cur=SALE.rnd||'',t=dateKey(),h='<option value="">No round</option>';
   DR.list.filter(function(r){return r.d===t;}).sort(function(a,b){return a.no-b.no;}).forEach(function(r){h+='<option value="'+esc(r.id)+'">Round '+r.no+' \u00b7 '+esc(r.boy||'Delivery boy')+'</option>';});
-  h+='<option value="new:D">+ New round \u00b7 '+esc(DELIVERY_NAME||'Delivery boy')+'</option><option value="new:S">+ New round \u00b7 Self</option>';
-  sel.innerHTML=h;sel.value=cur;if(sel.value!==cur){sel.value='';SALE.rnd='';}
+  dboys().forEach(function(x,i){h+='<option value="new:D'+i+'">+ New round \u00b7 '+esc(x.n)+'</option>';});
+  h+='<option value="new:S">+ New round \u00b7 Self</option>';
+  ['#sp-rndsel','#si-rndsel'].forEach(function(q){var sel=$(q);if(!sel)return;sel.innerHTML=h;sel.value=cur;if(sel.value!==cur){sel.value='';SALE.rnd='';}});
+  var w=$('#si-rnd');if(w)w.hidden=(S.ot||SALE.po||'delivery')!=='delivery';
 }
 function rndAttach(rec){
   var v=SALE.rnd;SALE.rnd='';if(!v||billOt(rec)!=='delivery')return;
   var r=null;
-  if(v.indexOf('new:')===0){var no=1;DR.list.forEach(function(x){if(x.d===rec.d&&x.no>=no)no=x.no+1;});r={id:'r'+Date.now().toString(36),d:rec.d,no:no,boy:v==='new:S'?'Self':(DELIVERY_NAME||'').trim(),bills:[],ts:Date.now()};DR.list.push(r);}
+  if(v.indexOf('new:')===0){var no=1;DR.list.forEach(function(x){if(x.d===rec.d&&x.no>=no)no=x.no+1;});r={id:'r'+Date.now().toString(36),d:rec.d,no:no,boy:v==='new:S'?'Self':((dboys()[parseInt(v.slice(5),10)||0]||{}).n||DELIVERY_NAME||'').trim(),bills:[],ts:Date.now()};DR.list.push(r);}
   else r=DR.list.filter(function(x){return x.id===v;})[0];
   if(!r)return;if(r.bills.indexOf(rec.id)<0)r.bills.push(rec.id);drSave();try{drRender();}catch(e){}
   say('Added to Round '+r.no+' \u00b7 '+(r.boy||'Delivery boy'));
@@ -4366,7 +4374,8 @@ function syncParty(){
 $('#sp-ot').addEventListener('click',function(e){var b=e.target.closest('button[data-o]');if(!b)return;var o=b.getAttribute('data-o');
   if(o==='walk'){setOt('walk');saleItems();return;}
   SALE.po=o;if(o==='delivery'&&S.ot!=='delivery')setOt('delivery');syncParty();});
-$('#sp-rndsel').addEventListener('change',function(e){SALE.rnd=e.target.value;});
+$('#sp-rndsel').addEventListener('change',function(e){SALE.rnd=e.target.value;rndOpts();});
+$('#si-rndsel').addEventListener('change',function(e){SALE.rnd=e.target.value;rndOpts();});
 $('#sp-tbl').addEventListener('click',function(e){var b=e.target.closest('button[data-tb]');if(!b)return;setOt('table',parseInt(b.getAttribute('data-tb'),10));saleItems();});
 function renderParty(){
   syncParty();
@@ -4459,7 +4468,7 @@ function salePick(c){
   $('#cname').value=c.name||'';$('#cmob').value=c.mob||'';$('#caddr').value=c.addr||'';
   touch();renderTotals();saleItems();
 }
-function saleItems(){
+function saleItems(){try{rndOpts();}catch(e){}
   if(SALE.fin){SALE.fin=false;SALE.late=false;SALE.step='i';$('#sale-p').hidden=true;$('#sale-i').hidden=false;saleHead();saveBill();return;}
   SALE.step='i';$('#sale-p').hidden=true;$('#sale-i').hidden=false;
   saleHead();syncDateRows();
@@ -5412,8 +5421,8 @@ function drDaysPop(){
 }
 function drDay(){var t=dateKey();return DRF.date&&DRF.date<t?DRF.date:t;}
 function drSelf(r){return /^self$/i.test((r&&r.boy)||'');}
-function drMob(r){var m=drSelf(r)?SHOP_MOB:DELIVERY_MOB;return /^\d{10}$/.test(m)?m:'';}
-function drNm(r){return drSelf(r)?'Self':(DELIVERY_NAME||'delivery boy');}
+function drMob(r){var f=drSelf(r)?null:dbFind(r&&r.boy),m=drSelf(r)?SHOP_MOB:(f?f.m:DELIVERY_MOB);return /^\d{10}$/.test(m)?m:'';}
+function drNm(r){return drSelf(r)?'Self':((r&&r.boy)||DELIVERY_NAME||'delivery boy');}
 function drGrand(r,bs){var m={};bs.slice().sort(function(a,b){return (a.ts||0)-(b.ts||0);}).forEach(function(b){var due=billDue(b);if(due>0&&!drCr(r,b))m[b.cust||b.id]=r2(due+drOld(b));});var t=0;Object.keys(m).forEach(function(k){t+=m[k];});return r2(t);}
 function drOld(b){if(!b||!b.cust)return 0;var o=custBalBefore(b.cust,b.ts,b.id);return o>0?o:0;}
 function drText(r){
@@ -5530,7 +5539,7 @@ function drRender(){
     var er_=DRF.eid?DR.list.filter(function(x){return x.id===DRF.eid;})[0]:null,fday=er_?er_.d:today;if(DRF.eid&&!er_)DRF.eid='';
     var free=D.bills.filter(function(b){var rr=drRound(b);return b.d===fday&&billOt(b)==='delivery'&&(!rr||rr===er_);}).sort(function(a,b){return a.ts-b.ts;});
     var boys={};DR.list.forEach(function(r){if(r.boy)boys[r.boy]=1;});
-    h+='<div class="card" style="margin:0 0 10px;padding:12px">'+(er_?'<b>Edit Round '+er_.no+'</b>':'')+'<div style="margin:0 0 6px;color:var(--muted);font-size:.85rem">Who is delivering?</div><div style="display:flex;gap:6px;margin:0 0 8px">'+[DELIVERY_NAME||'Delivery boy','Self'].map(function(n){var on=(DRF.boy||DELIVERY_NAME||'')===(n==='Delivery boy'?'':n);return '<button type="button" class="btn small'+(on?' primary':'')+'" data-dr="boy" data-v="'+esc(n)+'" aria-pressed="'+on+'">'+esc(n)+'</button>';}).join('')+'</div><label>Delivery boy name<input type="text" id="dr-boy" list="dr-boys" value="'+esc(DRF.boy||DELIVERY_NAME||'')+'" placeholder="e.g. Raju" autocomplete="off"></label><datalist id="dr-boys">'+Object.keys(boys).map(function(n){return '<option value="'+esc(n)+'">';}).join('')+'</datalist>';
+    h+='<div class="card" style="margin:0 0 10px;padding:12px">'+(er_?'<b>Edit Round '+er_.no+'</b>':'')+'<div style="margin:0 0 6px;color:var(--muted);font-size:.85rem">Who is delivering?</div><div style="display:flex;gap:6px;margin:0 0 8px">'+dboys().map(function(x){return x.n;}).concat(['Self']).map(function(n){var on=(DRF.boy||DELIVERY_NAME||'')===(n==='Delivery boy'?'':n);return '<button type="button" class="btn small'+(on?' primary':'')+'" data-dr="boy" data-v="'+esc(n)+'" aria-pressed="'+on+'">'+esc(n)+'</button>';}).join('')+'</div><label>Delivery boy name<input type="text" id="dr-boy" list="dr-boys" value="'+esc(DRF.boy||DELIVERY_NAME||'')+'" placeholder="e.g. Raju" autocomplete="off"></label><datalist id="dr-boys">'+Object.keys(boys).map(function(n){return '<option value="'+esc(n)+'">';}).join('')+'</datalist><div style="margin-top:6px"><button type="button" class="btn small" data-dr="addm">+ New member</button></div>'+(DRF.addm?'<div class="recv" style="margin:6px 0 0;display:grid;gap:6px"><input type="text" id="dr-mn" placeholder="Name" autocomplete="off"><input type="tel" id="dr-mm" inputmode="numeric" maxlength="10" placeholder="Mobile (10 digit)" autocomplete="off"><div><button type="button" class="btn small primary" data-dr="savem">Save member</button></div><div class="err" id="dr-me" hidden></div></div>':'');
     h+='<div style="margin:8px 0 4px;color:var(--muted);font-size:.85rem">Tick the orders he is taking together:</div>';
     if(!free.length)h+='<div style="color:var(--muted);font-size:.85rem">No free delivery order today (all are in a round, or no order yet).</div>';
     free.forEach(function(b){h+='<label style="display:flex;gap:8px;align-items:center;margin:0;padding:6px 0;border-top:1px dashed var(--line)"><input type="checkbox" data-drb="'+esc(b.id)+'" style="width:auto;margin:0"'+(DRF.sel[b.id]?' checked':'')+'><span style="flex:1">'+esc(whoOf(b))+' <small>#'+esc(b.no)+'</small></span><b>'+money(b.pay)+'</b></label>';});
@@ -5570,6 +5579,10 @@ DRF.shown=rs.map(function(r){return r.id;});
     if(a==='adone'){DRF.auto='';drRender();return;}
     if(a==='past'){DRF.past=!DRF.past;drRender();return;}
     if(a==='boy'){DRF.boy=b.getAttribute('data-v');drRender();return;}
+    if(a==='addm'){DRF.addm=!DRF.addm;drRender();return;}
+    if(a==='savem'){var mn=($('#dr-mn').value||'').trim(),mm2=($('#dr-mm').value||'').replace(/\D/g,''),me=$('#dr-me');
+      if(!mn||mm2.length!==10){me.hidden=false;me.textContent='Name aur 10 digit mobile daalo.';return;}
+      var ex=dbFind(mn);if(ex){ex.m=mm2;}else DBX.push({n:mn,m:mm2});dbSaveX();DRF.addm=false;DRF.boy=mn;say('Member saved: '+mn);drRender();return;}
     if(a==='minall'){var mm=DRF.allMin?2:1;(DRF.shown||[]).forEach(function(i){DRF.min[i]=mm;});DRF.allMin=!DRF.allMin;try{localStorage.setItem('hr12-dhaba-rmin-v1',JSON.stringify(DRF.min));}catch(e){}drRender();return;}
     if(a==='sdone'){DRF.showDone=!DRF.showDone;drRender();return;}
     if(a==='share'&&r){drShare(r);return;}
