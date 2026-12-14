@@ -1,7 +1,7 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <script>
 /* Self-update stub: BUILD is this file's version. A newer downloaded copy (Settings > App update) runs instead. */
-var BUILD=344;
+var BUILD=345;
 (function(){
   if(window.__ovr)return;
   try{
@@ -6117,18 +6117,20 @@ function spPdfPop(su){
   var d=document.createElement('div');d.id='spdf';d.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px';
   var f0=all[0].d,t0=dateKey();if(String(all[all.length-1].d)>t0)t0=all[all.length-1].d;
   var mob=String(su.mob||'').replace(/\D/g,'').slice(-10);
-  d.innerHTML='<div style="background:var(--surface);color:var(--ink);border-radius:14px;padding:14px;width:100%;max-width:360px;display:flex;flex-direction:column;gap:8px"><b style="font-size:1.1rem">All bills PDF — '+esc(su.name)+'</b><small style="color:var(--muted)">Date ke hisaab se (purana pehle). Date range chuno:</small><label style="margin:0">From<input type="date" id="spdf-f" value="'+f0+'"></label><label style="margin:0">To<input type="date" id="spdf-t" value="'+t0+'"></label><div id="spdf-n" style="font-size:.9rem"></div>'+(mob?'<button type="button" class="btn primary" id="spdf-wa">PDF bhejo: WhatsApp ('+mob+')</button>':'')+'<button type="button" class="btn primary" id="spdf-sh">PDF share / save</button><button type="button" class="btn" id="spdf-x">Cancel</button></div>';
+  d.innerHTML='<div style="background:var(--surface);color:var(--ink);border-radius:14px;padding:14px;width:100%;max-width:360px;display:flex;flex-direction:column;gap:8px"><b style="font-size:1.1rem">All bills PDF — '+esc(su.name)+'</b><small style="color:var(--muted)">Date ke hisaab se (purana pehle). Date range chuno:</small><label style="margin:0">From<input type="date" id="spdf-f" value="'+f0+'"></label><label style="margin:0">To<input type="date" id="spdf-t" value="'+t0+'"></label><div id="spdf-n" style="font-size:.9rem"></div><label style="display:flex;gap:8px;align-items:center;margin:0;font-weight:600"><input type="checkbox" id="spdf-sm" checked style="width:20px;height:20px;flex:none;margin:0"> Date / bill wali summary list (pehla page)</label><label style="display:flex;gap:8px;align-items:center;margin:0;font-weight:600"><input type="checkbox" id="spdf-lo" checked style="width:20px;height:20px;flex:none;margin:0"> Bina bill wali entries bhi jodo: Short / Damage (Leakage) / Commission / Old balance / Payment <span id="spdf-lc" style="font-weight:400;color:var(--muted)"></span></label>'+(mob?'<button type="button" class="btn primary" id="spdf-wa">PDF bhejo: WhatsApp ('+mob+')</button>':'')+'<button type="button" class="btn primary" id="spdf-sh">PDF share / save</button><button type="button" class="btn" id="spdf-x">Cancel</button></div>';
   document.body.appendChild(d);
   function pick(){var f=$('#spdf-f').value||'0000',t=$('#spdf-t').value||'9999';return all.filter(function(b){return String(b.d)>=f&&String(b.d)<=t;});}
-  function cnt(){$('#spdf-n').textContent=pick().length+' bills'+(pick().length?'':' — is range me koi bill nahi');}cnt();
+  function loose(){var f=$('#spdf-f').value||'0000',t=$('#spdf-t').value||'9999';return spLoose(su.id).rows.filter(function(e){return String(e.d)>=f&&String(e.d)<=t;});}
+  function cnt(){$('#spdf-n').textContent=pick().length+' bills'+(pick().length?'':' — is range me koi bill nahi');$('#spdf-lc').textContent='('+loose().length+' entries)';}cnt();
   d.addEventListener('input',cnt);
   async function go(wa){
     var bs=pick();if(!bs.length){say('Is range me koi bill nahi.');return;}if(pdfBusy)return;
     pdfBusy=true;say('PDF ban raha hai ('+bs.length+' bills)...');
     try{
       var f=$('#spdf-f').value||bs[0].d,t=$('#spdf-t').value||bs[bs.length-1].d;
-      var cvs=await drawSupSummary(su,bs,f,t);
+      var cvs=$('#spdf-sm').checked?await drawSupSummary(su,bs,f,t):[];
       for(var i=0;i<bs.length;i++)cvs.push(await drawSupBill(su,bs[i].id));
+      if($('#spdf-lo').checked&&loose().length)cvs.push(await drawSupLoose(su,f,t));
       var blob=await pdfFromCanvases(cvs),fn='Supplier-bills-'+String(su.name||'x').replace(/\W+/g,'')+'-'+f+'_to_'+t+'.pdf',BR=window.AndroidBridge;
       d.remove();
       if(BR&&(BR.sendWA||BR.shareImage)){var b64=await b64Of(blob);if(wa&&BR.sendWA)BR.sendWA(b64,fn,'application/pdf','','91'+mob);else if(BR.shareImage)BR.shareImage(b64,fn,'application/pdf','');}
@@ -6141,9 +6143,9 @@ function spPdfPop(su){
   }
   d.addEventListener('click',function(e){if(e.target===d||e.target.id==='spdf-x'){d.remove();return;}if(e.target.id==='spdf-wa')go(true);if(e.target.id==='spdf-sh')go(false);});
 }
-async function drawSupLoose(su){
+async function drawSupLoose(su,from,to){
   await fontsReady();
-  var L=spLoose(su.id),c0=spCalc(su.id),SC=2,W=420,M=20,DX=M+92,DW=W-M-110-DX;
+  var L=spLoose(su.id),c0=spCalc(su.id);if(from||to)L={rows:L.rows.filter(function(e){return (!from||String(e.d)>=from)&&(!to||String(e.d)<=to);})};var SC=2,W=420,M=20,DX=M+92,DW=W-M-110-DX;
   var tmp=document.createElement('canvas').getContext('2d');tmp.font=F(500,13);
   function wrap(t,w){var out=[],ln='';String(t).split(' ').forEach(function(wd){
     while(tmp.measureText(wd).width>w&&wd.length>1){var k=wd.length;while(k>1&&tmp.measureText(wd.slice(0,k)).width>w)k--;if(ln){out.push(ln);ln='';}out.push(wd.slice(0,k));wd=wd.slice(k);}
