@@ -1,7 +1,7 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <script>
 /* Self-update stub: BUILD is this file's version. A newer downloaded copy (Settings > App update) runs instead. */
-var BUILD=335;
+var BUILD=336;
 (function(){
   if(window.__ovr)return;
   try{
@@ -787,7 +787,7 @@ header.brand .zoomctl{justify-content:center}
       <button type="button" class="hcard" id="h-c-in"><small>Money in (Today)</small><b id="h-in">₹0</b><small id="h-in-s"></small></button>
     </div>
     <div id="h-heldbox" hidden style="margin:0 0 14px"><h2 class="hh">Held orders (<span id="h-heldn">0</span>)</h2><ul class="plain hist" id="h-heldlist"></ul></div>
-    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:6px 0 10px"><h2 class="hh" id="h-title" style="margin:0">Today's sale transactions</h2><span style="display:flex;gap:6px"><button type="button" class="btn small" id="say-time" aria-label="Say date and time">&#128266;</button><button type="button" class="btn small" id="h-min" aria-pressed="false">Minimize</button><button type="button" class="btn small" id="h-hide" aria-pressed="false">Hide</button></span></div>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:6px 0 10px"><h2 class="hh" id="h-title" style="margin:0">Today's sale transactions</h2><span style="display:flex;gap:6px"><button type="button" class="btn small" id="say-time" aria-label="Say date and time">&#128266;</button><button type="button" class="btn small" id="h-day" aria-label="Day summary JPG">Day JPG</button><button type="button" class="btn small" id="h-min" aria-pressed="false">Minimize</button><button type="button" class="btn small" id="h-hide" aria-pressed="false">Hide</button></span></div>
     <ul class="hlist" id="h-list"></ul>
     <section class="card" style="margin-top:16px" aria-labelledby="h-mn">
       <h2 id="h-mn" style="font-size:1rem"><span class="mark">Menu</span></h2>
@@ -2685,6 +2685,7 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
   $('#h-date').addEventListener('change',function(){HF.d=this.value&&this.value!==dateKey()?this.value:'';renderHome();});
   $('#h-today').addEventListener('click',function(){HF.d='';renderHome();});
   function hShift(n){var cur=HF.d||dateKey(),d=new Date(cur+'T12:00:00');d.setDate(d.getDate()+n);var k=dateKey(d);HF.d=k>=dateKey()?'':k;renderHome();}
+  $('#h-day').addEventListener('click',function(){var dk=HF.d||dateKey();shareImage(function(){return drawDay(dk);},'Day-summary-'+dk+'.jpg','','','Day summary');});
   $('#h-prev').addEventListener('click',function(){hShift(-1);});
   $('#h-next').addEventListener('click',function(){hShift(1);});
   $('#h-chips').addEventListener('click',function(e){var b=e.target.closest('button[data-ot]');if(!b)return;HF.ot=b.getAttribute('data-ot');renderHome();});
@@ -5406,6 +5407,29 @@ function drLines(b,tw,ctx){
     L.push({t:t,a:a});});
   [['Delivery',b.dl,1],['Packing',b.pk,1],['Rapido',b.rp,1],['Service',b.sv,1],['Discount',b.disc,-1]].forEach(function(c){var v=+c[1]||0;if(v>0)L.push({t:c[0],a:(c[2]<0?'-':'')+money(v)});});
   return L;
+}
+async function drawDay(day){
+  await fontsReady();
+  var SC=2,W=420,M=20,byId={};D.bills.forEach(function(b){byId[b.id]=b;});
+  var tb=D.bills.filter(function(b){return b.d===day&&b.d!=='opening';}),live=tb.filter(function(b){return !b.canc;}),canc=tb.length-live.length;
+  var sale=0,cash=0,onl=0,bal=0,cred=0,T={delivery:[0,0,0,0],table:[0,0,0,0],walk:[0,0,0,0]},nm={delivery:'Delivery',table:'Table',walk:'Walk-in'};
+  live.forEach(function(b){sale+=b.pay;var d=billDue(b),k=billOt(b);if(!T[k])k='walk';T[k][0]++;T[k][1]+=b.pay;if(b.rcv>0){if(b.mode==='online'){onl+=b.rcv;T[k][3]+=b.rcv;}else{cash+=b.rcv;T[k][2]+=b.rcv;}}if(d>0){if(b.hid)cred+=d;else bal+=d;}});
+  var led=0;D.pays.forEach(function(p){if(p.d===day&&p.mode!=='disc'){if(p.mode==='online')onl+=p.amt;else cash+=p.amt;var bb=p.bid&&byId[p.bid];if(bb&&bb.d===day&&!bb.canc){var k=billOt(bb);if(!T[k])k='walk';T[k][p.mode==='online'?3:2]+=p.amt;}else led+=p.amt;}});
+  var exp=0,en=0;D.buys.forEach(function(x){if(x.d===day){exp+=x.t||0;en++;}});
+  var rin=cash+onl,rows=[['Total sale',money(r2(sale)),'#12222C'],['Cash received',money(r2(cash)),'#1E7A3C'],['Online received',money(r2(onl)),'#0B5CAD'],['Total money in',money(r2(rin)),'#12222C'],['Pending balance',money(r2(bal)),bal>0?'#B3261E':'#4C6272'],['Credit (customer account)',money(r2(cred)),'#B26A00'],['Purchase / expense',money(r2(exp)),'#B3261E']];
+  var types=['delivery','table','walk'].filter(function(k){return T[k][0]||T[k][2]||T[k][3];});
+  var H=190+rows.length*38+(types.length?60+types.length*30:0)+(led?30:0)+120;
+  var cv=document.createElement('canvas');cv.width=W*SC;cv.height=H*SC;var g=cv.getContext('2d');g.scale(SC,SC);g.fillStyle='#fff';g.fillRect(0,0,W,H);
+  g.fillStyle='#FFE81A';g.fillRect(0,0,W,80);g.fillStyle='#1B1A00';g.textAlign='center';g.font=F(800,24,1);g.fillText(SHOP_NAME,W/2,38);g.font=F(600,15);g.fillText('Mob: '+SHOP_MOB,W/2,62);
+  g.fillStyle='#12222C';g.font=F(800,20,1);g.fillText('DAY SUMMARY',W/2,112);g.font=F(600,15);g.fillStyle='#4C6272';g.fillText(fmtDate(new Date(day+'T12:00:00').getTime())+' · '+live.length+(live.length===1?' bill':' bills')+(canc?' · '+canc+' cancelled':''),W/2,136);
+  var y=170;g.textAlign='left';
+  rows.forEach(function(r,i){g.strokeStyle='#DCE6EC';g.lineWidth=1;g.beginPath();g.moveTo(M,y-24);g.lineTo(W-M,y-24);g.stroke();var bold=i===0||i===3;g.font=F(bold?800:600,bold?18:16,bold);g.fillStyle='#4C6272';g.textAlign='left';g.fillText(r[0],M,y);g.fillStyle=r[2];g.textAlign='right';g.font=F(800,bold?20:17,1);g.fillText(r[1],W-M,y);y+=38;});
+  if(types.length){y+=6;g.textAlign='left';g.fillStyle='#12222C';g.font=F(800,16,1);g.fillText('By type',M,y);y+=24;
+    g.font=F(700,12);g.fillStyle='#4C6272';g.textAlign='left';g.fillText('Type',M,y);g.textAlign='right';g.fillText('Sale',W-M-170,y);g.fillText('Cash',W-M-90,y);g.fillText('Online',W-M,y);y+=22;
+    types.forEach(function(k){g.font=F(700,15);g.fillStyle='#12222C';g.textAlign='left';g.fillText(nm[k]+' ('+T[k][0]+')',M,y);g.textAlign='right';g.fillText(money(r2(T[k][1])),W-M-170,y);g.fillText(money(r2(T[k][2])),W-M-90,y);g.fillText(money(r2(T[k][3])),W-M,y);y+=30;});}
+  if(led){g.textAlign='left';g.font=F(600,13);g.fillStyle='#4C6272';g.fillText('Ledger / old balance payments: '+money(r2(led)),M,y);y+=30;}
+  y+=6;g.fillStyle='#E7F1FB';g.fillRect(M,y-10,W-2*M,56);g.fillStyle='#0B5CAD';g.font=F(800,18,1);g.textAlign='left';g.fillText('Net (in - expense)',M+14,y+25);g.textAlign='right';g.font=F(800,24,1);g.fillText(money(r2(rin-exp)),W-M-14,y+27);y+=76;
+  var out=document.createElement('canvas');out.width=W*SC;out.height=y*SC;out.getContext('2d').drawImage(cv,0,0);return out;
 }
 async function drawRound(r,pm){
   await fontsReady();
