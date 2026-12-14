@@ -1,7 +1,7 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <script>
 /* Self-update stub: BUILD is this file's version. A newer downloaded copy (Settings > App update) runs instead. */
-var BUILD=345;
+var BUILD=346;
 (function(){
   if(window.__ovr)return;
   try{
@@ -6104,7 +6104,7 @@ async function drawSupSummary(su,bills,from,to){
     g.fillStyle='#12222C';g.font=F(800,19,1);g.fillText('SUPPLIER BILLS SUMMARY'+(N>1?'  ('+(pi+1)+'/'+N+')':''),W/2,112);
     g.font=F(700,16);g.fillText(su.name,W/2,138);g.font=F(600,13);g.fillStyle='#4C6272';g.fillText(fmtDate(new Date(from+'T12:00:00').getTime())+'  to  '+fmtDate(new Date(to+'T12:00:00').getTime())+'  ·  '+bills.length+' bills',W/2,160);
     var y=196;g.textAlign='left';g.font=F(700,12);g.fillStyle='#4C6272';g.fillText('Date / Bill',M,y);g.textAlign='right';g.fillText('Total',W-M-150,y);g.fillText('Paid',W-M-75,y);g.fillText('Balance',W-M,y);y+=10;
-    part.forEach(function(b){g.strokeStyle='#DCE6EC';g.beginPath();g.moveTo(M,y);g.lineTo(W-M,y);g.stroke();y+=20;g.textAlign='left';g.fillStyle='#12222C';g.font=F(700,13);g.fillText(shortDate(b.ts)+'  #'+(b.bno||'-'),M,y);g.textAlign='right';g.font=F(600,13);g.fillText(fmtN(b.total),W-M-150,y);g.fillText(fmtN(b.paid),W-M-75,y);g.fillStyle=b.bal>0?'#B3261E':'#1E7A3C';g.fillText(fmtN(b.bal),W-M,y);y+=10;});
+    part.forEach(function(b){g.strokeStyle='#DCE6EC';g.beginPath();g.moveTo(M,y);g.lineTo(W-M,y);g.stroke();y+=20;g.textAlign='left';g.fillStyle='#12222C';g.font=F(700,13);var dp=String(b.d||'').split('-');g.fillText((dp.length===3?dp[2]+'/'+dp[1]+'/'+dp[0].slice(2):shortDate(b.ts))+'  #'+(b.bno||'-'),M,y);g.textAlign='right';g.font=F(600,13);g.fillText(fmtN(b.total),W-M-150,y);g.fillText(fmtN(b.paid),W-M-75,y);g.fillStyle=b.bal>0?'#B3261E':'#1E7A3C';g.fillText(fmtN(b.bal),W-M,y);y+=10;});
     if(pi===N-1){y+=14;g.fillStyle='#E7F1FB';g.fillRect(M,y,W-2*M,82);g.fillStyle='#0B5CAD';g.textAlign='left';g.font=F(800,15,1);g.fillText('Total bills',M+12,y+24);g.fillText('Paid',M+12,y+46);g.fillText('Balance to pay',M+12,y+66);g.textAlign='right';g.fillText(money(r2(tt)),W-M-12,y+24);g.fillText(money(r2(tp)),W-M-12,y+46);g.fillText(money(r2(tb)),W-M-12,y+66);y+=96;}
     var o=document.createElement('canvas');o.width=W*SC;o.height=Math.min(H,y+20)*SC;o.getContext('2d').drawImage(cv,0,0);pages.push(o);
   }
