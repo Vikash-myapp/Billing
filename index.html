@@ -1,7 +1,7 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <script>
 /* Self-update stub: BUILD is this file's version. A newer downloaded copy (Settings > App update) runs instead. */
-var BUILD=351;
+var BUILD=355;
 (function(){
   if(window.__ovr)return;
   try{
@@ -1999,8 +1999,21 @@ async function drawReceipt(rec,pm){
     }catch(e){}
     g.fillStyle='#12222C';g.font=F(600,14);g.fillText((drq?'':'Pay by UPI: ')+UPI_ID,W/2,y);
   }
+  var NI=(window.hrNew?window.hrNew():[]);
+  if(NI.length&&!rec.est){
+    y+=24;g.font=F(700,14);var nl=wrap('Naya aaya hai, ab available: '+NI.join(', '),W-2*M-24);
+    var bh=nl.length*20+22;g.fillStyle='#FFF6C2';g.fillRect(M,y,W-2*M,bh);g.strokeStyle='#E0B400';g.lineWidth=1;g.strokeRect(M,y,W-2*M,bh);
+    g.fillStyle='#5A4400';g.textAlign='center';nl.forEach(function(l,i){g.fillText(l,W/2,y+22+i*20);});y+=bh;
+  }
   y+=36;g.textAlign='center';
   g.fillStyle='#4F646E';g.font=F(600,14);g.fillText('Thank you, visit again.',W/2,y);y+=26;
+  var LC=(window.hrLoc?window.hrLoc():{});
+  if(LC.addr||LC.link){
+    g.font=F(700,13);g.fillStyle='#12222C';g.fillText('\uD83D\uDCCD Hamari location',W/2,y);y+=19;g.font=F(500,13);g.fillStyle='#4F646E';
+    if(LC.addr)wrap(LC.addr,W-2*M).forEach(function(l){g.fillText(l,W/2,y);y+=18;});
+    if(LC.link){g.fillStyle='#1A5FB4';wrap(LC.link.replace(/^https?:\/\//,''),W-2*M).forEach(function(l){g.fillText(l,W/2,y);y+=18;});}
+    y+=8;
+  }
   var out=document.createElement('canvas');
   out.width=W*SC;out.height=Math.ceil(y*SC);
   out.getContext('2d').drawImage(c,0,0,out.width,out.height,0,0,out.width,out.height);
@@ -2162,7 +2175,7 @@ $('#waauto').checked=WAAUTO;
 $('#waauto').addEventListener('change',function(){WAAUTO=this.checked;try{localStorage.setItem('hr12-dhaba-waauto',WAAUTO?'1':'0');}catch(e){}});
 function billText(r){
   if(!r)return '';var bal=r2((r.prev||0)+r.pay-r.rcv);
-  return '*North Indian HR 12 Dhaba*\nBill #'+r.no+' \u00B7 '+shortDate(r.ts)+'\nTotal: '+money(r.pay)+(r.rcv>0?'\nReceived: '+money(r.rcv):'')+(bal>0?'\nBaaki: '+money(bal):'')+'\nThank you! Visit again. 9050071223';
+  return '*North Indian HR 12 Dhaba*\nBill #'+r.no+' \u00B7 '+shortDate(r.ts)+'\nTotal: '+money(r.pay)+(r.rcv>0?'\nReceived: '+money(r.rcv):'')+(bal>0?'\nBaaki: '+money(bal):'')+''+(window.hrLocTxt?window.hrLocTxt():'')+(window.hrNew&&window.hrNew().length?'\n\uD83C\uDD95 Ab available: '+window.hrNew().join(', '):'')+'\nThank you! Visit again. 9050071223';
 }
 var READYTXT='';
 function readyText(b){
@@ -2175,8 +2188,38 @@ function readyText(b){
   T.push('\uD83D\uDCDE '+(nm?'Delivery boy: '+nm+' ':'Enquiry: ')+num);
   T.push('Bill: '+money(b.pay)+(b.prev>0?' (+ purana '+money(b.prev)+')':''));
   if(bal>0)T.push('*Baaki: '+money(bal)+'* \u2014 bill ke QR se UPI payment kar sakte hain.');
+  if(window.hrNew&&window.hrNew().length)T.push('\uD83C\uDD95 Ab available: '+window.hrNew().join(', '));
+  if(window.hrLocTxt&&window.hrLocTxt())T.push(window.hrLocTxt().replace(/^\n/,''));
   T.push('','Thank you! '+SHOP_MOB);
   return T.join('\n');
+}
+function lateText(b,mins,why){
+  var r=null;try{r=drRound(b);}catch(e){}
+  var nm='',num=SHOP_MOB;if(r&&!drSelf(r)){nm=drNm(r);num=drMob(r);}
+  var T=['*'+SHOP_NAME+'*','Namaste '+(b.name||'ji')+', aapka order #'+b.no+' thoda late ho gaya hai. \uD83D\uDE4F'];
+  T.push(mins>0?'Lagbhag '+mins+' minute aur lagenge.':'Jaldi hi aapke paas pahunch jayega.');
+  if(why)T.push('Wajah: '+why);
+  T.push('Der ke liye maafi chahte hain, thoda intezaar karein.');
+  T.push('\uD83D\uDCDE '+(nm?'Delivery boy: '+nm+' ':'Enquiry: ')+num);
+  T.push('','Thank you! '+SHOP_MOB);
+  return T.join('\n');
+}
+var RSN=['Order zyada hain','Rush hai','Kitchen mein der','Delivery boy bahar hai','Traffic hai','Saman khatam tha'];
+function latePop(id){
+  var b=getRec('bills',id);if(!b)return;
+  var old=document.getElementById('latepop');if(old)old.remove();
+  var d=document.createElement('div');d.id='latepop';
+  d.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px';
+  var mm=[10,15,20,30,45,60];
+  d.innerHTML='<div style="background:var(--card,#fff);color:var(--text,#222);border-radius:14px;padding:16px;width:100%;max-width:360px"><b>Order #'+b.no+' late \u2014 kitni der?</b><div style="display:flex;flex-wrap:wrap;gap:8px;margin:12px 0">'+mm.map(function(m){return '<button type="button" class="btn small" data-lm="'+m+'">'+m+' min</button>';}).join('')+'<button type="button" class="btn small" data-lm="0">Time nahi</button></div><input id="late-m" type="number" inputmode="numeric" placeholder="Ya apna time (minute)" style="width:100%;padding:10px;box-sizing:border-box"><div style="margin-top:12px"><b style="font-size:13px">Wajah (reason)</b></div><div style="display:flex;flex-wrap:wrap;gap:8px;margin:8px 0">'+RSN.map(function(m,i){return '<button type="button" class="btn small" data-lr="'+i+'">'+m+'</button>';}).join('')+'</div><input id="late-r" type="text" placeholder="Ya apni wajah likhein" style="width:100%;padding:10px;box-sizing:border-box"><div id="late-prev" style="white-space:pre-wrap;font-size:12px;opacity:.75;margin:10px 0"></div><div style="display:flex;gap:8px"><button type="button" class="btn" id="late-x" style="flex:1">Band</button><button type="button" class="btn primary" id="late-go" style="flex:2">WhatsApp bhejo</button></div></div>';
+  document.body.appendChild(d);
+  var inp=d.querySelector('#late-m'),pv=d.querySelector('#late-prev'),cur=15;inp.value=15;
+  var rin=d.querySelector('#late-r');function upd(){pv.textContent=lateText(b,cur,rin.value.trim());}upd();rin.addEventListener('input',upd);
+  d.addEventListener('click',function(e){var t=e.target.closest('[data-lm]');if(t){cur=+t.getAttribute('data-lm');inp.value=cur||'';upd();}var r=e.target.closest('[data-lr]');if(r){rin.value=(rin.value===RSN[+r.getAttribute('data-lr')])?'':RSN[+r.getAttribute('data-lr')];upd();}if(e.target===d||e.target.id==='late-x')d.remove();});
+  inp.addEventListener('input',function(){cur=parseInt(inp.value,10)||0;upd();});
+  d.querySelector('#late-go').addEventListener('click',function(){
+    var rm=String(b.mob||'').replace(/\D/g,'').slice(-10);READYTXT=lateText(b,cur,rin.value.trim());d.remove();
+    shareImage(function(){return drawReceipt(b);},'Order-late-'+b.no+'.jpg',b.name,rm,'Order ready');});
 }
 var LASTIMG=null;
 document.addEventListener('click',function(ev){
@@ -2797,7 +2840,7 @@ function homeRow(b){
     return '<li data-bid="'+id+'" class="hbill'+(isPart(b,bal)?' part':(bal>0?' due':''))+(b.rdy?' rdy':'')+(HM.open[b.id]?' open':'')+'"><div class="hr"><span class="hname">'+esc(who)+'</span><span class="hmeta">'+otTag(b)+' #'+esc(b.no)+' | '+shortDate(b.ts)+(b.rdy?' <span class="rdytag">\u2713 Ready</span>':'')+'</span></div>'+
       '<div class="hr"><span class="hsale">Sale: '+money(b.pay)+'</span><span class="hin">Money in: '+money(billIn(b))+'</span></div>'+((b.disc>0||b.sv>0)?'<div class="hr"><small>'+(b.sv>0?'Service +'+money(b.sv):'')+(b.sv>0&&b.disc>0?' \u00B7 ':'')+(b.disc>0?'Discount \u2212'+money(b.disc):'')+'</small></div>':'')+(bal>0?'<div class="hr"><span class="hbal">Balance: '+money(bal)+'</span></div>':'')+
       '<div class="hbtn">'+act+'</div>'+recvForm(b,bal)+
-      '<div class="mini">'+(/^\d{10}$/.test(String(b.mob||'').replace(/\D/g,'').slice(-10))&&!b.canc?'<button type="button" class="btn small primary" data-act="ready" data-id="'+id+'">'+(b.rdy?'Ready \u2713 \u00B7 dobara bhejo':'Order Ready')+'</button>'+(b.rdy?'<button type="button" class="btn small" data-act="unready" data-id="'+id+'">Ready hatao</button>':''):'')+(/^\d{10}$/.test(String(b.mob||'').replace(/\D/g,'').slice(-10))?'<a class="btn small" style="text-decoration:none" href="tel:+91'+String(b.mob).replace(/\D/g,'').slice(-10)+'" aria-label="Call customer">Call</a>':'')+(bal>0&&b.cust&&!b.hid?'<button type="button" class="btn small" data-act="credit" data-id="'+id+'">Credit</button>':'')+(b.hid?'<button type="button" class="btn small" data-act="unhide" data-id="'+id+'">Unhide</button>':'')+'<button type="button" class="btn small" data-act="open" data-id="'+id+'">Open</button><button type="button" class="btn small" data-act="jpg" data-id="'+id+'">JPG</button><button type="button" class="btn small" data-act="edit" data-id="'+id+'">Edit</button><button type="button" class="btn small" data-act="kot" data-id="'+id+'">KOT</button><button type="button" class="btn small" data-act="print" data-id="'+id+'">Print</button><button type="button" class="btn small" data-act="cancelord" data-id="'+id+'">Cancel order</button><button type="button" class="btn small" data-act="delbill" data-id="'+id+'">Delete</button></div></li>';
+      '<div class="mini">'+(/^\d{10}$/.test(String(b.mob||'').replace(/\D/g,'').slice(-10))&&!b.canc?'<button type="button" class="btn small primary" data-act="ready" data-id="'+id+'">'+(b.rdy?'Ready \u2713 \u00B7 dobara bhejo':'Order Ready')+'</button>'+(b.rdy?'<button type="button" class="btn small" data-act="unready" data-id="'+id+'">Ready hatao</button>':'')+(!b.rdy?'<button type="button" class="btn small" data-act="late" data-id="'+id+'">Late</button>':''):'')+(/^\d{10}$/.test(String(b.mob||'').replace(/\D/g,'').slice(-10))?'<a class="btn small" style="text-decoration:none" href="tel:+91'+String(b.mob).replace(/\D/g,'').slice(-10)+'" aria-label="Call customer">Call</a>':'')+(bal>0&&b.cust&&!b.hid?'<button type="button" class="btn small" data-act="credit" data-id="'+id+'">Credit</button>':'')+(b.hid?'<button type="button" class="btn small" data-act="unhide" data-id="'+id+'">Unhide</button>':'')+'<button type="button" class="btn small" data-act="open" data-id="'+id+'">Open</button><button type="button" class="btn small" data-act="jpg" data-id="'+id+'">JPG</button><button type="button" class="btn small" data-act="edit" data-id="'+id+'">Edit</button><button type="button" class="btn small" data-act="kot" data-id="'+id+'">KOT</button><button type="button" class="btn small" data-act="print" data-id="'+id+'">Print</button><button type="button" class="btn small" data-act="cancelord" data-id="'+id+'">Cancel order</button><button type="button" class="btn small" data-act="delbill" data-id="'+id+'">Delete</button></div></li>';
 }
 var TB={f:0,sel:0};
 function renderTable(){
@@ -3424,6 +3467,7 @@ function onAct(e){
       var rn=JSON.parse(JSON.stringify(rb));rn.rdy=Date.now();put('bills',rn);renderHome();
       shareImage(function(){return drawReceipt(rb);},'Order-ready-'+rb.no+'.jpg',rb.name,rm,'Order ready');}
   }
+  else if(act==='late'){latePop(id);}
   else if(act==='unready'){var ub=getRec('bills',id);if(ub){var un=JSON.parse(JSON.stringify(ub));delete un.rdy;put('bills',un);renderHome();}}
   else if(act==='credit'||act==='unhide'){
     var cb=getRec('bills',id);
@@ -7266,6 +7310,46 @@ window.__goHome=function(){if(OM)return;CURV='home';try{showView('home');}catch(
   }
   draw();
   function put(){var sb=document.getElementById('set-body');if(sb)sb.appendChild(box);}
+  put();setTimeout(put,800);setTimeout(put,2800);
+})();
+/* New items notice (Settings) */
+(function(){
+  var K='hr12-newitems-v1';
+  function ld(){try{var o=JSON.parse(localStorage.getItem(K)||'{}');return{on:o.on!==false,list:Array.isArray(o.list)?o.list:[]};}catch(e){return{on:true,list:[]};}}
+  window.hrNew=function(){var o=ld();return o.on?o.list:[];};
+  var box=document.createElement('div');box.id='ni-box';box.style.cssText='padding:12px;border:1px solid var(--line);border-radius:14px;margin-bottom:14px';
+  var o=ld();
+  box.innerHTML='<b>Naye items (har bill me)</b><div style="color:var(--muted);font-size:.85rem;margin:4px 0 8px">Jo item naya chalu kiya (jaise Malai Chaap, Tandoori Roti) wo har bill ki image aur WhatsApp message me "Ab available" ke naam se jayega. Har item alag line me ya comma se likho.</div><textarea id="ni-t" rows="3" placeholder="Malai Chaap\nTandoori Roti" style="width:100%;box-sizing:border-box;padding:10px"></textarea><label style="display:flex;gap:8px;align-items:center;margin:8px 0"><input type="checkbox" id="ni-on"> Bill me dikhao</label><button type="button" class="btn primary" id="ni-save">Save</button> <span id="ni-m" style="font-size:.85rem"></span>';
+  box.querySelector('#ni-t').value=o.list.join('\n');box.querySelector('#ni-on').checked=o.on;
+  box.querySelector('#ni-save').onclick=function(){
+    var l=box.querySelector('#ni-t').value.split(/[\n,]+/).map(function(x){return x.trim();}).filter(Boolean);
+    try{localStorage.setItem(K,JSON.stringify({on:box.querySelector('#ni-on').checked,list:l}));}catch(e){}
+    box.querySelector('#ni-m').textContent='Save ho gaya ('+l.length+' item)';
+  };
+  function put(){var sb=document.getElementById('set-body');if(sb&&!box.parentNode)sb.appendChild(box);}
+  put();setTimeout(put,800);setTimeout(put,2800);
+})();
+/* Shop location (Settings) */
+(function(){
+  var K='hr12-loc-v1';
+  function ld(){try{var o=JSON.parse(localStorage.getItem(K)||'{}');return{addr:o.addr||'',link:o.link||'',on:o.on!==false};}catch(e){return{addr:'',link:'',on:true};}}
+  window.hrLoc=function(){var o=ld();return o.on?{addr:o.addr,link:o.link}:{};};
+  window.hrLocTxt=function(){var o=window.hrLoc();if(!o.addr&&!o.link)return '';return '\n\uD83D\uDCCD Hamari location: '+[o.addr,o.link].filter(Boolean).join(' ');};
+  var o=ld(),box=document.createElement('div');box.id='loc-box';box.style.cssText='padding:12px;border:1px solid var(--line);border-radius:14px;margin-bottom:14px';
+  box.innerHTML='<b>Hamari location (har bill me)</b><div style="color:var(--muted);font-size:.85rem;margin:4px 0 8px">Dukaan ka address aur Google Maps link har bill image aur WhatsApp message me jayega.</div><textarea id="lc-a" rows="2" placeholder="Dukaan ka address" style="width:100%;box-sizing:border-box;padding:10px"></textarea><input id="lc-l" type="url" placeholder="Google Maps link (https://maps.app.goo.gl/...)" style="width:100%;box-sizing:border-box;padding:10px;margin-top:8px"><label style="display:flex;gap:8px;align-items:center;margin:8px 0"><input type="checkbox" id="lc-on"> Bill me dikhao</label><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn primary" id="lc-save">Save</button><button type="button" class="btn" id="lc-gps">Abhi ki location lo</button></div><div id="lc-m" style="font-size:.85rem;margin-top:6px"></div>';
+  box.querySelector('#lc-a').value=o.addr;box.querySelector('#lc-l').value=o.link;box.querySelector('#lc-on').checked=o.on;
+  function m(t){box.querySelector('#lc-m').textContent=t;}
+  box.querySelector('#lc-save').onclick=function(){
+    var l=box.querySelector('#lc-l').value.trim();if(l&&!/^https:\/\//.test(l)){m('Link https:// se shuru hona chahiye');return;}
+    try{localStorage.setItem(K,JSON.stringify({addr:box.querySelector('#lc-a').value.trim(),link:l,on:box.querySelector('#lc-on').checked}));}catch(e){}
+    m('Save ho gaya');
+  };
+  box.querySelector('#lc-gps').onclick=function(){
+    if(!navigator.geolocation){m('Is phone me location nahi mil rahi, link khud paste karo');return;}
+    m('Location dhundh rahe hain...');
+    navigator.geolocation.getCurrentPosition(function(p){box.querySelector('#lc-l').value='https://maps.google.com/?q='+p.coords.latitude.toFixed(6)+','+p.coords.longitude.toFixed(6);m('Link ban gaya \u2014 Save dabao (dukaan par hote hue lena)');},function(){m('Location nahi mili. Google Maps me dukaan kholke Share > Copy link karke yaha paste karo');},{enableHighAccuracy:true,timeout:15000});
+  };
+  function put(){var sb=document.getElementById('set-body');if(sb&&!box.parentNode)sb.appendChild(box);}
   put();setTimeout(put,800);setTimeout(put,2800);
 })();
 </script>
