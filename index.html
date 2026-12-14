@@ -1,7 +1,7 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <script>
 /* Self-update stub: BUILD is this file's version. A newer downloaded copy (Settings > App update) runs instead. */
-var BUILD=355;
+var BUILD=356;
 (function(){
   if(window.__ovr)return;
   try{
@@ -7351,6 +7351,25 @@ window.__goHome=function(){if(OM)return;CURV='home';try{showView('home');}catch(
   };
   function put(){var sb=document.getElementById('set-body');if(sb&&!box.parentNode)sb.appendChild(box);}
   put();setTimeout(put,800);setTimeout(put,2800);
+})();
+/* Phone auto-format: +91 89509 31790 -> 8950931790 */
+(function(){
+  function norm(v){
+    if(!/^[\s+\-().\d]+$/.test(v))return v;
+    var d=v.replace(/\D/g,'');
+    if(d.length===12&&d.slice(0,2)==='91')return d.slice(2);
+    if(d.length===13&&d.slice(0,3)==='091')return d.slice(3);
+    if(d.length===11&&d[0]==='0')return d.slice(1);
+    if(d.length===10&&v!==d)return d;
+    return v;
+  }
+  function isPh(el){return el&&el.tagName==='INPUT'&&(el.type==='tel'||el.id==='sp-q'||/mob|phone/i.test(el.id||''));}
+  document.addEventListener('focusin',function(e){var t=e.target;if(isPh(t)&&t.getAttribute('maxlength')==='10')t.removeAttribute('maxlength');},true);
+  document.addEventListener('input',function(e){
+    var t=e.target;if(!isPh(t))return;
+    var n=norm(t.value);if(n!==t.value){t.value=n;}
+    if(t.type==='tel'&&/^\d+$/.test(t.value)&&t.value.length>10)t.value=t.value.slice(0,10);
+  },true);
 })();
 </script>
 </body></html>
