@@ -1,7 +1,7 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <script>
 /* Self-update stub: BUILD is this file's version. A newer downloaded copy (Settings > App update) runs instead. */
-var BUILD=346;
+var BUILD=347;
 (function(){
   if(window.__ovr)return;
   try{
@@ -1267,7 +1267,7 @@ header.brand .zoomctl{justify-content:center}
 </div>
 <div class="washeet" id="washeet" hidden role="dialog" aria-label="Send bill image on WhatsApp">
   <p id="washeet-t"></p>
-  <div class="actions"><a class="btn primary" id="washeet-go" target="_blank" rel="noopener">Open WhatsApp chat</a><a class="btn primary" id="washeet-go2" target="_blank" rel="noopener" hidden>Delivery boy</a><a class="btn" id="washeet-sms" hidden>SMS bhejo (WhatsApp nahi hai)</a><button type="button" class="btn" id="washeet-x">Close</button></div>
+  <div class="actions"><a class="btn primary" id="washeet-go" target="_blank" rel="noopener">Open WhatsApp chat</a><a class="btn primary" id="washeet-go2" target="_blank" rel="noopener" hidden>Delivery boy</a><a class="btn" id="washeet-call" hidden>Call customer</a><a class="btn" id="washeet-sms" hidden>SMS bhejo (WhatsApp nahi hai)</a><button type="button" class="btn" id="washeet-x">Close</button></div>
 </div>
 <div class="viewer" id="viewer" hidden role="dialog" aria-label="Preview"><div class="vbar"><b id="viewer-t"></b><button type="button" class="btn small primary" id="viewer-save">Save JPG</button><button type="button" class="btn small" id="viewer-x">Close</button></div><div class="vk" id="viewer-k" hidden><button type="button" class="btn small primary" id="vk-1"></button><button type="button" class="btn small primary" id="vk-2"></button><button type="button" class="btn small" id="vk-p">Print KOT</button></div><div class="vbody"><p id="viewer-w" class="hint">Making image…</p><img id="viewer-img" alt="Preview" hidden></div></div>
 <div class="toast" id="toast" role="status" hidden></div>
@@ -2151,7 +2151,7 @@ var KITCHEN=[{n:'Kitchen 1',m:'7988120864'},{n:'Kitchen 2',m:'9289662496'}];
 try{DLVSEND=localStorage.getItem('hr12-dhaba-dlvsend')!=='0';}catch(e){}
 $('#dlvsend').checked=DLVSEND;
 $('#dlvsend').addEventListener('change',function(){DLVSEND=this.checked;try{localStorage.setItem('hr12-dhaba-dlvsend',DLVSEND?'1':'0');}catch(e){}});
-function smsSet(mob,txt){var a=document.getElementById('washeet-sms');if(!a)return;if(mob&&mob.length===10){a.hidden=false;a.setAttribute('href','sms:'+mob+'?body='+encodeURIComponent(txt||(SHOP_NAME+' | Mob: '+SHOP_MOB)));}else a.hidden=true;}
+function smsSet(mob,txt){var cl=document.getElementById('washeet-call');if(cl){if(mob&&mob.length===10){cl.hidden=false;cl.setAttribute('href','tel:+91'+mob);}else cl.hidden=true;}var a=document.getElementById('washeet-sms');if(!a)return;if(mob&&mob.length===10){a.hidden=false;a.setAttribute('href','sms:'+mob+'?body='+encodeURIComponent(txt||(SHOP_NAME+' | Mob: '+SHOP_MOB)));}else a.hidden=true;}
 function chatHref(mob,txt){return (mob&&mob.length===10)?'https://wa.me/91'+mob+(txt?'?text='+encodeURIComponent(txt):''):'';}
 var WAAUTO=true,LASTBILL=null,WATEXT='';
 try{WAAUTO=localStorage.getItem('hr12-dhaba-waauto')!=='0';}catch(e){}
@@ -2211,6 +2211,10 @@ async function shareImage(make,fname,name,mob,what){
     var cv=await make();
     var blob=await new Promise(function(res){cv.toBlob(res,'image/jpeg',0.92);});
     if(!blob)throw new Error('image');
+    if(what==='Payment receipt'&&mob&&mob.length===10&&window.AndroidBridge&&window.AndroidBridge.sendWA){
+      var b64d=await b64Of(blob);window.AndroidBridge.sendWA(b64d,fname,'image/jpeg',WATEXT||'','91'+mob);
+      LASTIMG={blob:blob,fname:fname};say('Receipt '+(name||mob)+' ko bhej rahe hain');pdfBusy=false;return true;
+    }
     var r=await saver.save({filename:fname,data:blob,text:txt});
     ok=true;if(what==='Round bill'&&!(r&&r.shared))setTimeout(function(){say('Share sheet nahi khuli ('+(saver===FBDL?FBDL.why:'download mode')+'). Image save hui hai, chat me attach karo.');},300);var sharedOne=!!(r&&r.shared&&(txt||what==='Round bill'||(what==='Menu image'&&mob)))||(saver===dl&&!!dl);
     var hasC=!!(mob&&mob.length===10),DV=dlvOf(LASTBILL),dlvOn=what==='Bill image'&&DLVSEND&&SHARE_OT==='delivery'&&/^\d{10}$/.test(DV.m);
@@ -2775,7 +2779,7 @@ function homeRow(b){
     return '<li data-bid="'+id+'" class="hbill'+(isPart(b,bal)?' part':(bal>0?' due':''))+(HM.open[b.id]?' open':'')+'"><div class="hr"><span class="hname">'+esc(who)+'</span><span class="hmeta">'+otTag(b)+' #'+esc(b.no)+' | '+shortDate(b.ts)+'</span></div>'+
       '<div class="hr"><span class="hsale">Sale: '+money(b.pay)+'</span><span class="hin">Money in: '+money(billIn(b))+'</span></div>'+((b.disc>0||b.sv>0)?'<div class="hr"><small>'+(b.sv>0?'Service +'+money(b.sv):'')+(b.sv>0&&b.disc>0?' \u00B7 ':'')+(b.disc>0?'Discount \u2212'+money(b.disc):'')+'</small></div>':'')+(bal>0?'<div class="hr"><span class="hbal">Balance: '+money(bal)+'</span></div>':'')+
       '<div class="hbtn">'+act+'</div>'+recvForm(b,bal)+
-      '<div class="mini">'+(bal>0&&b.cust&&!b.hid?'<button type="button" class="btn small" data-act="credit" data-id="'+id+'">Credit</button>':'')+(b.hid?'<button type="button" class="btn small" data-act="unhide" data-id="'+id+'">Unhide</button>':'')+'<button type="button" class="btn small" data-act="open" data-id="'+id+'">Open</button><button type="button" class="btn small" data-act="jpg" data-id="'+id+'">JPG</button><button type="button" class="btn small" data-act="edit" data-id="'+id+'">Edit</button><button type="button" class="btn small" data-act="kot" data-id="'+id+'">KOT</button><button type="button" class="btn small" data-act="print" data-id="'+id+'">Print</button><button type="button" class="btn small" data-act="cancelord" data-id="'+id+'">Cancel order</button><button type="button" class="btn small" data-act="delbill" data-id="'+id+'">Delete</button></div></li>';
+      '<div class="mini">'+(/^\d{10}$/.test(String(b.mob||'').replace(/\D/g,'').slice(-10))?'<a class="btn small" style="text-decoration:none" href="tel:+91'+String(b.mob).replace(/\D/g,'').slice(-10)+'" aria-label="Call customer">Call</a>':'')+(bal>0&&b.cust&&!b.hid?'<button type="button" class="btn small" data-act="credit" data-id="'+id+'">Credit</button>':'')+(b.hid?'<button type="button" class="btn small" data-act="unhide" data-id="'+id+'">Unhide</button>':'')+'<button type="button" class="btn small" data-act="open" data-id="'+id+'">Open</button><button type="button" class="btn small" data-act="jpg" data-id="'+id+'">JPG</button><button type="button" class="btn small" data-act="edit" data-id="'+id+'">Edit</button><button type="button" class="btn small" data-act="kot" data-id="'+id+'">KOT</button><button type="button" class="btn small" data-act="print" data-id="'+id+'">Print</button><button type="button" class="btn small" data-act="cancelord" data-id="'+id+'">Cancel order</button><button type="button" class="btn small" data-act="delbill" data-id="'+id+'">Delete</button></div></li>';
 }
 var TB={f:0,sel:0};
 function renderTable(){
