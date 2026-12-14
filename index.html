@@ -1,7 +1,7 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <script>
 /* Self-update stub: BUILD is this file's version. A newer downloaded copy (Settings > App update) runs instead. */
-var BUILD=343;
+var BUILD=344;
 (function(){
   if(window.__ovr)return;
   try{
@@ -5947,7 +5947,7 @@ function spDetail(s){
   if(SPV.add&&SPV.edit===s.id)h+=spAddForm();
   var mn=String(dateKey()).slice(0,7),mb=0;spBills(s.id).forEach(function(x){if(String(x.d).slice(0,7)===mn)mb+=x.total;});
   h+='<table class="st-sum"><tr><td>Mobile</td><td>'+esc(s.mob||'—')+'</td></tr>'+(s.addr?'<tr><td>Detail</td><td>'+esc(s.addr)+'</td></tr>':'')+''+(c.old?'<tr><td>Opening balance</td><td>'+(c.old<0?'Advance '+money(-c.old):money(c.old))+'</td></tr>':'')+(c.ao?'<tr><td>Old balance (added)</td><td>+ '+money(c.ao)+'</td></tr>':'')+(c.ac?'<tr><td>Short / Leakage</td><td>- '+money(c.ac)+'</td></tr>':'')+(c.cm?'<tr><td>Commission received</td><td>- '+money(c.cm)+'</td></tr>':'')+'<tr><td>Purchased this month</td><td>'+money(r2(mb))+'</td></tr><tr><td>Total purchased ('+c.n+' bill)</td><td>'+money(c.buy)+'</td></tr><tr><td>Total paid</td><td>- '+money(c.paid)+'</td></tr><tr class="tot"><td>Balance</td><td>'+spBal(c.bal)+'</td></tr></table>';
-  h+='<div class="actions" style="margin:12px 0 0"><button type="button" class="btn primary" data-sp="billopen">\uD83E\uDDFE Create bill</button><button type="button" class="btn primary" data-sp="form" data-t="pay">Payment made</button><button type="button" class="btn" data-sp="adjopen">Old / Short / Leakage / Commission</button>'+(s.mob?'<a class="btn small" target="_blank" rel="noopener" style="text-decoration:none" href="https://wa.me/91'+esc(String(s.mob).replace(/\D/g,'').slice(-10))+'">WhatsApp</a>':'')+'</div>';
+  h+='<div class="actions" style="margin:12px 0 0"><button type="button" class="btn primary" data-sp="billopen">\uD83E\uDDFE Create bill</button><button type="button" class="btn" data-sp="allpdf">All bills PDF</button><button type="button" class="btn primary" data-sp="form" data-t="pay">Payment made</button><button type="button" class="btn" data-sp="adjopen">Old / Short / Leakage / Commission</button>'+(s.mob?'<a class="btn small" target="_blank" rel="noopener" style="text-decoration:none" href="https://wa.me/91'+esc(String(s.mob).replace(/\D/g,'').slice(-10))+'">WhatsApp</a>':'')+'</div>';
   if(SPV.bill)h+=spBillHtml(s);
   else if(SPV.form)h+=spFormHtml();
   else if(SPV.adj)h+=spAdjHtml();
@@ -6069,6 +6069,78 @@ function spLooseText(su){
   T.push('','*Balance: '+(c.bal>=1?'Due '+money(c.bal):c.bal<=-1?'Advance '+money(-c.bal):'Settled')+'*');
   return T.join('\n');
 }
+
+/* ---------- supplier: all bills as one PDF (date-wise) ---------- */
+function pdfFromCanvases(cvs){
+  return Promise.all(cvs.map(function(cv){return new Promise(function(res){cv.toBlob(function(bl){bl.arrayBuffer().then(function(ab){res({w:cv.width,h:cv.height,d:new Uint8Array(ab)});});},'image/jpeg',0.9);});})).then(function(imgs){
+    var enc=new TextEncoder(),parts=[],off=0,xref=[];
+    function w(x){var u=typeof x==='string'?enc.encode(x):x;parts.push(u);off+=u.length;}
+    function obj(n,body){xref[n]=off;w(n+' 0 obj\n');if(typeof body==='string')w(body);else body();w('\nendobj\n');}
+    var n=imgs.length,kids=[];for(var i=0;i<n;i++)kids.push((3+i*3)+' 0 R');
+    w('%PDF-1.4\n');
+    obj(1,'<< /Type /Catalog /Pages 2 0 R >>');
+    obj(2,'<< /Type /Pages /Kids ['+kids.join(' ')+'] /Count '+n+' >>');
+    imgs.forEach(function(im,i){
+      var PW=595,PH=Math.round(im.h*PW/im.w*100)/100,b=3+i*3;
+      obj(b,'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+PW+' '+PH+'] /Resources << /XObject << /Im0 '+(b+2)+' 0 R >> >> /Contents '+(b+1)+' 0 R >>');
+      var cs='q '+PW+' 0 0 '+PH+' 0 0 cm /Im0 Do Q';
+      obj(b+1,'<< /Length '+cs.length+' >>\nstream\n'+cs+'\nendstream');
+      obj(b+2,function(){w('<< /Type /XObject /Subtype /Image /Width '+im.w+' /Height '+im.h+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+im.d.length+' >>\nstream\n');w(im.d);w('\nendstream');});
+    });
+    var total=3+n*3,xo=off;w('xref\n0 '+total+'\n0000000000 65535 f \n');
+    for(var k=1;k<total;k++)w(String(xref[k]).padStart(10,'0')+' 00000 n \n');
+    w('trailer\n<< /Size '+total+' /Root 1 0 R >>\nstartxref\n'+xo+'\n%%EOF');
+    return new Blob(parts,{type:'application/pdf'});
+  });
+}
+async function drawSupSummary(su,bills,from,to){
+  await fontsReady();
+  var rowsPer=28,pages=[],N=Math.max(1,Math.ceil(bills.length/rowsPer)),tt=0,tp=0,tb=0;
+  bills.forEach(function(b){tt+=b.total;tp+=b.paid;tb+=b.bal;});
+  for(var pi=0;pi<N;pi++){
+    var part=bills.slice(pi*rowsPer,(pi+1)*rowsPer),W=420,M=20,SC=2,H=250+part.length*30+(pi===N-1?120:20);
+    var cv=document.createElement('canvas');cv.width=W*SC;cv.height=H*SC;var g=cv.getContext('2d');g.scale(SC,SC);g.fillStyle='#fff';g.fillRect(0,0,W,H);
+    g.fillStyle='#FFE81A';g.fillRect(0,0,W,80);g.fillStyle='#1B1A00';g.textAlign='center';g.font=F(800,24,1);g.fillText(SHOP_NAME,W/2,38);g.font=F(600,15);g.fillText('Mob: '+SHOP_MOB,W/2,62);
+    g.fillStyle='#12222C';g.font=F(800,19,1);g.fillText('SUPPLIER BILLS SUMMARY'+(N>1?'  ('+(pi+1)+'/'+N+')':''),W/2,112);
+    g.font=F(700,16);g.fillText(su.name,W/2,138);g.font=F(600,13);g.fillStyle='#4C6272';g.fillText(fmtDate(new Date(from+'T12:00:00').getTime())+'  to  '+fmtDate(new Date(to+'T12:00:00').getTime())+'  ·  '+bills.length+' bills',W/2,160);
+    var y=196;g.textAlign='left';g.font=F(700,12);g.fillStyle='#4C6272';g.fillText('Date / Bill',M,y);g.textAlign='right';g.fillText('Total',W-M-150,y);g.fillText('Paid',W-M-75,y);g.fillText('Balance',W-M,y);y+=10;
+    part.forEach(function(b){g.strokeStyle='#DCE6EC';g.beginPath();g.moveTo(M,y);g.lineTo(W-M,y);g.stroke();y+=20;g.textAlign='left';g.fillStyle='#12222C';g.font=F(700,13);g.fillText(shortDate(b.ts)+'  #'+(b.bno||'-'),M,y);g.textAlign='right';g.font=F(600,13);g.fillText(fmtN(b.total),W-M-150,y);g.fillText(fmtN(b.paid),W-M-75,y);g.fillStyle=b.bal>0?'#B3261E':'#1E7A3C';g.fillText(fmtN(b.bal),W-M,y);y+=10;});
+    if(pi===N-1){y+=14;g.fillStyle='#E7F1FB';g.fillRect(M,y,W-2*M,82);g.fillStyle='#0B5CAD';g.textAlign='left';g.font=F(800,15,1);g.fillText('Total bills',M+12,y+24);g.fillText('Paid',M+12,y+46);g.fillText('Balance to pay',M+12,y+66);g.textAlign='right';g.fillText(money(r2(tt)),W-M-12,y+24);g.fillText(money(r2(tp)),W-M-12,y+46);g.fillText(money(r2(tb)),W-M-12,y+66);y+=96;}
+    var o=document.createElement('canvas');o.width=W*SC;o.height=Math.min(H,y+20)*SC;o.getContext('2d').drawImage(cv,0,0);pages.push(o);
+  }
+  return pages;
+}
+function spPdfPop(su){
+  var old=document.getElementById('spdf');if(old)old.remove();
+  var all=spBills(su.id).slice().sort(function(a,b){return String(a.d).localeCompare(String(b.d))||a.ts-b.ts;});
+  if(!all.length){say('Is supplier ka koi bill nahi hai.');return;}
+  var d=document.createElement('div');d.id='spdf';d.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px';
+  var f0=all[0].d,t0=dateKey();if(String(all[all.length-1].d)>t0)t0=all[all.length-1].d;
+  var mob=String(su.mob||'').replace(/\D/g,'').slice(-10);
+  d.innerHTML='<div style="background:var(--surface);color:var(--ink);border-radius:14px;padding:14px;width:100%;max-width:360px;display:flex;flex-direction:column;gap:8px"><b style="font-size:1.1rem">All bills PDF — '+esc(su.name)+'</b><small style="color:var(--muted)">Date ke hisaab se (purana pehle). Date range chuno:</small><label style="margin:0">From<input type="date" id="spdf-f" value="'+f0+'"></label><label style="margin:0">To<input type="date" id="spdf-t" value="'+t0+'"></label><div id="spdf-n" style="font-size:.9rem"></div>'+(mob?'<button type="button" class="btn primary" id="spdf-wa">PDF bhejo: WhatsApp ('+mob+')</button>':'')+'<button type="button" class="btn primary" id="spdf-sh">PDF share / save</button><button type="button" class="btn" id="spdf-x">Cancel</button></div>';
+  document.body.appendChild(d);
+  function pick(){var f=$('#spdf-f').value||'0000',t=$('#spdf-t').value||'9999';return all.filter(function(b){return String(b.d)>=f&&String(b.d)<=t;});}
+  function cnt(){$('#spdf-n').textContent=pick().length+' bills'+(pick().length?'':' — is range me koi bill nahi');}cnt();
+  d.addEventListener('input',cnt);
+  async function go(wa){
+    var bs=pick();if(!bs.length){say('Is range me koi bill nahi.');return;}if(pdfBusy)return;
+    pdfBusy=true;say('PDF ban raha hai ('+bs.length+' bills)...');
+    try{
+      var f=$('#spdf-f').value||bs[0].d,t=$('#spdf-t').value||bs[bs.length-1].d;
+      var cvs=await drawSupSummary(su,bs,f,t);
+      for(var i=0;i<bs.length;i++)cvs.push(await drawSupBill(su,bs[i].id));
+      var blob=await pdfFromCanvases(cvs),fn='Supplier-bills-'+String(su.name||'x').replace(/\W+/g,'')+'-'+f+'_to_'+t+'.pdf',BR=window.AndroidBridge;
+      d.remove();
+      if(BR&&(BR.sendWA||BR.shareImage)){var b64=await b64Of(blob);if(wa&&BR.sendWA)BR.sendWA(b64,fn,'application/pdf','','91'+mob);else if(BR.shareImage)BR.shareImage(b64,fn,'application/pdf','');}
+      else{var file=null;try{file=new File([blob],fn,{type:'application/pdf'});}catch(e){}
+        if(file&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file]});}catch(e){}}
+        else{var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fn;document.body.appendChild(a);a.click();setTimeout(function(){a.remove();},500);}}
+      say('PDF ready: '+bs.length+' bills');
+    }catch(e){say('PDF fail: '+((e&&e.message)||'error'));}
+    pdfBusy=false;
+  }
+  d.addEventListener('click',function(e){if(e.target===d||e.target.id==='spdf-x'){d.remove();return;}if(e.target.id==='spdf-wa')go(true);if(e.target.id==='spdf-sh')go(false);});
+}
 async function drawSupLoose(su){
   await fontsReady();
   var L=spLoose(su.id),c0=spCalc(su.id),SC=2,W=420,M=20,DX=M+92,DW=W-M-110-DX;
@@ -6164,6 +6236,7 @@ $('#sp-body').addEventListener('click',function(e){
     else t.mode=SPV.mode;
     SP.tx.push(t);SPV.form='';spSave();renderSupplier();say(t.type==='buy'?'Purchase entry saved':'Payment saved');
   }
+  else if(a==='allpdf'){var su_=spFind(SPV.sid);if(su_)spPdfPop(su_);}
   else if(a==='billopen'){var sb=spFind(SPV.sid);SPV.form='';SPV.bill={lines:{},d:dateKey(),pay:0,mode:'cash'};renderSupplier();}
   else if(a==='bedit'){var ebid=b.getAttribute('data-id'),eb=spBills(SPV.sid).filter(function(x){return x.id===ebid;})[0];
     if(eb){var LL={};eb.lines.forEach(function(l){LL['x'+l.id]={q:l.qty||1,r:l.rate||l.amt,n:l.item||'Maal',u:l.unit||'',k:l.k||0,su:l.su||'',txid:l.id};});SPV.form='';SPV.bpay=null;SPV.bill={lines:LL,d:eb.d,pay:0,mode:'cash',edit:ebid,bno:eb.bno};renderSupplier();}}
