@@ -1,7 +1,7 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <script>
 /* Self-update stub: BUILD is this file's version. A newer downloaded copy (Settings > App update) runs instead. */
-var BUILD=349;
+var BUILD=351;
 (function(){
   if(window.__ovr)return;
   try{
@@ -2172,10 +2172,10 @@ function readyText(b){
   if(r&&!drSelf(r)){nm=drNm(r);num=drMob(r);}
   var T=['*'+SHOP_NAME+'*','Namaste '+(b.name||'ji')+', aapka order #'+b.no+' ready hai. 🍽️'];
   if(b.ot==='delivery'||r)T[1]+=(r&&!drSelf(r)?' Jaldi delivery ho jayegi.':' Aap le sakte hain.');
+  T.push('\uD83D\uDCDE '+(nm?'Delivery boy: '+nm+' ':'Enquiry: ')+num);
   T.push('Bill: '+money(b.pay)+(b.prev>0?' (+ purana '+money(b.prev)+')':''));
-  if(bal>0)T.push('*Baaki: '+money(bal)+'* — bill ke QR se UPI payment kar sakte hain.');
-  T.push('','Order ke bare me poochne ke liye call karo: '+(nm?nm+' ':'')+num);
-  T.push('Thank you! '+SHOP_MOB);
+  if(bal>0)T.push('*Baaki: '+money(bal)+'* \u2014 bill ke QR se UPI payment kar sakte hain.');
+  T.push('','Thank you! '+SHOP_MOB);
   return T.join('\n');
 }
 var LASTIMG=null;
@@ -4385,12 +4385,13 @@ function rndOpts(){
   ['#sp-rndsel','#si-rndsel'].forEach(function(q){var sel=$(q);if(!sel)return;sel.innerHTML=h;sel.value=cur;if(sel.value!==cur){sel.value='';SALE.rnd='';}});
   var w=$('#si-rnd');if(w)w.hidden=(S.ot||SALE.po||'delivery')!=='delivery';
 }
+function drClaim(ids,keep){DR.list.forEach(function(x){if(x===keep)return;var n=x.bills.filter(function(b){return ids.indexOf(b)<0;});if(n.length!==x.bills.length){x.bills=n;if(x.cr)ids.forEach(function(i){delete x.cr[i];});}});DR.list=DR.list.filter(function(x){return x===keep||x.bills.length;});}
 function rndAttach(rec){
   var v=SALE.rnd;SALE.rnd='';if(!v||billOt(rec)!=='delivery')return;
   var r=null;
   if(v.indexOf('new:')===0){var no=1;DR.list.forEach(function(x){if(x.d===rec.d&&x.no>=no)no=x.no+1;});r={id:'r'+Date.now().toString(36),d:rec.d,no:no,boy:v==='new:S'?'Self':((dboys()[parseInt(v.slice(5),10)||0]||{}).n||DELIVERY_NAME||'').trim(),bills:[],ts:Date.now()};DR.list.push(r);}
   else r=DR.list.filter(function(x){return x.id===v;})[0];
-  if(!r)return;if(r.bills.indexOf(rec.id)<0)r.bills.push(rec.id);drSave();try{drRender();}catch(e){}
+  if(!r)return;if(r.bills.indexOf(rec.id)<0)r.bills.push(rec.id);drClaim([rec.id],r);drSave();try{drRender();}catch(e){}
   say('Added to Round '+r.no+' \u00b7 '+(r.boy||'Delivery boy'));
 }
 function syncParty(){
@@ -5557,6 +5558,7 @@ function drShare(r){
 }
 function drRender(){
   var el=$('#d-rounds');if(!el)return;
+  (function(){var seen={},ch=false;DR.list.slice().sort(function(x,y){return (y.ts||0)-(x.ts||0);}).forEach(function(x){var n=x.bills.filter(function(b){if(seen[b])return false;seen[b]=1;return true;});if(n.length!==x.bills.length){x.bills=n;ch=true;}});if(ch){DR.list=DR.list.filter(function(x){return x.bills.length;});drSave();}})();
   if(DRF.auto){var ar=DR.list.filter(function(x){return x.id===DRF.auto;})[0];
     if(!ar)DRF.auto='';else{var nb=D.bills.filter(function(b){return b.ts>DRF.autoTs&&b.d===ar.d&&billOt(b)==='delivery'&&!drRound(b);});
       if(nb.length){nb.forEach(function(b){ar.bills.push(b.id);if(DRF.eid===ar.id)DRF.sel[b.id]=1;});drSave();try{say(nb.length+' new order added to Round '+ar.no);}catch(e){}}}}
@@ -5628,9 +5630,9 @@ DRF.shown=rs.map(function(r){return r.id;});
       var ids=Object.keys(DRF.sel).filter(function(k){return DRF.sel[k];});
       if(!ids.length){say('Tick at least one order.');return;}
       var ed=DRF.eid?DR.list.filter(function(x){return x.id===DRF.eid;})[0]:null;
-      if(ed){ed.boy=(DRF.boy||'').trim();ed.bills=ids;drSave();DRF.open=false;DRF.eid='';DRF.sel={};DRF.boy='';drRender();say('Round '+ed.no+' updated');return;}
+      if(ed){ed.boy=(DRF.boy||'').trim();ed.bills=ids;drClaim(ids,ed);drSave();DRF.open=false;DRF.eid='';DRF.sel={};DRF.boy='';drRender();say('Round '+ed.no+' updated');return;}
       var today=drDay(),no=1;DR.list.forEach(function(x){if(x.d===today&&x.no>=no)no=x.no+1;});
-      DR.list.push({id:'r'+Date.now().toString(36),d:today,no:no,boy:(DRF.boy||DELIVERY_NAME||'').trim(),bills:ids,ts:Date.now()});
+      var nr={id:'r'+Date.now().toString(36),d:today,no:no,boy:(DRF.boy||DELIVERY_NAME||'').trim(),bills:ids,ts:Date.now()};DR.list.push(nr);drClaim(ids,nr);
       drSave();DRF.open=false;DRF.sel={};drRender();say('Round '+no+' created');
     }
     else if(a==='split'){var sb=getRec('bills',id);if(sb)drSplitPop(sb,DR.list.filter(function(x){return x.bills.indexOf(sb.id)>=0;})[0]);}
