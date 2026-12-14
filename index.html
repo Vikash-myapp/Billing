@@ -1,7 +1,7 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <script>
 /* Self-update stub: BUILD is this file's version. A newer downloaded copy (Settings > App update) runs instead. */
-var BUILD=336;
+var BUILD=339;
 (function(){
   if(window.__ovr)return;
   try{
@@ -1265,7 +1265,7 @@ header.brand .zoomctl{justify-content:center}
 </div>
 <div class="washeet" id="washeet" hidden role="dialog" aria-label="Send bill image on WhatsApp">
   <p id="washeet-t"></p>
-  <div class="actions"><a class="btn primary" id="washeet-go" target="_blank" rel="noopener">Open WhatsApp chat</a><a class="btn primary" id="washeet-go2" target="_blank" rel="noopener" hidden>Delivery boy</a><button type="button" class="btn" id="washeet-x">Close</button></div>
+  <div class="actions"><a class="btn primary" id="washeet-go" target="_blank" rel="noopener">Open WhatsApp chat</a><a class="btn primary" id="washeet-go2" target="_blank" rel="noopener" hidden>Delivery boy</a><a class="btn" id="washeet-sms" hidden>SMS bhejo (WhatsApp nahi hai)</a><button type="button" class="btn" id="washeet-x">Close</button></div>
 </div>
 <div class="viewer" id="viewer" hidden role="dialog" aria-label="Preview"><div class="vbar"><b id="viewer-t"></b><button type="button" class="btn small primary" id="viewer-save">Save JPG</button><button type="button" class="btn small" id="viewer-x">Close</button></div><div class="vk" id="viewer-k" hidden><button type="button" class="btn small primary" id="vk-1"></button><button type="button" class="btn small primary" id="vk-2"></button><button type="button" class="btn small" id="vk-p">Print KOT</button></div><div class="vbody"><p id="viewer-w" class="hint">Making image…</p><img id="viewer-img" alt="Preview" hidden></div></div>
 <div class="toast" id="toast" role="status" hidden></div>
@@ -2143,6 +2143,7 @@ var KITCHEN=[{n:'Kitchen 1',m:'7988120864'},{n:'Kitchen 2',m:'9289662496'}];
 try{DLVSEND=localStorage.getItem('hr12-dhaba-dlvsend')!=='0';}catch(e){}
 $('#dlvsend').checked=DLVSEND;
 $('#dlvsend').addEventListener('change',function(){DLVSEND=this.checked;try{localStorage.setItem('hr12-dhaba-dlvsend',DLVSEND?'1':'0');}catch(e){}});
+function smsSet(mob,txt){var a=document.getElementById('washeet-sms');if(!a)return;if(mob&&mob.length===10){a.hidden=false;a.setAttribute('href','sms:'+mob+'?body='+encodeURIComponent(txt||(SHOP_NAME+' | Mob: '+SHOP_MOB)));}else a.hidden=true;}
 function chatHref(mob,txt){return (mob&&mob.length===10)?'https://wa.me/91'+mob+(txt?'?text='+encodeURIComponent(txt):''):'';}
 var WAAUTO=true,LASTBILL=null,WATEXT='';
 try{WAAUTO=localStorage.getItem('hr12-dhaba-waauto')!=='0';}catch(e){}
@@ -2205,7 +2206,7 @@ async function shareImage(make,fname,name,mob,what){
     var r=await saver.save({filename:fname,data:blob,text:txt});
     ok=true;if(what==='Round bill'&&!(r&&r.shared))setTimeout(function(){say('Share sheet nahi khuli ('+(saver===FBDL?FBDL.why:'download mode')+'). Image save hui hai, chat me attach karo.');},300);var sharedOne=!!(r&&r.shared&&(txt||what==='Round bill'||(what==='Menu image'&&mob)))||(saver===dl&&!!dl);
     var hasC=!!(mob&&mob.length===10),dlvOn=what==='Bill image'&&DLVSEND&&SHARE_OT==='delivery'&&/^\d{10}$/.test(DELIVERY_MOB);
-    LASTIMG={blob:blob,fname:fname};
+    LASTIMG={blob:blob,fname:fname};smsSet('','');
     var BR=window.AndroidBridge&&window.AndroidBridge.sendWA;
     if(what==='KOT'){
       $('#washeet-t').textContent=BR?'Kitchen ka naam dabao \u2014 KOT image seedha attach hokar khulegi.':'KOT image saved. Open the kitchen chat, tap the paperclip (or +), choose from Gallery: '+fname+' and send.';
@@ -2219,6 +2220,7 @@ async function shareImage(make,fname,name,mob,what){
       var g1=$('#washeet-go'),g2=$('#washeet-go2');g1.dataset.img='1';g2.dataset.img='1';
       g1.hidden=!hasC;if(hasC){g1.setAttribute('href',chatHref(mob,what==='Bill image'?billText(LASTBILL):(what==='Payment receipt'?WATEXT:'')));g1.textContent=(what==='Round bill'?'Delivery boy: ':what==='Staff account'?'Staff: ':(what==='Supplier bill'?'Supplier: ':'Customer: '))+(name||mob);}
       g2.hidden=!dlvOn;if(dlvOn){g2.setAttribute('href',chatHref(DELIVERY_MOB));g2.textContent='Delivery boy: '+DELIVERY_NAME;}
+      if(hasC&&what!=='Round bill'&&what!=='Staff account'&&what!=='Supplier bill')smsSet(mob,what==='Bill image'&&LASTBILL?billText(LASTBILL):(what==='Payment receipt'&&WATEXT?WATEXT:''));
       $('#washeet').hidden=false;
       if(hasC&&(what==='Bill image'||what==='Payment receipt'||what==='Round bill')&&WAAUTO&&!sharedOne)setTimeout(function(){try{g1.click();}catch(e){}},400);
     }else say(what==='Menu image'?'Menu image saved':((what==='Bill image'&&SHARE_OT!=='delivery')?'Bill image saved':what+' ready. Add the customer mobile number to send it on WhatsApp.'));
@@ -2298,7 +2300,7 @@ function sharePdf(rec){SHARE_OT=rec.ot||'delivery';LASTBILL=rec;return shareImag
 
 async function drawMenuPages(){
   await fontsReady();
-  var PW=1080,PH=1500,M=40,GAP=40,CW=(PW-2*M-GAP)/2,Y0=190,YB=PH-80,cats=[];
+  var PW=1080,PH=1500,M=40,GAP=40,CW=(PW-2*M-GAP)/2,Y0=252,YB=PH-110,cats=[];
   allCats().forEach(function(c){var es=entriesFor(c);if(es.length)cats.push({c:c,es:es});});
   var m=document.createElement('canvas').getContext('2d');
   function wrap(t,max,font){m.font=font;var w=String(t).split(/\s+/),L=[],cur='';w.forEach(function(x){var tt=cur?cur+' '+x:x;if(m.measureText(tt).width>max&&cur){L.push(cur);cur=x;}else cur=tt;});if(cur)L.push(cur);return L;}
@@ -2309,7 +2311,7 @@ async function drawMenuPages(){
   function mkItem(e){
     var hasH=e.h!=null,pr=hasH?'Half '+fmtN(e.h)+' | Full '+fmtN(e.f):fmtN(e.f);
     m.font=F(700,24);var pw=m.measureText(pr).width;
-    var nl=wrap(e.name,CW-pw-18,F(600,26)),sub=e.note?wrap(e.note,CW-8,F(500,19)):[];
+    var nl=wrap(e.name,CW-pw-52,F(600,26)),sub=e.note?wrap(e.note,CW-8,F(500,19)):[];
     return {t:'item',nl:nl,pr:pr,sub:sub,h:nl.length*32+sub.length*24+22};
   }
   cats.forEach(function(ct){
@@ -2323,28 +2325,42 @@ async function drawMenuPages(){
     y+=14;
   });
   var N=pages.length,out=[];
+  function rr(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.lineTo(x+w-r,y);g.quadraticCurveTo(x+w,y,x+w,y+r);g.lineTo(x+w,y+h-r);g.quadraticCurveTo(x+w,y+h,x+w-r,y+h);g.lineTo(x+r,y+h);g.quadraticCurveTo(x,y+h,x,y+h-r);g.lineTo(x,y+r);g.quadraticCurveTo(x,y,x+r,y);g.closePath();}
   pages.forEach(function(pg,pi){
     var cv=document.createElement('canvas');cv.width=PW;cv.height=PH;var g=cv.getContext('2d');
-    g.fillStyle='#fff';g.fillRect(0,0,PW,PH);
-    g.fillStyle='#FFE81A';g.fillRect(0,0,PW,118);g.fillStyle='#1B1A00';g.textAlign='center';
-    g.font=F(800,48,1);g.fillText(SHOP_NAME,PW/2,60);g.font=F(600,27);g.fillText('Mob: '+SHOP_MOB,PW/2,98);
-    g.fillStyle='#12222C';g.font=F(800,34,1);g.fillText('MENU'+(N>1?'  ·  Page '+(pi+1)+' / '+N:''),PW/2,160);
+    g.fillStyle='#FFF8E7';g.fillRect(0,0,PW,PH);
+    /* banner */
+    var gr=g.createLinearGradient(0,0,PW,170);gr.addColorStop(0,'#7A140C');gr.addColorStop(1,'#C23B22');g.fillStyle=gr;g.fillRect(0,0,PW,170);
+    g.fillStyle='#FFD34D';g.fillRect(0,170,PW,6);
+    g.textAlign='center';g.fillStyle='#FFD34D';g.font=F(800,58,1);g.fillText(SHOP_NAME,PW/2,84);
+    g.fillStyle='#FFF1D0';g.font=F(600,28);g.fillText('Mob: '+SHOP_MOB,PW/2,128);
+    g.fillStyle='#FFD34D';g.font=F(600,22);g.fillText('✦  ✦  ✦',PW/2,158);
+    /* title */
+    g.fillStyle='#7A140C';g.font=F(800,40,1);g.fillText('—  MENU  —',PW/2,222-8);
+    if(N>1){g.fillStyle='#8A6D3B';g.font=F(600,20);g.textAlign='right';g.fillText('Page '+(pi+1)+' / '+N,PW-M-6,212);g.textAlign='center';}
+    /* frame */
+    g.strokeStyle='#C9A227';g.lineWidth=3;rr(g,16,232,PW-32,PH-248,18);g.stroke();
     g.textAlign='left';
     pg.els.forEach(function(e){
       var x=M+e.col*(CW+GAP),yy=e.y;
       if(e.t==='head'){
-        g.fillStyle='#FFE81A';g.fillRect(x,yy,CW,46);g.fillStyle='#1B1A00';var hs=28;g.font=F(800,hs,1);while(hs>16&&g.measureText(e.title).width>CW-24){hs--;g.font=F(800,hs,1);}g.fillText(e.title,x+12,yy+34);
-        g.fillStyle='#4F646E';g.font=F(500,19);e.note.forEach(function(l,k){g.fillText(l,x+4,yy+68+k*24);});
+        var g2=g.createLinearGradient(x,0,x+CW,0);g2.addColorStop(0,'#8E1B10');g2.addColorStop(1,'#C23B22');g.fillStyle=g2;rr(g,x,yy,CW,48,24);g.fill();
+        g.fillStyle='#FFD34D';var hs=28;g.font=F(800,hs,1);while(hs>16&&g.measureText(e.title).width>CW-44){hs--;g.font=F(800,hs,1);}g.fillText(e.title,x+22,yy+35);
+        g.fillStyle='#8A6D3B';g.font=F(500,19);e.note.forEach(function(l,k){g.fillText(l,x+8,yy+72+k*24);});
       }else{
-        g.fillStyle='#12222C';g.font=F(600,26);e.nl.forEach(function(l,k){g.fillText(l,x+4,yy+24+k*32);});
-        g.font=F(700,24);g.textAlign='right';g.fillText(e.pr,x+CW-4,yy+24);g.textAlign='left';
-        var sy=yy+24+(e.nl.length-1)*32;
-        g.fillStyle='#4F646E';g.font=F(500,19);e.sub.forEach(function(l,k){g.fillText(l,x+4,sy+26+k*24);});
-        var ly=yy+e.h-8;g.strokeStyle='#DDE6EA';g.lineWidth=1.5;g.beginPath();g.moveTo(x,ly);g.lineTo(x+CW,ly);g.stroke();
+        g.fillStyle='#2B1B14';g.font=F(600,26);e.nl.forEach(function(l,k){g.fillText(l,x+8,yy+26+k*32);});
+        var ny=yy+26+(e.nl.length-1)*32;
+        g.font=F(700,24);var pw2=g.measureText(e.pr).width,bx=x+CW-pw2-24;
+        g.font=F(600,26);var nw=g.measureText(e.nl[e.nl.length-1]).width;
+        g.fillStyle='#D8C48E';for(var dx=x+8+nw+10;dx<bx-8;dx+=8){g.fillRect(dx,ny-4,2.5,2.5);}
+        g.fillStyle='#FFE9A8';rr(g,bx,yy+2,pw2+22,34,17);g.fill();
+        g.fillStyle='#7A140C';g.font=F(800,24,1);g.textAlign='right';g.fillText(e.pr,x+CW-11,yy+27);g.textAlign='left';
+        g.fillStyle='#8A6D3B';g.font=F(500,19);e.sub.forEach(function(l,k){g.fillText(l,x+8,ny+26+k*24);});
       }
     });
-    g.strokeStyle='#E0E8EC';g.beginPath();g.moveTo(PW/2,Y0);g.lineTo(PW/2,YB);g.stroke();
-    g.fillStyle='#4F646E';g.textAlign='center';g.font=F(600,22);g.fillText('Prices in rupees (₹)  ·  Thank you, visit again',PW/2,PH-30);
+    g.strokeStyle='#E5D4A1';g.lineWidth=2;g.setLineDash([3,8]);g.beginPath();g.moveTo(PW/2,Y0);g.lineTo(PW/2,YB);g.stroke();g.setLineDash([]);
+    g.fillStyle='#7A140C';g.fillRect(0,PH-84,PW,84);g.fillStyle='#FFD34D';g.fillRect(0,PH-84,PW,5);
+    g.fillStyle='#FFF1D0';g.textAlign='center';g.font=F(700,26,1);g.fillText('Thank you, visit again!',PW/2,PH-44);g.font=F(500,20);g.fillText('Prices in rupees (₹)  ·  Call: '+SHOP_MOB,PW/2,PH-16);
     out.push(cv);
   });
   return out;
@@ -2355,7 +2371,13 @@ async function shareMenuPages(name,mob){
   try{
     var pgs=await drawMenuPages(),files=[],blobs=[];
     for(var i=0;i<pgs.length;i++){var bl=await new Promise(function(res){pgs[i].toBlob(res,'image/jpeg',0.92);});if(!bl)throw new Error('image');blobs.push(bl);try{files.push(new File([bl],'Menu-'+(i+1)+'.jpg',{type:'image/jpeg'}));}catch(e){}}
-    var shared=false;
+    var shared=false,BM=window.AndroidBridge&&window.AndroidBridge.sendMulti;
+    if(BM){
+      var arr=[];for(var q=0;q<blobs.length;q++)arr.push(await b64Of(blobs[q]));
+      window.AndroidBridge.sendMulti(JSON.stringify(arr),'Menu',(mob&&mob.length===10)?'91'+mob:'');
+      if(mob&&mob.length===10){$('#washeet-t').textContent='Menu WhatsApp me bhej diya. Agar '+(name||mob)+' ke WhatsApp nahi hai to SMS bhejo.';$('#washeet-go').hidden=true;$('#washeet-go2').hidden=true;smsSet(mob,SHOP_NAME+' menu. Order ke liye call karo: '+SHOP_MOB);$('#washeet').hidden=false;}
+      say('Menu ('+blobs.length+' pages) ready to send');pdfBusy=false;return true;
+    }
     if(files.length===blobs.length&&navigator.canShare&&navigator.canShare({files:files})){
       try{await navigator.share({files:files});shared=true;}catch(e){if(e&&e.name==='AbortError'){pdfBusy=false;say('Cancelled');return false;}}
     }
@@ -2366,7 +2388,7 @@ async function shareMenuPages(name,mob){
       ok=true;
       if(mob&&mob.length===10){
         $('#washeet-t').textContent=blobs.length+' menu pages saved (Menu-1.jpg to Menu-'+blobs.length+'.jpg). Open the chat below, tap the paperclip (or +), choose Gallery or Photos and select all '+blobs.length+' pages.';
-        var g1=$('#washeet-go'),g2=$('#washeet-go2');g1.hidden=false;g1.dataset.img='';g1.setAttribute('href',chatHref(mob));g1.textContent='Customer: '+(name||mob);g2.hidden=true;$('#washeet').hidden=false;
+        var g1=$('#washeet-go'),g2=$('#washeet-go2');g1.hidden=false;g1.dataset.img='';g1.setAttribute('href',chatHref(mob));g1.textContent='Customer: '+(name||mob);g2.hidden=true;smsSet(mob,SHOP_NAME+' menu. Order ke liye call karo: '+SHOP_MOB);$('#washeet').hidden=false;
       }else say(blobs.length+' menu pages saved');
     }
   }catch(e){if(e&&e.code==='declined')say('Menu not saved');else say('Menu failed ('+((e&&(e.code||e.message))||'error')+'). Tap again.');}
@@ -6832,12 +6854,13 @@ function rbBtn(){var b=$('#rb-open');if(b)b.textContent='Recycle bin ('+RB.list.
   function adm(){return US.users.filter(function(x){return x.role==='admin'&&!x.off;})[0]||null;}
   function ui(){var a=adm(),on=!!(a&&a.pin);$('#pl-st').textContent=on?'PIN lock is on.':'PIN lock is off.';$('#pl-a').hidden=!on;$('#pl-f').hidden=on;$('#pl-set').textContent=on?'Save new PIN':'Turn on PIN lock';}
   ui();
-  var UF='hr12-dhaba-unlocked',hid=0;
-  var _us=uSave;uSave=function(){_us();if(US.cur){try{sessionStorage.setItem(UF,'1');}catch(e){}}};
-  function lockNow(){try{sessionStorage.removeItem(UF);}catch(e){}US.cur='';_us();uApply();uLogin();}
-  var un=false;try{un=sessionStorage.getItem(UF)==='1';}catch(e){}
+  var UF='hr12-dhaba-unlocked2';
+  var _us=uSave;uSave=function(){_us();if(US.cur){try{localStorage.setItem(UF,'1');}catch(e){}}};
+  function lockNow(){try{localStorage.removeItem(UF);}catch(e){}US.cur='';_us();uApply();uLogin();}
+  var un=false;try{un=localStorage.getItem(UF)==='1'||!!uCur();}catch(e){un=!!uCur();}
+  if(uCur()){try{localStorage.setItem(UF,'1');}catch(e){}}
+  document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('#u-out')){try{localStorage.removeItem(UF);}catch(x){}}},true);
   if(uLocked()&&!un)lockNow();
-  document.addEventListener('visibilitychange',function(){if(!uLocked())return;if(document.hidden)hid=Date.now();else if(hid&&Date.now()-hid>60000){hid=0;lockNow();}});
   $('#pl-set').addEventListener('click',function(){
     if(uLocked()&&!uAdmin()){say('Only Admin can set a PIN.');return;}
     var v=($('#pl-pin').value||'').replace(/\D/g,'');if(v.length<4){say('PIN must be at least 4 digits.');return;}
