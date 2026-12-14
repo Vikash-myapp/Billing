@@ -1,7 +1,7 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <script>
 /* Self-update stub: BUILD is this file's version. A newer downloaded copy (Settings > App update) runs instead. */
-var BUILD=339;
+var BUILD=340;
 (function(){
   if(window.__ovr)return;
   try{
@@ -1226,7 +1226,7 @@ header.brand .zoomctl{justify-content:center}
   <div><small id="od-bar-n">0 items</small><strong id="od-bar-t">₹0</strong></div>
   <div class="dock-b"><button type="button" class="btn primary" id="od-place">Review order</button></div>
 </div>
-<div class="nc-back" id="nc" hidden role="dialog" aria-modal="true" aria-label="New customer"><div class="nc-box"><h3>New customer</h3><div class="nc-m" id="nc-m"></div><input id="nc-n" type="text" placeholder="Customer name (optional)" autocomplete="off" aria-label="Customer name"><textarea id="nc-a" rows="2" placeholder="Address (optional)" autocomplete="off" aria-label="Customer address"></textarea><div class="actions" style="margin:0"><button type="button" class="btn primary" id="nc-ok">Save customer &amp; start bill</button><button type="button" class="btn" id="nc-once">Only for this bill</button><button type="button" class="btn" id="nc-cancel">Cancel</button></div><small class="hint" style="margin:0">Only for this bill: the customer is not saved to your customer list.</small></div></div>
+<div class="nc-back" id="nc" hidden role="dialog" aria-modal="true" aria-label="New customer"><div class="nc-box"><h3>New customer</h3><div class="nc-m" id="nc-m"></div><input id="nc-n" type="text" placeholder="Customer name (optional)" autocomplete="off" aria-label="Customer name"><textarea id="nc-a" rows="2" placeholder="Address (optional)" autocomplete="off" aria-label="Customer address"></textarea><input id="nc-ob" type="number" inputmode="decimal" min="0" step="1" placeholder="Purana balance / opening balance \u20B9 (optional)" aria-label="Opening balance"><div class="actions" style="margin:0"><button type="button" class="btn primary" id="nc-ok">Save customer &amp; start bill</button><button type="button" class="btn" id="nc-once">Only for this bill</button><button type="button" class="btn" id="nc-cancel">Cancel</button></div><small class="hint" style="margin:0">Only for this bill: the customer is not saved to your customer list.</small></div></div>
 <div class="nc-back" id="cx" hidden role="dialog" aria-modal="true" aria-label="Cancel order"><div class="nc-box"><h3>Cancel this order?</h3><div id="cx-t" class="hint" style="margin:0"></div><div id="cx-money" hidden style="display:grid;gap:6px"><b id="cx-mt"></b><label style="display:flex;gap:8px;align-items:center;margin:0;font-weight:600;color:var(--ink)"><input type="radio" name="cx-h" value="cash" checked style="width:auto;min-height:0">Refunded to customer in Cash</label><label style="display:flex;gap:8px;align-items:center;margin:0;font-weight:600;color:var(--ink)"><input type="radio" name="cx-h" value="online" style="width:auto;min-height:0">Refunded to customer Online</label><label id="cx-advl" style="display:flex;gap:8px;align-items:center;margin:0;font-weight:600;color:var(--ink)"><input type="radio" name="cx-h" value="adv" style="width:auto;min-height:0">Keep as customer advance</label></div><input id="cx-r" type="text" placeholder="Reason (optional)" autocomplete="off" aria-label="Cancel reason"><div class="actions" style="margin:0"><button type="button" class="btn primary" id="cx-ok" style="background:var(--bad);border-color:var(--bad);color:#fff">Cancel order</button><button type="button" class="btn" id="cx-no">Keep order</button></div><small class="hint" style="margin:0">The order stays in the list as Cancelled and is not counted in sale, money in or balance. You can restore it later.</small></div></div>
 <div class="sale" id="sale" hidden>
   <div id="sale-p">
@@ -1240,6 +1240,7 @@ header.brand .zoomctl{justify-content:center}
       <input id="sp-n" type="text" placeholder="Customer name" autocomplete="off" aria-label="New customer name">
       <input id="sp-m" type="tel" inputmode="numeric" maxlength="10" placeholder="Mobile (10 digits, optional)" autocomplete="off" aria-label="New customer mobile">
       <textarea id="sp-a" rows="2" placeholder="Address (optional)" autocomplete="off" aria-label="New customer address"></textarea>
+      <input id="sp-ob" type="number" inputmode="decimal" min="0" step="1" placeholder="Purana balance / opening balance \u20B9 (optional)" aria-label="Opening balance">
       <div class="actions" style="margin:0"><button type="button" class="btn primary" id="sp-save">Save &amp; continue</button><button type="button" class="btn" id="sp-cancel">Cancel</button></div>
       <p class="err" id="sp-err" hidden></p>
     </div>
@@ -4421,13 +4422,16 @@ $('#cx-ok').addEventListener('click',function(){
   say(b.rcv>0?(nb.cx.hold==='adv'?'Order cancelled. '+money(b.rcv)+' kept as customer advance.':'Order cancelled. Refund '+money(b.rcv)+' to the customer ('+(nb.cx.refund==='online'?'Online':'Cash')+').'):'Order cancelled');renderData();renderAll();
 });
 var NC='';
-function ncOpen(mob){NC=mob;$('#nc-m').textContent=mob;$('#nc-n').value='';$('#nc-a').value='';$('#nc').hidden=false;setTimeout(function(){$('#nc-n').focus();},50);}
+function addOpening(c,bal){bal=r2(bal);if(!c||!(bal>0))return;var ts=Date.now();put('bills',{id:'ob'+ts.toString(36),no:'OB',d:'opening',ts:ts,cust:c.id,name:c.name,mob:c.mob,addr:c.addr,items:[{name:'Old balance',portion:'',rate:bal,qty:1}],sub:bal,dl:0,pk:0,disc:0,pay:bal,rcv:0,prev:0,mode:''});}
+function ncOpen(mob){NC=mob;$('#nc-ob').value='';$('#nc-m').textContent=mob;$('#nc-n').value='';$('#nc-a').value='';$('#nc').hidden=false;setTimeout(function(){$('#nc-n').focus();},50);}
 function ncClose(clear){$('#nc').hidden=true;if(clear){$('#sp-q').value='';SALE.pq='';renderParty();}}
 $('#nc-cancel').addEventListener('click',function(){ncClose(true);});
 $('#nc').addEventListener('click',function(e){if(e.target===this)ncClose(true);});
 function ncGo(once){
   var n=$('#nc-n').value.trim(),a=$('#nc-a').value.trim(),m=NC;
   ncClose(false);$('#sp-q').value='';SALE.pq='';
+  var ob=once?0:r2(num($('#nc-ob').value));
+  if(ob>0&&m&&m.length===10){var cc=upsertCust(n,m,a);addOpening(cc,ob);renderData();salePick(cc);S.once=false;return;}
   salePick({name:n,mob:m,addr:a});S.once=!!once;
 }
 $('#nc-ok').addEventListener('click',function(){ncGo(false);});
@@ -4440,7 +4444,7 @@ $('#sp-save').addEventListener('click',function(){
   var n=$('#sp-n').value.trim(),m=$('#sp-m').value.trim(),a=$('#sp-a').value.trim(),e=$('#sp-err');
   if(!n&&!m){e.textContent='Enter a name or mobile number.';e.hidden=false;return;}
   if(m&&m.length!==10){e.textContent='Mobile number must be 10 digits.';e.hidden=false;return;}
-  var c=upsertCust(n,m,a);salePick(c);
+  var c=upsertCust(n,m,a),ob=r2(num($('#sp-ob').value));if(ob>0&&m){addOpening(c,ob);renderData();}$('#sp-ob').value='';salePick(c);
 });
 $('#sp-list').addEventListener('click',function(e){
   var li=e.target.closest('li[data-pk]');if(!li)return;
