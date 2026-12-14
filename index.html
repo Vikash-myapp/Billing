@@ -1,7 +1,7 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <script>
 /* Self-update stub: BUILD is this file's version. A newer downloaded copy (Settings > App update) runs instead. */
-var BUILD=342;
+var BUILD=343;
 (function(){
   if(window.__ovr)return;
   try{
@@ -1895,7 +1895,7 @@ async function drawReceipt(rec,pm){
   g.fillStyle='#12222C';g.font=F(600,14);
   y=108;g.textAlign='left';g.fillText((rec.est?'Estimate no: ':'Bill no: ')+rec.no,M,y);
   g.textAlign='right';g.fillText(fmtStamp(rec.ts),W-M,y);g.textAlign='left';
-  if(!rec.ot||rec.ot==='delivery'){y+=22;g.font=F(700,14);g.fillText('Delivery boy: '+DELIVERY_NAME+'  '+DELIVERY_MOB,M,y);g.font=F(600,14);}
+  if(!rec.ot||rec.ot==='delivery'){y+=22;g.font=F(700,14);var dv_=dlvOf(rec);g.fillText('Delivery boy: '+dv_.n+(dv_.m?'  '+dv_.m:''),M,y);g.font=F(600,14);}
   if(rec.by){y+=22;g.font=F(600,14);g.fillText('Bill by: '+rec.by,M,y);}
   if(rec.ot==='table'&&rec.tbl){y+=14;hr(y);y+=26;g.font=F(800,19);g.fillText('Table No: '+rec.tbl,M,y);g.font=F(600,15);y-=8;}
   else if(rec.name||rec.mob||rec.addr){
@@ -2146,6 +2146,7 @@ async function drawMenu(){
   return out;
 }
 var pdfBusy=false,DLVSEND=true,SHARE_OT='delivery';
+function dlvOf(b){var r=null;try{r=b&&drRound(b);}catch(e){}if(r){if(drSelf(r))return {n:'Self',m:''};return {n:drNm(r),m:drMob(r)};}return {n:DELIVERY_NAME,m:DELIVERY_MOB};}
 var KITCHEN=[{n:'Kitchen 1',m:'7988120864'},{n:'Kitchen 2',m:'9289662496'}];
 try{DLVSEND=localStorage.getItem('hr12-dhaba-dlvsend')!=='0';}catch(e){}
 $('#dlvsend').checked=DLVSEND;
@@ -2212,7 +2213,7 @@ async function shareImage(make,fname,name,mob,what){
     if(!blob)throw new Error('image');
     var r=await saver.save({filename:fname,data:blob,text:txt});
     ok=true;if(what==='Round bill'&&!(r&&r.shared))setTimeout(function(){say('Share sheet nahi khuli ('+(saver===FBDL?FBDL.why:'download mode')+'). Image save hui hai, chat me attach karo.');},300);var sharedOne=!!(r&&r.shared&&(txt||what==='Round bill'||(what==='Menu image'&&mob)))||(saver===dl&&!!dl);
-    var hasC=!!(mob&&mob.length===10),dlvOn=what==='Bill image'&&DLVSEND&&SHARE_OT==='delivery'&&/^\d{10}$/.test(DELIVERY_MOB);
+    var hasC=!!(mob&&mob.length===10),DV=dlvOf(LASTBILL),dlvOn=what==='Bill image'&&DLVSEND&&SHARE_OT==='delivery'&&/^\d{10}$/.test(DV.m);
     LASTIMG={blob:blob,fname:fname};smsSet('','');
     var BR=window.AndroidBridge&&window.AndroidBridge.sendWA;
     if(what==='KOT'){
@@ -2226,7 +2227,7 @@ async function shareImage(make,fname,name,mob,what){
       $('#washeet-t').textContent=BR?'Naam dabao \u2014 image us chat me seedha attach hokar khulegi.':'Image saved. Open a chat below, tap the paperclip (or +), choose Gallery or Photos and pick '+fname+'.';
       var g1=$('#washeet-go'),g2=$('#washeet-go2');g1.dataset.img='1';g2.dataset.img='1';
       g1.hidden=!hasC;if(hasC){g1.setAttribute('href',chatHref(mob,what==='Bill image'?billText(LASTBILL):(what==='Payment receipt'?WATEXT:'')));g1.textContent=(what==='Round bill'?'Delivery boy: ':what==='Staff account'?'Staff: ':(what==='Supplier bill'?'Supplier: ':'Customer: '))+(name||mob);}
-      g2.hidden=!dlvOn;if(dlvOn){g2.setAttribute('href',chatHref(DELIVERY_MOB));g2.textContent='Delivery boy: '+DELIVERY_NAME;}
+      g2.hidden=!dlvOn;if(dlvOn){g2.setAttribute('href',chatHref(DV.m));g2.textContent='Delivery boy: '+DV.n;}
       if(hasC&&what!=='Round bill'&&what!=='Staff account'&&what!=='Supplier bill')smsSet(mob,what==='Bill image'&&LASTBILL?billText(LASTBILL):(what==='Payment receipt'&&WATEXT?WATEXT:''));
       $('#washeet').hidden=false;
       if(hasC&&(what==='Bill image'||what==='Payment receipt'||what==='Round bill')&&WAAUTO&&!sharedOne)setTimeout(function(){try{g1.click();}catch(e){}},400);
@@ -5424,7 +5425,7 @@ function drSelf(r){return /^self$/i.test((r&&r.boy)||'');}
 function drMob(r){var f=drSelf(r)?null:dbFind(r&&r.boy),m=drSelf(r)?SHOP_MOB:(f?f.m:DELIVERY_MOB);return /^\d{10}$/.test(m)?m:'';}
 function drNm(r){return drSelf(r)?'Self':((r&&r.boy)||DELIVERY_NAME||'delivery boy');}
 function drGrand(r,bs){var m={};bs.slice().sort(function(a,b){return (a.ts||0)-(b.ts||0);}).forEach(function(b){var due=billDue(b);if(due>0&&!drCr(r,b))m[b.cust||b.id]=r2(due+drOld(b));});var t=0;Object.keys(m).forEach(function(k){t+=m[k];});return r2(t);}
-function drOld(b){if(!b||!b.cust)return 0;var o=custBalBefore(b.cust,b.ts,b.id);return o>0?o:0;}
+function drOld(b){if(!b||!b.cust||!(b.prev>0))return 0;var o=custBalBefore(b.cust,b.ts,b.id);return o>0?o:0;}
 function drText(r){
   var bs=r.bills.map(function(id){return getRec('bills',id);}).filter(Boolean),tot=0,L=['*North Indian HR 12 Dhaba*','*Delivery Round '+r.no+'*'+(r.boy?' \u00B7 '+r.boy:'')+' \u00B7 '+shortDate(r.ts),''];
   bs.forEach(function(b,i){var due=billDue(b),cr=drCr(r,b),it=(b.items||[]).map(function(x){return x.name+(x.portion?' ('+x.portion+')':'')+' x'+(x.qty||1)+' = '+money(r2((x.rate||0)*(x.qty||1)));}).join(', ');var old=(due>0&&!cr)?drOld(b):0,col=r2(due+old);if(due>0&&!cr)tot+=col;
