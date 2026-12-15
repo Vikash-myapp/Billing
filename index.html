@@ -1,7 +1,7 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <script>
 /* Self-update stub: BUILD is this file's version. A newer downloaded copy (Settings > App update) runs instead. */
-var BUILD=357;
+var BUILD=359;
 (function(){
   if(window.__ovr)return;
   try{
@@ -1270,7 +1270,7 @@ header.brand .zoomctl{justify-content:center}
 </div>
 <div class="washeet" id="washeet" hidden role="dialog" aria-label="Send bill image on WhatsApp">
   <p id="washeet-t"></p>
-  <div class="actions"><a class="btn primary" id="washeet-go" target="_blank" rel="noopener">Open WhatsApp chat</a><a class="btn primary" id="washeet-go2" target="_blank" rel="noopener" hidden>Delivery boy</a><a class="btn" id="washeet-call" hidden>Call customer</a><a class="btn" id="washeet-txt" target="_blank" rel="noopener" hidden>Sirf text bhejo (naya number)</a><a class="btn" id="washeet-sms" hidden>SMS bhejo (WhatsApp nahi hai)</a><button type="button" class="btn" id="washeet-x">Close</button></div>
+  <div class="actions"><a class="btn primary" id="washeet-go" target="_blank" rel="noopener">Open WhatsApp chat</a><a class="btn primary" id="washeet-go2" target="_blank" rel="noopener" hidden>Delivery boy</a><a class="btn" id="washeet-call" hidden>Call customer</a><a class="btn primary" id="washeet-txt" target="_blank" rel="noopener" hidden>Sirf text bhejo (naya number)</a><a class="btn" id="washeet-sms" hidden>SMS bhejo (WhatsApp nahi hai)</a><button type="button" class="btn" id="washeet-x">Close</button></div>
 </div>
 <div class="viewer" id="viewer" hidden role="dialog" aria-label="Preview"><div class="vbar"><b id="viewer-t"></b><button type="button" class="btn small primary" id="viewer-save">Save JPG</button><button type="button" class="btn small" id="viewer-x">Close</button></div><div class="vk" id="viewer-k" hidden><button type="button" class="btn small primary" id="vk-1"></button><button type="button" class="btn small primary" id="vk-2"></button><button type="button" class="btn small" id="vk-p">Print KOT</button></div><div class="vbody"><p id="viewer-w" class="hint">Making image…</p><img id="viewer-img" alt="Preview" hidden></div></div>
 <div class="toast" id="toast" role="status" hidden></div>
@@ -2283,7 +2283,7 @@ async function shareImage(make,fname,name,mob,what){
     var r=(newN||newB)?{}:await saver.save({filename:fname,data:blob,text:txt});
     ok=true;if(what==='Round bill'&&!(r&&r.shared))setTimeout(function(){say('Share sheet nahi khuli ('+(saver===FBDL?FBDL.why:'download mode')+'). Image save hui hai, chat me attach karo.');},300);var sharedOne=!!(r&&r.shared&&(txt||what==='Round bill'||(what==='Menu image'&&mob)))||(saver===dl&&!!dl);
     var hasC=!!(mob&&mob.length===10),DV=dlvOf(LASTBILL),dlvOn=what==='Bill image'&&DLVSEND&&SHARE_OT==='delivery'&&/^\d{10}$/.test(DV.m);
-    LASTIMG={blob:blob,fname:fname};smsSet('','');var tb0=document.getElementById('washeet-txt');if(tb0)tb0.hidden=true;
+    LASTIMG={blob:blob,fname:fname};smsSet('','');var tb0=document.getElementById('washeet-txt');if(tb0){tb0.hidden=true;tb0.textContent='Sirf text bhejo (naya number)';}
     var BR=window.AndroidBridge&&window.AndroidBridge.sendWA;
     if(what==='KOT'){
       $('#washeet-t').textContent=BR?'Kitchen ka naam dabao \u2014 KOT image seedha attach hokar khulegi.':'KOT image saved. Open the kitchen chat, tap the paperclip (or +), choose from Gallery: '+fname+' and send.';
@@ -2300,9 +2300,10 @@ async function shareImage(make,fname,name,mob,what){
       if(hasC&&what!=='Round bill'&&what!=='Staff account'&&what!=='Supplier bill')smsSet(mob,what==='Bill image'&&LASTBILL?billText(LASTBILL):(what==='Payment receipt'&&WATEXT?WATEXT:(what==='Order ready'?READYTXT:'')));
       var tb=$('#washeet-txt'),tx0=waTxt(what,mob),nn=hasC&&!!tx0&&isNewNum(mob,what)&&(what==='Bill image'||what==='Payment receipt'||what==='Order ready');
       if(tb){tb.hidden=!(hasC&&tx0);if(hasC&&tx0)tb.setAttribute('href',chatHref(mob,tx0));}
-      if(nn)$('#washeet-t').textContent='Naya number hai \u2014 WhatsApp me bill ka text seedha chat me khul raha hai. Image bhi chahiye to "Customer" wala button dabao (number phone me save ho to hi image seedha jayegi).';
+      if(nn)$('#washeet-t').textContent='Naya number hai. Step 1: "Pehle text bhejo" dabao, chat khulegi, WhatsApp me Send dabao. Step 2: wapas aakar "Customer" dabao, tab bill ki image bhi chali jayegi.';
+      if(tb&&nn)tb.textContent='Step 1: Pehle text bhejo (naya number)';
       $('#washeet').hidden=false;
-      if(nn&&WAAUTO)setTimeout(function(){try{tb.click();}catch(e){}},400);
+      if(nn){}
       else if(hasC&&(what==='Bill image'||what==='Payment receipt'||what==='Round bill')&&WAAUTO&&!sharedOne)setTimeout(function(){try{g1.click();}catch(e){}},400);
     }else say(what==='Menu image'?'Menu image saved':((what==='Bill image'&&SHARE_OT!=='delivery')?'Bill image saved':what+' ready. Add the customer mobile number to send it on WhatsApp.'));
   }catch(e){
@@ -3793,7 +3794,7 @@ function dmSave(){
   try{localStorage.setItem(DMKEY,JSON.stringify(DM));}catch(e){}
   if(demRef)demRef.set(clean(DM)).then(null,function(){});
 }
-var DMEK='hr12-dhaba-dmexp',DMEXP={},DMMOVE='',DMSEC='',DMSECV=null;
+var DMEK='hr12-dhaba-dmexp',DMEXP={},DMMOVE='',DMSEC='',DMSECV=null,DMSELC='',DMSELS={};
 try{DMEXP=JSON.parse(localStorage.getItem(DMEK)||'{}')||{};}catch(e){DMEXP={};}
 function dmExpSave(){try{localStorage.setItem(DMEK,JSON.stringify(DMEXP));}catch(e){}}
 var CAT_DEF=['Namkeen','Masala','Dal','Aata','Oil','Sabzi','Dairy','Other'];
@@ -3883,6 +3884,7 @@ function dmText(){
   });
   return L_.join('\n');
 }
+function all_ids(c){return DM.items.filter(function(y){return dmCat(y)===c;}).map(function(y){return y.id;});}
 function renderDemand(){
   dmMigrate();
   var wasF=document.activeElement&&document.activeElement.id==='dm-secn';
@@ -3908,12 +3910,17 @@ function renderDemand(){
       gdone[c]=1;
       if(!DMQ){
         if(DMSEC===c){html+='<li style="list-style:none;margin:6px 0 0;display:flex;gap:6px;flex-wrap:wrap;align-items:center"><input type="text" id="dm-secn" maxlength="24" autocomplete="off" aria-label="Section name" value="'+esc(DMSECV!==null?DMSECV:c)+'" style="flex:1;min-width:140px"><button type="button" class="btn small primary" data-gsave="'+esc(c)+'">Save</button>'+(c==='Other'?'':'<button type="button" class="btn small" data-gdel="'+esc(c)+'">Delete section</button>')+'<button type="button" class="btn small" data-gcancel="1">Cancel</button></li>';}
-        else html+='<li style="list-style:none;margin:6px 0 0;display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="btn small" data-gedit="'+esc(c)+'">\u270E Edit section</button><button type="button" class="btn small" data-gmove="'+esc(c)+'">Move all items</button></li>';
+        else html+='<li style="list-style:none;margin:6px 0 0;display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="btn small" data-gedit="'+esc(c)+'">\u270E Edit section</button><button type="button" class="btn small" data-gmove="'+esc(c)+'">Move all items</button><button type="button" class="btn small" data-gsel="'+esc(c)+'">\u2611 Select &amp; move</button></li>';
       }
       if(DMMOVE===c){html+='<li style="list-style:none;margin:6px 0 0"><span class="lbl">Move all items to which section?</span><div class="catpick">'+dmCats().filter(function(k){return k!==c;}).map(function(k){return '<button type="button" class="btn small" data-gto="'+esc(k)+'" data-gfrom="'+esc(c)+'">'+esc(k)+'</button>';}).join('')+'</div></li>';}
     }
+    if(DMSELC===c&&!DMQ&&!gdone[c+'#s']){
+      gdone[c+'#s']=1;
+      var sel=all_ids(c).filter(function(i){return DMSELS[i];}).length;
+      html+='<li style="list-style:none;margin:6px 0 0"><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><b style="font-size:.9rem">'+sel+' selected</b><button type="button" class="btn small" data-gall="1">Sab chuno</button><button type="button" class="btn small" data-gnone="1">Sab hatao</button><button type="button" class="btn small" data-gdone="1">Done</button></div>'+(sel?'<span class="lbl" style="display:block;margin-top:8px">Selected '+sel+(sel===1?' item':' items')+' kis section me bhejne hain?</span><div class="catpick">'+dmCats().filter(function(k){return k!==c;}).map(function(k){return '<button type="button" class="btn small" data-gsto="'+esc(k)+'">'+esc(k)+'</button>';}).join('')+'</div>':'')+'</li>';
+    }
     var q=DM.need[x.id]||0,id=esc(x.id);
-    html+='<li class="dmr'+(q>0?' need':'')+'"><div class="dm-n"><b>'+esc(x.n)+'</b><small>'+(x.q>0?'Usual: '+dmFmt(x.q)+' '+esc(x.u||''):esc(x.u||''))+'</small></div>'+
+    html+='<li class="dmr'+(q>0?' need':'')+'"><div class="dm-n">'+(DMSELC===c&&!DMQ?'<input type="checkbox" data-gck="'+id+'" '+(DMSELS[x.id]?'checked':'')+' style="width:24px;height:24px;margin-right:4px;align-self:center" aria-label="Select '+esc(x.n)+'">':'')+'<b>'+esc(x.n)+'</b><small>'+(x.q>0?'Usual: '+dmFmt(x.q)+' '+esc(x.u||''):esc(x.u||''))+'</small></div>'+
       '<div class="dm-q"><button type="button" data-dact="dec" data-id="'+id+'" aria-label="Less">\u2212</button><input type="number" inputmode="decimal" min="0" step="any" data-did="'+id+'" value="'+(q>0?dmFmt(q):'')+'" placeholder="0" aria-label="Quantity of '+esc(x.n)+'"><span>'+esc(x.u||'')+'</span><button type="button" data-dact="inc" data-id="'+id+'" aria-label="More">+</button>'+(x.q>0?'<button type="button" data-dact="use" data-id="'+id+'" style="font-size:.85rem">Usual</button>':'')+'</div>'+
       '<div class="dm-act"><button type="button" class="btn small" data-dact="edit" data-id="'+id+'">Edit</button><button type="button" class="btn small" data-dact="del" data-id="'+id+'">Remove</button></div></li>';
   });
@@ -4107,13 +4114,21 @@ $('#dm-list').addEventListener('click',function(e){
       if(CAT_DEF.indexOf(dc)>=0&&(DM.hid||[]).indexOf(dc)<0)DM.hid=(DM.hid||[]).concat([dc]);
       if(n)DMEXP['Other']=true;delete DMEXP[dc];dmExpSave();DMSEC='';DMSECV=null;dmSave();renderDemand();say('Section removed');});
     return;}
+  var gl=e.target.closest('button[data-gsel]');
+  if(gl){var sc=gl.getAttribute('data-gsel');DMSELC=DMSELC===sc?'':sc;DMSELS={};DMMOVE='';DMSEC='';renderDemand();return;}
+  if(e.target.closest('button[data-gall]')){all_ids(DMSELC).forEach(function(i){DMSELS[i]=true;});renderDemand();return;}
+  if(e.target.closest('button[data-gnone]')){DMSELS={};renderDemand();return;}
+  if(e.target.closest('button[data-gdone]')){DMSELC='';DMSELS={};renderDemand();return;}
+  var gt=e.target.closest('button[data-gsto]');
+  if(gt){var tt=gt.getAttribute('data-gsto'),nm2=0;DM.items.forEach(function(x){if(DMSELS[x.id]&&dmCat(x)===DMSELC){x.c=tt;nm2++;}});DMSELC='';DMSELS={};DMEXP={};DMEXP[tt]=true;dmExpSave();dmSave();renderDemand();say(nm2+(nm2===1?' item':' items')+' now in '+tt);return;}
   var mv=e.target.closest('button[data-gmove]');
   if(mv){var mc=mv.getAttribute('data-gmove');DMMOVE=DMMOVE===mc?'':mc;renderDemand();return;}
   var to=e.target.closest('button[data-gto]');
   if(to){var f=to.getAttribute('data-gfrom'),t=to.getAttribute('data-gto'),n=0;DM.items.forEach(function(x){if(dmCat(x)===f){x.c=t;n++;}});DMMOVE='';DMEXP[t]=true;dmExpSave();dmSave();renderDemand();say(n+(n===1?' item':' items')+' now in '+t);return;}
   var g=e.target.closest('button[data-dgrp]');if(!g)return;
-  var c=g.getAttribute('data-dgrp');if(DMEXP[c])delete DMEXP[c];else{DMEXP={};DMEXP[c]=true;DMSEC='';DMSECV=null;DMMOVE='';}dmExpSave();renderDemand();
+  var c=g.getAttribute('data-dgrp');if(DMEXP[c])delete DMEXP[c];else{DMEXP={};DMEXP[c]=true;DMSEC='';DMSECV=null;DMMOVE='';DMSELC='';DMSELS={};}dmExpSave();renderDemand();
 });
+$('#dm-list').addEventListener('change',function(e){var k=e.target.closest&&e.target.closest('input[data-gck]');if(!k)return;var i=k.getAttribute('data-gck');if(k.checked)DMSELS[i]=true;else delete DMSELS[i];renderDemand();});
 $('#dm-clear').addEventListener('click',function(){armTap(this,'Tap again to clear',function(){DM.need={};dmSave();say('Demand cleared');renderDemand();});});
 
 /* ---------- purchase: items bought, with quantity and price ---------- */
