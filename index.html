@@ -1,7 +1,7 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <script>
 /* Self-update stub: BUILD is this file's version. A newer downloaded copy (Settings > App update) runs instead. */
-var BUILD=359;
+var BUILD=362;
 (function(){
   if(window.__ovr)return;
   try{
@@ -1270,7 +1270,7 @@ header.brand .zoomctl{justify-content:center}
 </div>
 <div class="washeet" id="washeet" hidden role="dialog" aria-label="Send bill image on WhatsApp">
   <p id="washeet-t"></p>
-  <div class="actions"><a class="btn primary" id="washeet-go" target="_blank" rel="noopener">Open WhatsApp chat</a><a class="btn primary" id="washeet-go2" target="_blank" rel="noopener" hidden>Delivery boy</a><a class="btn" id="washeet-call" hidden>Call customer</a><a class="btn primary" id="washeet-txt" target="_blank" rel="noopener" hidden>Sirf text bhejo (naya number)</a><a class="btn" id="washeet-sms" hidden>SMS bhejo (WhatsApp nahi hai)</a><button type="button" class="btn" id="washeet-x">Close</button></div>
+  <div class="actions"><a class="btn primary" id="washeet-go" target="_blank" rel="noopener">Open WhatsApp chat</a><a class="btn primary" id="washeet-go2" target="_blank" rel="noopener" hidden>Delivery boy</a><a class="btn" id="washeet-call" hidden>Call customer</a><button type="button" class="btn primary" id="washeet-m2" hidden>Step 2: Menu pages bhejo</button><a class="btn primary" id="washeet-txt" target="_blank" rel="noopener" hidden>Sirf text bhejo (naya number)</a><a class="btn" id="washeet-sms" hidden>SMS bhejo (WhatsApp nahi hai)</a><button type="button" class="btn" id="washeet-x">Close</button></div>
 </div>
 <div class="viewer" id="viewer" hidden role="dialog" aria-label="Preview"><div class="vbar"><b id="viewer-t"></b><button type="button" class="btn small primary" id="viewer-save">Save JPG</button><button type="button" class="btn small" id="viewer-x">Close</button></div><div class="vk" id="viewer-k" hidden><button type="button" class="btn small primary" id="vk-1"></button><button type="button" class="btn small primary" id="vk-2"></button><button type="button" class="btn small" id="vk-p">Print KOT</button></div><div class="vbody"><p id="viewer-w" class="hint">Making image…</p><img id="viewer-img" alt="Preview" hidden></div></div>
 <div class="toast" id="toast" role="status" hidden></div>
@@ -2168,7 +2168,11 @@ try{DLVSEND=localStorage.getItem('hr12-dhaba-dlvsend')!=='0';}catch(e){}
 $('#dlvsend').checked=DLVSEND;
 $('#dlvsend').addEventListener('change',function(){DLVSEND=this.checked;try{localStorage.setItem('hr12-dhaba-dlvsend',DLVSEND?'1':'0');}catch(e){}});
 function smsSet(mob,txt){var cl=document.getElementById('washeet-call');if(cl){if(mob&&mob.length===10){cl.hidden=false;cl.setAttribute('href','tel:+91'+mob);}else cl.hidden=true;}var a=document.getElementById('washeet-sms');if(!a)return;if(mob&&mob.length===10){a.hidden=false;a.setAttribute('href','sms:'+mob+'?body='+encodeURIComponent(txt||(SHOP_NAME+' | Mob: '+SHOP_MOB)));}else a.hidden=true;}
-function isNewNum(mob,what){if(!mob||mob.length!==10||what==='Payment receipt'||!LASTBILL||Date.now()-(LASTBILL.ts||0)>3*86400000)return false;var cur=LASTBILL.id;return !D.bills.some(function(b){return b.id!==cur&&String(b.mob||'').replace(/\D/g,'').slice(-10)===mob;});}
+var WACK='hr12-wa-chat-v1';
+function waKnown(mob){try{return (JSON.parse(localStorage.getItem(WACK)||'[]')).indexOf(mob)>=0;}catch(e){return false;}}
+function waMark(mob){try{var a=JSON.parse(localStorage.getItem(WACK)||'[]');if(a.indexOf(mob)<0){a.push(mob);localStorage.setItem(WACK,JSON.stringify(a.slice(-500)));}}catch(e){}}
+document.addEventListener('click',function(ev){var t=ev.target.closest&&ev.target.closest('#washeet-txt');if(t){var m=/wa\.me\/91(\d{10})/.exec(t.getAttribute('href')||'');if(m)waMark(m[1]);}},true);
+function isNewNum(mob,what){if(!mob||mob.length!==10||what==='Payment receipt'||!LASTBILL||Date.now()-(LASTBILL.ts||0)>3*86400000)return false;var cur=LASTBILL.id;if(waKnown(mob))return false;return !D.bills.some(function(b){return b.id!==cur&&String(b.mob||'').replace(/\D/g,'').slice(-10)===mob;});}
 function waTxt(what,mob){return what==='Bill image'&&LASTBILL?billText(LASTBILL):(what==='Payment receipt'?WATEXT:(what==='Order ready'?READYTXT:''));}
 function chatHref(mob,txt){return (mob&&mob.length===10)?'https://wa.me/91'+mob+(txt?'?text='+encodeURIComponent(txt):''):'';}
 var WAAUTO=true,LASTBILL=null,WATEXT='';
@@ -2283,7 +2287,7 @@ async function shareImage(make,fname,name,mob,what){
     var r=(newN||newB)?{}:await saver.save({filename:fname,data:blob,text:txt});
     ok=true;if(what==='Round bill'&&!(r&&r.shared))setTimeout(function(){say('Share sheet nahi khuli ('+(saver===FBDL?FBDL.why:'download mode')+'). Image save hui hai, chat me attach karo.');},300);var sharedOne=!!(r&&r.shared&&(txt||what==='Round bill'||(what==='Menu image'&&mob)))||(saver===dl&&!!dl);
     var hasC=!!(mob&&mob.length===10),DV=dlvOf(LASTBILL),dlvOn=what==='Bill image'&&DLVSEND&&SHARE_OT==='delivery'&&/^\d{10}$/.test(DV.m);
-    LASTIMG={blob:blob,fname:fname};smsSet('','');var tb0=document.getElementById('washeet-txt');if(tb0){tb0.hidden=true;tb0.textContent='Sirf text bhejo (naya number)';}
+    LASTIMG={blob:blob,fname:fname};smsSet('','');var tb0=document.getElementById('washeet-txt');if(tb0){tb0.hidden=true;tb0.textContent='Sirf text bhejo (naya number)';}var m20=document.getElementById('washeet-m2');if(m20)m20.hidden=true;
     var BR=window.AndroidBridge&&window.AndroidBridge.sendWA;
     if(what==='KOT'){
       $('#washeet-t').textContent=BR?'Kitchen ka naam dabao \u2014 KOT image seedha attach hokar khulegi.':'KOT image saved. Open the kitchen chat, tap the paperclip (or +), choose from Gallery: '+fname+' and send.';
@@ -2454,8 +2458,18 @@ async function shareMenuPages(name,mob){
     var pgs=await drawMenuPages(),files=[],blobs=[];
     for(var i=0;i<pgs.length;i++){var bl=await new Promise(function(res){pgs[i].toBlob(res,'image/jpeg',0.92);});if(!bl)throw new Error('image');blobs.push(bl);try{files.push(new File([bl],'Menu-'+(i+1)+'.jpg',{type:'image/jpeg'}));}catch(e){}}
     var shared=false,BM=window.AndroidBridge&&window.AndroidBridge.sendMulti;
+    var m2=document.getElementById('washeet-m2');if(m2)m2.hidden=true;
     if(BM){
       var arr=[];for(var q=0;q<blobs.length;q++)arr.push(await b64Of(blobs[q]));
+      if(mob&&mob.length===10&&!waKnown(mob)&&!D.bills.some(function(b){return String(b.mob||'').replace(/\D/g,'').slice(-10)===mob;})){
+        var gt=$('#washeet-txt'),greet='*'+SHOP_NAME+'*\nNamaste'+(name?' '+name:'')+', hamara menu bhej rahe hain. Order ke liye call/WhatsApp: '+SHOP_MOB;
+        $('#washeet-t').textContent='Naya number hai. Step 1: "Pehle text bhejo" dabao, chat khulegi, WhatsApp me Send dabao. Step 2: wapas aakar "Menu pages bhejo" dabao.';
+        $('#washeet-go').hidden=true;$('#washeet-go2').hidden=true;
+        gt.hidden=false;gt.setAttribute('href',chatHref(mob,greet));gt.textContent='Step 1: Pehle text bhejo (naya number)';
+        m2.hidden=false;m2.onclick=function(){window.AndroidBridge.sendMulti(JSON.stringify(arr),'Menu','91'+mob);};
+        smsSet(mob,SHOP_NAME+' menu. Order ke liye call karo: '+SHOP_MOB);$('#washeet').hidden=false;
+        pdfBusy=false;return true;
+      }
       window.AndroidBridge.sendMulti(JSON.stringify(arr),'Menu',(mob&&mob.length===10)?'91'+mob:'');
       if(mob&&mob.length===10){$('#washeet-t').textContent='Menu WhatsApp me bhej diya. Agar '+(name||mob)+' ke WhatsApp nahi hai to SMS bhejo.';$('#washeet-go').hidden=true;$('#washeet-go2').hidden=true;smsSet(mob,SHOP_NAME+' menu. Order ke liye call karo: '+SHOP_MOB);$('#washeet').hidden=false;}
       say('Menu ('+blobs.length+' pages) ready to send');pdfBusy=false;return true;
@@ -2825,10 +2839,10 @@ function renderHome(){
   var list=HF.ot==='hid'?hidl:HF.ot==='all'?all:(HF.ot==='kot'?all.filter(function(b){return !!KOTS[b.id];}):(HF.ot==='est'?[]:all.filter(function(b){return billOt(b)===HF.ot;})));
   var hd=$('#h-date');if(hd&&document.activeElement!==hd)hd.value=today;
   $('#h-today').hidden=isToday;$('#h-next').disabled=isToday;
-  $('#h-chips').innerHTML=[['all','All'],['table','Table'],['delivery','Delivery'],['walk','Walk-in'],['kot','KOT'],['est','Estimate'],['hid','Hidden']].map(function(c){return '<button type="button" class="btn small'+(HF.ot===c[0]?' primary':'')+'" data-ot="'+c[0]+'" aria-pressed="'+(HF.ot===c[0])+'">'+c[1]+' ('+cn[c[0]]+')</button>';}).join('');
+  $('#h-chips').innerHTML=[['all','All'],['table','Table'],['delivery','Delivery'],['walk','Walk-in'],['kot','KOT'],['est','Estimate'],['hid','Completed']].map(function(c){return '<button type="button" class="btn small'+(HF.ot===c[0]?' primary':'')+'" data-ot="'+c[0]+'" aria-pressed="'+(HF.ot===c[0])+'">'+c[1]+' ('+cn[c[0]]+')</button>';}).join('');
   $('#h-list').classList.toggle('cmp',HM.min);$('#h-min').textContent=HM.min?'Expand':'Minimize';$('#h-min').setAttribute('aria-pressed',String(HM.min));$('#h-min').hidden=HM.hide;$('#h-list').hidden=HM.hide;$('#h-hide').textContent=HM.hide?'Show':'Hide';
   if(HF.ot==='est'){$('#h-list').innerHTML=EST.list.length?EST.list.map(estRowHtml).join(''):'<li class="hbill"><span class="empty">No estimates yet. Create one with the Estimate button in Billing.</span></li>';}
-  else $('#h-list').innerHTML=list.length?list.map(homeRow).join(''):'<li class="hbill"><span class="empty">'+(HF.ot==='hid'?'No hidden bills.':!all.length?(isToday?'No bills yet today. Tap "+ Sale invoice" to create one.':'No bills on this date.'):(HF.ot==='kot'?'No KOT sent on this date.':'No bills in this section on this date.'))+'</span></li>';
+  else $('#h-list').innerHTML=list.length?list.map(homeRow).join(''):'<li class="hbill"><span class="empty">'+(HF.ot==='hid'?'No completed bills.':!all.length?(isToday?'No bills yet today. Tap "+ Sale invoice" to create one.':'No bills on this date.'):(HF.ot==='kot'?'No KOT sent on this date.':'No bills in this section on this date.'))+'</span></li>';
   $('#nav-tb').textContent=tl.length?tl.length:'';
   var dn=D.bills.filter(function(b){return b.d===today&&billOt(b)==='delivery';}).length;$('#nav-dv').textContent=dn?dn:'';
   if(!$('#view-table').hidden)renderTable();
@@ -5643,15 +5657,18 @@ function drRender(){
     free.forEach(function(b){h+='<label style="display:flex;gap:8px;align-items:center;margin:0;padding:6px 0;border-top:1px dashed var(--line)"><input type="checkbox" data-drb="'+esc(b.id)+'" style="width:auto;margin:0"'+(DRF.sel[b.id]?' checked':'')+'><span style="flex:1">'+esc(whoOf(b))+' <small>#'+esc(b.no)+'</small></span><b>'+money(b.pay)+'</b></label>';});
     h+='<div class="actions" style="margin:10px 0 0"><button type="button" class="btn primary" data-dr="save">'+(er_?'Update round':'Save round')+'</button>'+(er_?'<button type="button" class="btn" data-dr="neword" data-rid="'+esc(er_.id)+'">+ New order</button>':'')+'</div></div>';
   }
-  var rs=DR.list.filter(function(r){if(DRF.past)return true;if(r.d===today)return true;if(!isT)return false;return r.bills.some(function(id){var b=getRec('bills',id);return b&&billDue(b)>0;});}).sort(function(a,b){return b.d.localeCompare(a.d)||b.no-a.no;});
+  var rs=DR.list.filter(function(r){if(DRF.past)return true;if(r.d===today)return true;if(!isT||DRF.only)return false;return r.bills.some(function(id){var b=getRec('bills',id);return b&&billDue(b)>0;});}).sort(function(a,b){return b.d.localeCompare(a.d)||b.no-a.no;});
   if(!rs.length&&!DRF.open)h+='<div style="margin:0 0 8px;color:var(--muted);font-size:.85rem">No rounds yet. Tap "+ New round".</div>';
   function drDone(r){var bs=r.bills.map(function(id){return getRec('bills',id);}).filter(Boolean);return bs.length>0&&bs.every(function(b){return !(billDue(b)>0)||drCr(r,b);});}
   rs=rs.map(function(r,i){return {r:r,i:i,d:drDone(r)};}).sort(function(a,b){return (a.d?1:0)-(b.d?1:0)||a.i-b.i;}).map(function(x){return x.r;});
   var nDone=rs.filter(drDone).length;
   h+='<div style="margin:0 0 8px;display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="btn small" data-dr="past">'+(DRF.past?'Show only this day':'Show all earlier rounds')+'</button></div>';
+var nDn=rs.filter(drDone).length,nAc=rs.length-nDn;
+  h+='<div style="margin:0 0 8px;display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="btn small'+(!DRF.comp?' primary':'')+'" data-dr="tab" data-v="0">Chalu ('+nAc+')</button><button type="button" class="btn small'+(DRF.comp?' primary':'')+'" data-dr="tab" data-v="1">Completed ('+nDn+')</button></div>';
+  if(!(DRF.comp?nDn:nAc)&&!DRF.open)h+='<div style="margin:0 0 8px;color:var(--muted);font-size:.85rem">'+(DRF.comp?'Koi completed round nahi.':'Koi chalu round nahi.')+'</div>';
 DRF.shown=rs.map(function(r){return r.id;});
   rs.forEach(function(r){
-    if(!DRF.showDone&&!DRF.past&&drDone(r)&&DRF.eid!==r.id)return;
+    var dn0=drDone(r);if(DRF.eid!==r.id&&(DRF.comp?!dn0:dn0))return;
     var bs=r.bills.map(function(id){return getRec('bills',id);}).filter(Boolean),tot=0,pend=0;
     var cred=0;bs.forEach(function(b){tot+=b.pay;var d=billDue(b);if(d>0){if(drCr(r,b))cred+=d;else pend+=d;}});
     var rec=r2(tot-pend-cred),done=bs.length>0&&pend<=0,isMin=DRF.min[r.id]===1||(done&&DRF.min[r.id]!==2);
@@ -5663,7 +5680,6 @@ DRF.shown=rs.map(function(r){return r.id;});
     var selfR=/^self$/i.test(r.boy||'');
     h+='<div class="actions" style="margin:8px 0 0">'+('<button type="button" class="btn primary small" data-dr="jpg" data-rid="'+esc(r.id)+'">\uD83D\uDDBC Send JPG to '+esc(drNm(r))+(drMob(r)?' ('+esc(drMob(r))+')':'')+'</button><button type="button" class="btn primary small" data-dr="share" data-rid="'+esc(r.id)+'">Text only (no image)</button><button type="button" class="btn small" data-dr="sms" data-rid="'+esc(r.id)+'">SMS</button><button type="button" class="btn small" data-dr="print" data-rid="'+esc(r.id)+'">Print round</button>')+(pend>0?'<button type="button" class="btn primary small" data-dr="allc" data-rid="'+esc(r.id)+'">All payment received (Cash)</button><button type="button" class="btn primary small" data-dr="allo" data-rid="'+esc(r.id)+'">All Online</button><button type="button" class="btn small" data-dr="allcr" data-rid="'+esc(r.id)+'">Rest on Credit</button>':'<span class="pill">Round complete ✓'+(cred>0?' (credit '+money(r2(cred))+')':'')+'</span>')+'<button type="button" class="btn small" data-dr="del" data-rid="'+esc(r.id)+'">Delete round</button></div></div>';
   });
-  if(nDone>0&&!DRF.past)h+='<div style="margin:0 0 10px"><button type="button" class="btn small" data-dr="sdone">'+(DRF.showDone?'Hide completed rounds':'Show completed rounds ('+nDone+')')+'</button></div>';
   el.innerHTML=h;
 }
 (function(){
@@ -5675,14 +5691,14 @@ DRF.shown=rs.map(function(r){return r.id;});
     var b=e.target.closest('button[data-dr]');if(!b)return;var a=b.getAttribute('data-dr'),id=b.getAttribute('data-id'),rid=b.getAttribute('data-rid'),r=rid?DR.list.filter(function(x){return x.id===rid;})[0]:null;
     if(a==='neword'&&r){DRF.auto=r.id;DRF.autoTs=Date.now();DRF.open=false;DRF.eid='';DRF.sel={};DRF.boy='';drRender();try{openSale();}catch(e){say('Delivery tab se naya order banao.');}return;}
     if(a==='adone'){DRF.auto='';drRender();return;}
-    if(a==='past'){DRF.past=!DRF.past;drRender();return;}
+    if(a==='past'){if(DRF.past){DRF.past=false;DRF.only=true;}else{DRF.past=true;DRF.only=false;}drRender();return;}
     if(a==='boy'){DRF.boy=b.getAttribute('data-v');drRender();return;}
     if(a==='addm'){DRF.addm=!DRF.addm;drRender();return;}
     if(a==='savem'){var mn=($('#dr-mn').value||'').trim(),mm2=($('#dr-mm').value||'').replace(/\D/g,''),me=$('#dr-me');
       if(!mn||mm2.length!==10){me.hidden=false;me.textContent='Name aur 10 digit mobile daalo.';return;}
       var ex=dbFind(mn);if(ex){ex.m=mm2;}else DBX.push({n:mn,m:mm2});dbSaveX();DRF.addm=false;DRF.boy=mn;say('Member saved: '+mn);drRender();return;}
     if(a==='minall'){var mm=DRF.allMin?2:1;(DRF.shown||[]).forEach(function(i){DRF.min[i]=mm;});DRF.allMin=!DRF.allMin;try{localStorage.setItem('hr12-dhaba-rmin-v1',JSON.stringify(DRF.min));}catch(e){}drRender();return;}
-    if(a==='sdone'){DRF.showDone=!DRF.showDone;drRender();return;}
+    if(a==='tab'){DRF.comp=b.getAttribute('data-v')==='1';drRender();return;}
     if(a==='share'&&r){drShare(r);return;}
     if(a==='sms'&&r){drSms(r);return;}
     if(a==='print'&&r){prPrint(function(){return drawRound(r,true);},'Round '+r.no);return;}
