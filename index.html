@@ -1,7 +1,7 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <script>
 /* Self-update stub: BUILD is this file's version. A newer downloaded copy (Settings > App update) runs instead. */
-var BUILD=363;
+var BUILD=366;
 (function(){
   if(window.__ovr){try{localStorage.removeItem('hr12-ovr-boot');}catch(e){}return;}
   try{
@@ -95,6 +95,7 @@ header.brand h1{font-family:var(--font-display);font-weight:800;font-size:clamp(
 header.brand p{margin:6px 0 0;color:var(--muted);font-weight:500}
 .zoomctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px}
 .zoomctl .btn{min-width:48px}
+.hd-h{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:16px 0 6px}
 .nav{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
 .nav button{
   flex:1 1 0;max-width:220px;min-height:46px;border-radius:10px;border:1.5px solid var(--accent);background:transparent;color:var(--accent);
@@ -755,9 +756,11 @@ header.brand .zoomctl{justify-content:center}
     <div class="zoomctl" role="group" aria-label="Page size"><span class="lbl" style="margin:0">Page size</span><button type="button" class="btn small" id="z-out" aria-label="Smaller">A−</button><button type="button" class="btn small" id="z-val" aria-label="Reset size">100%</button><button type="button" class="btn small" id="z-in" aria-label="Larger">A+</button><span style="display:flex;gap:8px;align-items:center;flex-wrap:nowrap"><span class="lbl" style="margin:0 0 0 6px">Animation</span><button type="button" class="btn small primary" id="an-tog">Chalu</button><select id="an-sel" aria-label="Animation style" style="width:auto;min-height:36px;padding:2px 8px;font-size:.9rem"><option value="type">Typewriter</option><option value="slide">Slide</option><option value="zoom">Zoom</option><option value="fade">Fade</option><option value="rise">Rise</option><option value="drop">Drop</option><option value="bounce">Bounce</option><option value="flip">Flip</option><option value="blur">Blur</option><option value="pop">Pop</option><option value="glide">Glide</option><option value="curtain">Curtain</option><option value="spin">Spin</option><option value="swing">Swing</option></select></span></div>
   </header>
   <nav class="nav" aria-label="Sections">
-    <button type="button" id="nav-table" aria-pressed="false"><span class="ni"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="6" rx="2"/><path d="M6 10v10M18 10v10M3 20h18"/></svg></span>Table <b id="nav-tb"></b></button>
+    <button type="button" id="nav-table" hidden aria-pressed="false"><span class="ni"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="6" rx="2"/><path d="M6 10v10M18 10v10M3 20h18"/></svg></span>Table <b id="nav-tb"></b></button>
     <button type="button" id="nav-delivery" aria-pressed="false"><span class="ni"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="17" r="3"/><circle cx="18" cy="17" r="3"/><path d="M9 17h6M6 14l3-6h4l2 9M13 8h3"/></svg></span>Round <b id="nav-dv"></b></button>
     <button type="button" id="nav-home" aria-pressed="true"><span class="ni"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg></span>Home</button>
+    <button type="button" id="nav-sale" aria-pressed="false"><span class="ni"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg></span>Sale</button>
+    <button type="button" id="nav-items" aria-pressed="false"><span class="ni"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1.2"/><circle cx="4" cy="12" r="1.2"/><circle cx="4" cy="18" r="1.2"/></svg></span>Items</button>
     <button type="button" hidden id="nav-bill" aria-pressed="false">Billing</button>
     <button type="button" hidden id="nav-all" aria-pressed="false">All bills</button>
     <button type="button" id="nav-orders" aria-pressed="false" hidden>Orders</button>
@@ -765,7 +768,7 @@ header.brand .zoomctl{justify-content:center}
     <button type="button" id="nav-supplier" aria-pressed="false"><span class="ni"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h11v10H3zM14 9h4l3 3v4h-7"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg></span>Supplier</button>
     <button type="button" id="nav-demand" aria-pressed="false"><span class="ni"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.2 11h10.6L20 7H6"/><circle cx="9" cy="19.5" r="1.4"/><circle cx="17" cy="19.5" r="1.4"/></svg></span>Demand <b id="nav-dm"></b></button>
     <button type="button" hidden id="nav-pur" aria-pressed="false">Purchase</button>
-    <button type="button" id="nav-est" aria-pressed="false"><span class="ni"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></svg></span>Estimate <b id="nav-es"></b></button>
+    <button type="button" id="nav-est" hidden aria-pressed="false"><span class="ni"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></svg></span>Estimate <b id="nav-es"></b></button>
     <button type="button" id="nav-staff" aria-pressed="false"><span class="ni"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3"/><circle cx="12" cy="10" r="2.6"/><path d="M7.5 18c.7-2.2 2.4-3.3 4.5-3.3s3.8 1.1 4.5 3.3"/></svg></span>Staff</button>
     <button type="button" id="nav-cb" aria-pressed="false"><span class="ni"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10l9-6 9 6"/><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8"/><path d="M3 21h18"/></svg></span>Balance</button>
     <button type="button" id="nav-set" aria-pressed="false"><span class="ni"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></span>Settings</button>
@@ -778,21 +781,26 @@ header.brand .zoomctl{justify-content:center}
     <div style="display:flex;justify-content:flex-end;margin:0 0 8px"><button type="button" class="btn small" id="h-stats-tog" aria-pressed="false">Hide summary</button></div>
     <div class="hstats" id="h-stats">
       <button type="button" class="hcard" id="h-c-sale"><small id="h-l-sale">Sale (Today)</small><b id="h-sale">₹0</b><small id="h-sale-n"></small></button>
-      <button type="button" class="hcard due" id="h-c-bal"><small id="h-l-bal">Balance (Today)</small><b id="h-bal">₹0</b><small id="h-bal-n"></small></button>
+      <button type="button" class="hcard due" id="h-c-cred"><small>Credit (Today)</small><b id="h-cred">₹0</b></button>
+      <button type="button" class="hcard due" id="h-c-bal" hidden><small id="h-l-bal">Balance (Today)</small><b id="h-bal">₹0</b><small id="h-bal-n"></small></button>
       <button type="button" class="hcard ok" id="h-c-cash"><small id="h-l-cash">Cash received (Today)</small><b id="h-cash">₹0</b></button>
       <button type="button" class="hcard ok" id="h-c-onl"><small id="h-l-onl">Online received (Today)</small><b id="h-onl">₹0</b></button>
-      <button type="button" class="hcard due" id="h-c-due" style="grid-column:1/-1"><small>To receive (all customers)</small><b id="h-due">₹0</b><small id="h-due-n"></small></button>
-      <div class="hcard" id="h-bytype" style="grid-column:1/-1"></div>
-      <div class="hcard" id="h-month" style="grid-column:1/-1"></div>
+      <button type="button" class="hcard due" id="h-c-due" hidden style="grid-column:1/-1"><small>To receive (all customers)</small><b id="h-due">₹0</b><small id="h-due-n"></small></button>
+      <div class="hcard" id="h-bytype" hidden style="grid-column:1/-1"></div>
+      <div class="hcard" id="h-month" hidden style="grid-column:1/-1"></div>
     </div>
     <div hidden>
       <button type="button" class="hcard" id="h-reports"><small>Reports</small><b>Check reports ›</b></button>
       <button type="button" class="hcard" id="h-c-in"><small>Money in (Today)</small><b id="h-in">₹0</b><small id="h-in-s"></small></button>
     </div>
     <div id="h-heldbox" hidden style="margin:0 0 14px"><h2 class="hh">Held orders (<span id="h-heldn">0</span>)</h2><ul class="plain hist" id="h-heldlist"></ul></div>
-    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:6px 0 10px"><h2 class="hh" id="h-title" style="margin:0">Today's sale transactions</h2><span style="display:flex;gap:6px"><button type="button" class="btn small" id="say-time" aria-label="Say date and time">&#128266;</button><button type="button" class="btn small" id="h-day" aria-label="Day summary JPG">Day JPG</button><button type="button" class="btn small" id="h-min" aria-pressed="false">Minimize</button><button type="button" class="btn small" id="h-hide" aria-pressed="false">Hide</button></span></div>
-    <ul class="hlist" id="h-list"></ul>
-    <section class="card" style="margin-top:16px" aria-labelledby="h-mn">
+    <div id="hd">
+      <div class="hd-sec" id="hd-pend-s"><div class="hd-h"><h2 class="hh" id="hd-pend-t" style="margin:0">Pending bills</h2><button type="button" class="btn small" data-hdtog="pend">Hide</button></div><div id="hd-pend"></div></div>
+      <div class="hd-sec" id="hd-kot-s"><div class="hd-h"><h2 class="hh" id="hd-kot-t" style="margin:0">KOT</h2><button type="button" class="btn small" data-hdtog="kot">Hide</button></div><ul class="hlist" id="hd-kot"></ul></div>
+      <div class="hd-sec" id="hd-est-s"><div class="hd-h"><h2 class="hh" id="hd-est-t" style="margin:0">Estimates</h2><button type="button" class="btn small" data-hdtog="est">Hide</button></div><ul class="hlist" id="hd-est"></ul></div>
+    </div>
+    <details class="card" style="margin-top:16px"><summary style="cursor:pointer;font-weight:800">Menu &amp; Backup</summary>
+    <section class="card" style="margin-top:12px" aria-labelledby="h-mn">
       <h2 id="h-mn" style="font-size:1rem"><span class="mark">Menu</span></h2>
       <div class="actions" style="margin:0"><button type="button" class="btn primary" id="hm-jpg">Menu JPG</button><button type="button" class="btn primary" id="hm-cust">Send to customer</button><button type="button" class="btn" id="hm-open">Open menu</button><button type="button" class="btn" id="hm-edit">Edit menu</button></div>
     </section>
@@ -804,6 +812,13 @@ header.brand .zoomctl{justify-content:center}
       <p class="hint" id="bk-last" style="margin:8px 0 0"></p>
       <div id="bk-pend" hidden style="margin-top:10px"><p id="bk-info" style="margin:0 0 8px"></p><div class="actions" style="margin:0"><button type="button" class="btn primary" id="bk-go">Restore now</button><button type="button" class="btn" id="bk-no">Cancel</button></div></div>
     </section>
+    </details>
+  </div>
+  <div id="view-sale" hidden>
+    <button type="button" class="btn primary" id="s-new" style="width:100%;margin:0 0 10px;min-height:48px;font-size:1.05rem">+ New sale</button>
+    <input id="s-q" type="search" autocomplete="off" inputmode="search" placeholder="Bill no ya mobile number search" style="width:100%;box-sizing:border-box;padding:12px;margin:0 0 10px;border:1px solid var(--line);border-radius:12px;font:inherit">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:6px 0 10px"><h2 class="hh" id="h-title" style="margin:0">Today's sale transactions</h2><span style="display:flex;gap:6px"><button type="button" class="btn small" id="say-time" aria-label="Say date and time">&#128266;</button><button type="button" class="btn small" id="h-day" aria-label="Day summary JPG">Day JPG</button><button type="button" class="btn small" id="h-min" aria-pressed="false">Minimize</button><button type="button" class="btn small" id="h-hide" aria-pressed="false">Hide</button></span></div>
+    <ul class="hlist" id="h-list"></ul>
   </div>
   <button type="button" class="fab" id="h-new" hidden>+ Sale invoice</button>
   <div id="view-bill" class="cols">
@@ -2792,7 +2807,7 @@ $('#a-clear').addEventListener('click',function(){A.q='';A.from='';A.to='';$('#a
 function billMode(b){var m=b.mode==='online'?'online':'cash';if(!(b.rcv>0)){D.pays.filter(function(p){return p.bid===b.id;}).sort(function(x,y){return x.ts-y.ts;}).forEach(function(p){m=p.mode==='online'?'online':'cash';});}return m;}
 function billIn(b){var t=b.rcv>0?b.rcv:0;D.pays.forEach(function(p){if(p.bid===b.id)t+=p.amt;});return r2(t);}
 function shortDate(ts){var d=new Date(ts);return pad(d.getDate())+'/'+pad(d.getMonth()+1)+'/'+String(d.getFullYear()).slice(2);}
-var HF={d:'',ot:'all',m:''};
+var HF={d:'',ot:'all',m:'',q:''};
 function billOt(b){return b.ot||((b.cust||b.addr)?'delivery':'walk');}
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#h-month [data-hm]');if(!b)return;e.stopPropagation();var n=+b.getAttribute('data-hm'),cur=HF.m||(HF.d||dateKey()).slice(0,7);HF.m=n===0?'':mShift(cur,n);if(HF.m===dateKey().slice(0,7))HF.m='';renderHome();});
 (function(){
@@ -2813,7 +2828,7 @@ function renderHome(){
   tb.forEach(function(b){sale+=b.pay;if(b.rcv>0){if(b.mode==='online')online+=b.rcv;else cash+=b.rcv;}});
   D.pays.forEach(function(p){if(p.d===today&&p.mode!=='disc'){if(p.mode==='online')online+=p.amt;else cash+=p.amt;}});
   var m=balances(),due=0,cnt=0;Object.keys(m).forEach(function(id){if(m[id].bal>0){due+=m[id].bal;cnt++;}});
-  $('#h-title').textContent=isToday?'Today\'s sale transactions · '+fmtDate(Date.now()):'Sale transactions · '+fmtDate(new Date(today+'T12:00:00').getTime());$('#h-sale').textContent=money(sale);$('#h-sale-n').textContent=tb.length+(tb.length===1?' bill':' bills');
+  $('#h-title').textContent=String(HF.q||'').trim()?'Search results (saari dates)':isToday?'Aaj ke bills · '+fmtDate(Date.now()):'Bills · '+fmtDate(new Date(today+'T12:00:00').getTime());$('#h-sale').textContent=money(sale);$('#h-sale-n').textContent=tb.length+(tb.length===1?' bill':' bills');
   $('#h-in').textContent=money(cash+online);
   var dsuf=isToday?'(Today)':'('+fmtDate(new Date(today+'T12:00:00').getTime())+')',tbal=0;tb.forEach(function(b){if(b.d!=='opening'){var d_=billDue(b);if(d_>0)tbal+=d_;}});
   $('#h-l-sale').textContent='Sale '+dsuf;$('#h-l-bal').textContent='Balance '+dsuf;$('#h-l-cash').textContent='Cash received '+dsuf;$('#h-l-onl').textContent='Online received '+dsuf;
@@ -2832,22 +2847,46 @@ function renderHome(){
     var el=$('#h-month');if(el)el.innerHTML='<div style="display:flex;align-items:center;justify-content:space-between;gap:6px"><button type="button" class="btn small" data-hm="-1" aria-label="Pichla mahina">\u2039</button><small style="flex:1;text-align:center">Monthly sale ('+esc(mLabel(mk))+')</small><button type="button" class="btn small" data-hm="1" aria-label="Agla mahina">\u203A</button></div>'+(HF.m?'<div style="text-align:center;margin-top:4px"><button type="button" class="btn small" data-hm="0">Is mahina</button></div>':'')+'<b style="font-size:1.5rem;display:block;margin-top:4px">'+money(r2(ms))+'</b><small>'+mn+(mn===1?' bill':' bills')+'</small><div style="display:flex;justify-content:space-between;gap:8px;margin-top:6px;border-top:1px dashed var(--line);padding-top:6px"><span>Cash <b style="color:var(--ok,#1b7f3b)">'+money(r2(mc))+'</b></span><span>Online <b style="color:var(--ok,#1b7f3b)">'+money(r2(mo))+'</b></span></div>';})();
   $('#h-due').textContent=money(due);$('#h-due-n').textContent=cnt?cnt+(cnt===1?' customer':' customers'):'No pending balance';
   var full=tb.filter(function(b){return b.d!=='opening';}).sort(function(a,b){return b.ts-a.ts;});
-  function isHid(b){return !b.canc&&(b.hid||billDue(b)<=0.004);}
-  var hidl=full.filter(isHid),all=full.filter(function(b){return !isHid(b);});
   var tl=D.bills.filter(function(b){return b.d===realToday&&b.ot==='table';});
-  var cn={hid:hidl.length,all:all.length,table:0,delivery:0,walk:0,kot:0,est:EST.list.length};all.forEach(function(b){cn[billOt(b)]++;if(KOTS[b.id])cn.kot++;});
-  var list=HF.ot==='hid'?hidl:HF.ot==='all'?all:(HF.ot==='kot'?all.filter(function(b){return !!KOTS[b.id];}):(HF.ot==='est'?[]:all.filter(function(b){return billOt(b)===HF.ot;})));
+  if(['all','table','walk','delivery'].indexOf(HF.ot)<0)HF.ot='all';
+  var qq=String(HF.q||'').trim(),ql=qq.replace(/\D/g,''),base=full;
+  if(qq){base=D.bills.filter(function(b){if(b.d==='opening')return false;var no=String(b.no||'').toLowerCase(),mb=String(b.mob||'').replace(/\D/g,'');return no.indexOf(qq.toLowerCase())>=0||(ql.length>=3&&mb.indexOf(ql)>=0);}).sort(function(x,y){return y.ts-x.ts;}).slice(0,150);}
+  var cn={all:base.length,table:0,delivery:0,walk:0};base.forEach(function(b){var k=billOt(b);if(cn[k]!==undefined)cn[k]++;});
+  var list=HF.ot==='all'?base:base.filter(function(b){return billOt(b)===HF.ot;});
   var hd=$('#h-date');if(hd&&document.activeElement!==hd)hd.value=today;
   $('#h-today').hidden=isToday;$('#h-next').disabled=isToday;
-  $('#h-chips').innerHTML=[['all','All'],['table','Table'],['delivery','Delivery'],['walk','Walk-in'],['kot','KOT'],['est','Estimate'],['hid','Completed']].map(function(c){return '<button type="button" class="btn small'+(HF.ot===c[0]?' primary':'')+'" data-ot="'+c[0]+'" aria-pressed="'+(HF.ot===c[0])+'">'+c[1]+' ('+cn[c[0]]+')</button>';}).join('');
+  $('#h-chips').innerHTML=[['all','All'],['table','Table'],['walk','Walk-in'],['delivery','Delivery']].map(function(c){return '<button type="button" class="btn small'+(HF.ot===c[0]?' primary':'')+'" data-ot="'+c[0]+'" aria-pressed="'+(HF.ot===c[0])+'">'+c[1]+' ('+cn[c[0]]+')</button>';}).join('');
   $('#h-list').classList.toggle('cmp',HM.min);$('#h-min').textContent=HM.min?'Expand':'Minimize';$('#h-min').setAttribute('aria-pressed',String(HM.min));$('#h-min').hidden=HM.hide;$('#h-list').hidden=HM.hide;$('#h-hide').textContent=HM.hide?'Show':'Hide';
-  if(HF.ot==='est'){$('#h-list').innerHTML=EST.list.length?EST.list.map(estRowHtml).join(''):'<li class="hbill"><span class="empty">No estimates yet. Create one with the Estimate button in Billing.</span></li>';}
-  else $('#h-list').innerHTML=list.length?list.map(homeRow).join(''):'<li class="hbill"><span class="empty">'+(HF.ot==='hid'?'No completed bills.':!all.length?(isToday?'No bills yet today. Tap "+ Sale invoice" to create one.':'No bills on this date.'):(HF.ot==='kot'?'No KOT sent on this date.':'No bills in this section on this date.'))+'</span></li>';
+  $('#h-list').innerHTML=list.length?list.map(homeRow).join(''):'<li class="hbill"><span class="empty">'+(qq?'Is search se koi bill nahi mila.':(!full.length?(isToday?'Aaj abhi koi bill nahi. "+ New sale" dabao.':'Is date par koi bill nahi.'):'Is section me koi bill nahi.'))+'</span></li>';
   $('#nav-tb').textContent=tl.length?tl.length:'';
   var dn=D.bills.filter(function(b){return b.d===today&&billOt(b)==='delivery';}).length;$('#nav-dv').textContent=dn?dn:'';
   if(!$('#view-table').hidden)renderTable();
   if(!$('#view-delivery').hidden)renderDelivery();
+  try{renderHomeDash();}catch(e){}
 }
+
+var HDK='hr12-hd-hide-v1',HDH={};try{HDH=JSON.parse(localStorage.getItem(HDK)||'{}')||{};}catch(e){HDH={};}
+function renderHomeDash(){
+  var td=dateKey(),sale=0,cash=0,onl=0,cred=0,nb=0;
+  D.bills.forEach(function(b){if(b.d!==td||b.canc)return;nb++;sale+=b.pay;if(b.rcv>0){if(b.mode==='online')onl+=b.rcv;else cash+=b.rcv;}if(b.hid){var d=billDue(b);if(d>0)cred+=d;}});
+  D.pays.forEach(function(p){if(p.d===td&&p.mode!=='disc'){if(p.mode==='online')onl+=p.amt;else cash+=p.amt;}});
+  $('#h-l-sale').textContent='Sale (Today)';$('#h-l-cash').textContent='Cash (Today)';$('#h-l-onl').textContent='Online (Today)';
+  $('#h-sale').textContent=money(sale);$('#h-sale-n').textContent=nb+(nb===1?' bill':' bills');$('#h-cash').textContent=money(cash);$('#h-onl').textContent=money(onl);$('#h-cred').textContent=money(cred);
+  var pend=D.bills.filter(function(b){return !b.canc&&!b.hid&&b.d!=='opening'&&billDue(b)>0.004;}).sort(function(x,y){return y.ts-x.ts;}),g={},ks=[],pt=0;
+  pend.forEach(function(b){if(!g[b.d]){g[b.d]=[];ks.push(b.d);}g[b.d].push(b);pt+=billDue(b);});
+  ks.sort().reverse();
+  $('#hd-pend-t').textContent='Pending bills ('+pend.length+') \u00B7 '+money(r2(pt));
+  $('#hd-pend').innerHTML=ks.length?ks.map(function(k){var a=g[k],t=0;a.forEach(function(b){t+=billDue(b);});return '<div style="display:flex;justify-content:space-between;gap:8px;margin:10px 0 4px;font-weight:800"><span>'+esc(fmtDate(new Date(k+'T12:00:00').getTime()))+'</span><span style="color:var(--bad)">'+money(r2(t))+' \u00B7 '+a.length+(a.length===1?' bill':' bills')+'</span></div><ul class="hlist">'+a.map(homeRow).join('')+'</ul>';}).join(''):'<p class="hint" style="margin:6px 0">Koi pending bill nahi.</p>';
+  var kb=D.bills.filter(function(b){return b.d===td&&!b.canc&&KOTS[b.id];}).sort(function(x,y){return y.ts-x.ts;});
+  $('#hd-kot-t').textContent='KOT ('+kb.length+')';
+  $('#hd-kot').innerHTML=kb.length?kb.map(homeRow).join(''):'<li class="hbill"><span class="empty">Aaj koi KOT nahi.</span></li>';
+  $('#hd-est-t').textContent='Estimates ('+EST.list.length+')';
+  $('#hd-est').innerHTML=EST.list.length?EST.list.map(estRowHtml).join(''):'<li class="hbill"><span class="empty">Koi estimate nahi.</span></li>';
+  var hb=$('#h-heldbox'),hh=hb&&hb.querySelector('h2');
+  if(hb&&hh&&!hb.querySelector('[data-hdtog="hold"]')){hh.style.display='flex';hh.style.justifyContent='space-between';hh.style.alignItems='center';hh.insertAdjacentHTML('beforeend','<button type="button" class="btn small" data-hdtog="hold">Hide</button>');}
+  [['pend','#hd-pend'],['kot','#hd-kot'],['est','#hd-est'],['hold','#h-heldlist']].forEach(function(x){var e=$(x[1]);if(e)e.hidden=!!HDH[x[0]];var bt=document.querySelector('[data-hdtog="'+x[0]+'"]');if(bt)bt.textContent=HDH[x[0]]?'Show':'Hide';});
+}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-hdtog]');if(!b)return;var k=b.getAttribute('data-hdtog');HDH[k]=!HDH[k];try{localStorage.setItem(HDK,JSON.stringify(HDH));}catch(x){}renderHomeDash();});
 var HMK='hr12-dhaba-hmin-v1',HM={min:false,hide:false,open:{}};try{HM.min=localStorage.getItem(HMK)==='1';HM.hide=localStorage.getItem(HMK+'h')==='1';}catch(e){}
 function cancRow(b){
   var id=esc(b.id),cx=b.cx||{};
@@ -2905,9 +2944,9 @@ $('#t-list').addEventListener('click',onAct);
 
 /* ---------- views ---------- */
 var MO=false;
-var NAVORD=['table','delivery','home','cust','supplier','cb','demand','est','staff','set'];
+var NAVORD=['delivery','home','sale','cust','supplier','cb','demand','staff','set'];
 function showView(v){
-  var led=v==='ledger',all=v==='all',od=v==='orders',hm=v==='home',cu=v==='cust',dm=v==='demand',pu=v==='pur',es=v==='est',tb=v==='table',sf=v==='staff',dv=v==='delivery',sp=v==='supplier',st=v==='set',cbv=v==='cb';
+  var led=v==='ledger',all=v==='all',od=v==='orders',hm=v==='home',cu=v==='cust',dm=v==='demand',pu=v==='pur',es=v==='est',tb=v==='table',sl=v==='sale',sf=v==='staff',dv=v==='delivery',sp=v==='supplier',st=v==='set',cbv=v==='cb';
   $('#view-cb').hidden=!cbv;$('#nav-cb').setAttribute('aria-pressed',String(cbv));if(cbv)renderCB();
   $('#view-set').hidden=!st;$('#nav-set').setAttribute('aria-pressed',String(st));
   $('#view-staff').hidden=!sf;$('#nav-staff').setAttribute('aria-pressed',String(sf));if(sf)renderStaff();
@@ -2919,20 +2958,21 @@ function showView(v){
   $('#view-demand').hidden=!dm;$('#nav-demand').setAttribute('aria-pressed',String(dm||pu));if(dm)renderDemand();
   document.querySelectorAll('.dpseg button').forEach(function(b){b.setAttribute('aria-pressed',String(b.getAttribute('data-dp')===(pu?'pur':'demand')));});
   $('#view-cust').hidden=!cu;$('#nav-cust').setAttribute('aria-pressed',String(cu));if(cu)renderCusts();
-  $('#view-home').hidden=!hm;$('#h-new').hidden=OM||!(v==='home'||v==='table'||dv);$('#appwrap').classList.toggle('hasfab',v==='home'||v==='table'||dv);$('#nav-home').setAttribute('aria-pressed',String(hm));if(hm)renderHome();
-  $('#view-bill').hidden=led||all||od||hm||cu||dm||pu||es||tb||sf||dv||sp||st||cbv;$('#view-ledger').hidden=!led;$('#view-all').hidden=!all;$('#view-orders').hidden=!od;
+  $('#view-sale').hidden=!sl;$('#nav-sale').setAttribute('aria-pressed',String(sl));if(sl)renderHome();
+  $('#view-home').hidden=!hm;$('#h-new').hidden=OM||!(v==='home'||v==='sale'||v==='table'||dv);$('#appwrap').classList.toggle('hasfab',v==='home'||v==='sale'||v==='table'||dv);$('#nav-home').setAttribute('aria-pressed',String(hm));if(hm)renderHome();
+  $('#view-bill').hidden=led||all||od||hm||sl||cu||dm||pu||es||tb||sf||dv||sp||st||cbv;$('#view-ledger').hidden=!led;$('#view-all').hidden=!all;$('#view-orders').hidden=!od;
   $('#nav-orders').setAttribute('aria-pressed',String(od));
   if(od){$('#ord-link').value=ORDER_URL;$('#ord-wa').href='https://wa.me/?text='+encodeURIComponent('Open this link to place an order: '+ORDER_URL);}
   $('#view-bill').classList.toggle('menuonly',MO&&v==='bill');$('#menuhome').hidden=!(MO&&v==='bill');if(v!=='bill'&&MO){MO=false;if(S.edit)setEdit(false);}
-  $('#nav-bill').setAttribute('aria-pressed',String(v==='bill'));
+  $('#nav-bill').setAttribute('aria-pressed',String(v==='bill'&&!MO));$('#nav-items').setAttribute('aria-pressed',String(v==='bill'&&MO));
   $('#nav-all').setAttribute('aria-pressed',String(all));
   $('#nav-ledger').setAttribute('aria-pressed',String(led));if(led)$('#nav-cust').setAttribute('aria-pressed','true');
   if(led)renderLedger();
   if(all)renderAll();
-  $('#dock').hidden=OM||led||all||od||hm||cu||dm||pu||es||tb||sf||dv||sp||st||cbv||!S.items.length;
+  $('#dock').hidden=OM||led||all||od||hm||sl||cu||dm||pu||es||tb||sf||dv||sp||st||cbv||!S.items.length;
 }
 var CURV='home';
-function viewOf(h){return h==='#ledger'?'ledger':(h==='#all'?'all':(h==='#cust'?'cust':(h==='#demand'?'demand':(h==='#pur'?'pur':(h==='#est'?'est':(h==='#table'?'table':(h==='#delivery'?'delivery':(h==='#supplier'?'supplier':(h==='#staff'?'staff':(h==='#set'?'set':(h==='#cb'?'cb':(h==='#bill'?'bill':'home'))))))))))));}
+function viewOf(h){return h==='#ledger'?'ledger':(h==='#all'?'all':(h==='#cust'?'cust':(h==='#demand'?'demand':(h==='#pur'?'pur':(h==='#est'?'est':(h==='#sale'?'sale':(h==='#table'?'table':(h==='#delivery'?'delivery':(h==='#supplier'?'supplier':(h==='#staff'?'staff':(h==='#set'?'set':(h==='#cb'?'cb':(h==='#bill'?'bill':'home')))))))))))));}
 function routeHash(){CURV=viewOf(location.hash);showView(CURV);}
 /* back button is disabled: views change without adding history entries, and one extra entry is kept so Back stays on this page */
 function navFocus(){try{var b=document.querySelector('.nav button[aria-pressed="true"]');if(b&&b.scrollIntoView)b.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'});}catch(e){}}
@@ -3036,6 +3076,9 @@ function refreshView(v){
   say('Refreshed');
 }
 $('#nav-home').addEventListener('click',function(){go('home');refreshView('home');});
+$('#nav-sale').addEventListener('click',function(){go('sale');refreshView('sale');});
+$('#nav-items').addEventListener('click',function(){MO=true;go('bill');setEdit(true);window.scrollTo(0,0);});
+$('#s-new').addEventListener('click',function(){openSale();});
 $('#nav-bill').addEventListener('click',function(){go('bill');refreshView('bill');});
 $('#nav-ledger').addEventListener('click',function(){go('ledger');refreshView('ledger');});
 $('#nav-cust').addEventListener('click',function(){go('cust');refreshView('cust');});
@@ -3123,6 +3166,8 @@ try{ANL=localStorage.getItem(ANL)||'';}catch(e){}
 })();
 window.addEventListener('hashchange',function(){if(OM)return;if(viewOf(location.hash)!==CURV){try{history.replaceState(history.state,'','#'+CURV);}catch(e){}}});
 $('#h-list').addEventListener('click',onAct);
+$('#hd-pend').addEventListener('click',onAct);$('#hd-kot').addEventListener('click',onAct);
+$('#s-q').addEventListener('input',function(){HF.q=this.value;renderHome();});
 $('#h-list').addEventListener('click',function(e){
   if(!HM.min||e.target.closest('button,input,a'))return;
   var li=e.target.closest('li.hbill[data-bid]');if(!li||!e.target.closest('.hr'))return;
@@ -4926,7 +4971,7 @@ function estClick(e){
   else if(a==='jpg')shareImage(function(){return drawReceipt(r);},'Estimate-'+r.no+'.jpg',r.name,r.mob,'Estimate image');
   else if(a==='del')armTap(b,'Tap again to delete',function(){estDel(id);say('Estimate deleted');});
 }
-$('#es-list').addEventListener('click',estClick);$('#h-list').addEventListener('click',estClick);
+$('#es-list').addEventListener('click',estClick);$('#hd-est').addEventListener('click',estClick);$('#h-list').addEventListener('click',estClick);
 $('#es-new').addEventListener('click',function(){
   if(S.items.length&&!S.saved){openSale();return;}
   openSale();
@@ -5840,7 +5885,7 @@ function custCallPop(c){
 
 /* ---------- users / login ---------- */
 var UK='hr12-dhaba-users-v1',UC='hr12-dhaba-user-cur';
-var UTABS=[['table','Table'],['delivery','Delivery'],['home','Home'],['cust','Customers'],['supplier','Supplier'],['cb','Balance'],['demand','Demand'],['est','Estimate'],['staff','Staff'],['set','Settings']];
+var UTABS=[['delivery','Delivery'],['home','Home'],['sale','Sale'],['items','Items'],['cust','Customers'],['supplier','Supplier'],['cb','Balance'],['demand','Demand'],['staff','Staff'],['set','Settings']];
 var US={users:[],cur:''};
 try{US.users=JSON.parse(localStorage.getItem(UK)||'[]');US.cur=localStorage.getItem(UC)||'';}catch(e){}
 if(!US.users.length)US.users=[{id:'admin',name:'Admin',role:'admin',pin:'',perm:null}];
@@ -5854,7 +5899,7 @@ function uSave(){try{localStorage.setItem(UK+'-sec',US.sec);localStorage.setItem
 function uCur(){for(var i=0;i<US.users.length;i++)if(US.users[i].id===US.cur&&!US.users[i].off)return US.users[i];return null;}
 function uAdmin(){var u=uCur();return !!u&&u.role==='admin';}
 function uLocked(){return US.users.length>1||!!US.users[0].pin;}
-function uTab(t){if(t==='set')return true;var u=uCur();if(!u)return !uLocked();if(u.role==='admin')return true;return !!(u.perm&&u.perm.tabs&&u.perm.tabs[t]);}
+function uTab(t){if(t==='set')return true;var u=uCur();if(!u)return !uLocked();if(u.role==='admin')return true;if(t==='sale'&&u.perm&&u.perm.tabs&&u.perm.tabs.sale===undefined)return !!u.perm.tabs.home;return !!(u.perm&&u.perm.tabs&&u.perm.tabs[t]);}
 function uCan(k){var u=uCur();if(!u)return !uLocked();if(u.role==='admin')return true;return !!(u.perm&&u.perm[k]);}
 function uViewTab(v){return v==='ledger'?'cust':(v==='pur'?'demand':(v==='all'||v==='orders'?'home':(v==='bill'?'':v)));}
 function uFirst(){for(var i=0;i<UTABS.length;i++)if(uTab(UTABS[i][0]))return UTABS[i][0];return 'home';}
@@ -6786,7 +6831,7 @@ async function abSend(){
 (function(){
   var NK='hr12-dhaba-nav-v1',nav=document.querySelector('.nav'),arr=false,lp=0,sup=false;
   function save(){try{localStorage.setItem(NK,JSON.stringify(NAVORD));}catch(e){}}
-  function applyOrder(){NAVORD.forEach(function(k){var b=document.getElementById('nav-'+k);if(b)nav.appendChild(b);});}
+  function applyOrder(){NAVORD.forEach(function(k){var b=document.getElementById('nav-'+k);if(b)nav.appendChild(b);});var it=document.getElementById('nav-items'),sl=document.getElementById('nav-sale');if(it&&sl&&sl.parentNode)sl.parentNode.insertBefore(it,sl.nextSibling);}
   try{var sv=JSON.parse(localStorage.getItem(NK)||'null');if(Array.isArray(sv)){var d=NAVORD.slice(),n=[];sv.forEach(function(k){if(d.indexOf(k)>=0&&n.indexOf(k)<0)n.push(k);});d.forEach(function(k){if(n.indexOf(k)<0)n.push(k);});NAVORD.length=0;n.forEach(function(k){NAVORD.push(k);});}}catch(e){}
   applyOrder();
   var bar=document.createElement('div');bar.id='nav-arr';bar.hidden=true;bar.style.cssText='display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;margin:0 0 8px;font-size:.85rem';
@@ -7159,7 +7204,7 @@ window.__goHome=function(){if(OM)return;CURV='home';try{showView('home');}catch(
 (function(){
   var K='hr12-dhaba-ui-v1',U={acc:'',nav:'pill',ic:'line',sz:'normal',rd:'normal'},R=document.documentElement;
   try{var q=JSON.parse(localStorage.getItem(K)||'null');if(q)for(var k in U)if(q[k])U[k]=q[k];}catch(e){}
-  var EM={'nav-table':'🍽️','nav-delivery':'🛵','nav-home':'🏠','nav-orders':'🧾','nav-cust':'👥','nav-supplier':'🚚','nav-demand':'🛒','nav-est':'📝','nav-staff':'🪪','nav-cb':'📒','nav-set':'⚙️'};
+  var EM={'nav-table':'🍽️','nav-delivery':'🛵','nav-home':'🏠','nav-sale':'🧾','nav-items':'📋','nav-orders':'🧾','nav-cust':'👥','nav-supplier':'🚚','nav-demand':'🛒','nav-est':'📝','nav-staff':'🪪','nav-cb':'📒','nav-set':'⚙️'};
   document.querySelectorAll('.nav button .ni').forEach(function(n){var id=n.parentNode.id;if(EM[id]&&!n.parentNode.querySelector('.ne')){var e=document.createElement('span');e.className='ne';e.setAttribute('aria-hidden','true');e.textContent=EM[id];n.appendChild(e);}});
   function ink(h){var m=/^#?([0-9a-f]{6})$/i.exec(h||'');if(!m)return '#fff';var n=parseInt(m[1],16),r=n>>16,g=(n>>8)&255,b=n&255;return (0.299*r+0.587*g+0.114*b)>150?'#111':'#fff';}
   function ap(){
