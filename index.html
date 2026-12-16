@@ -1,7 +1,7 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <script>
 /* Self-update stub: BUILD is this file's version. A newer downloaded copy (Settings > App update) runs instead. */
-var BUILD=378;
+var BUILD=379;
 (function(){
   if(window.__ovr){try{localStorage.removeItem('hr12-ovr-boot');}catch(e){}return;}
   try{
@@ -2452,6 +2452,51 @@ function askSend(msg,fn){
   d.querySelector('#as-n').onclick=function(){d.remove();};
   d.querySelector('#as-y').onclick=function(){d.remove();fn();};
 }
+function custPop(bid){
+  var b=getRec('bills',bid);if(!b||!b.cust)return;var c=getRec('custs',b.cust);if(!c)return;
+  var old=document.getElementById('cpop');if(old)old.remove();
+  var d=document.createElement('div');d.id='cpop';
+  d.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center';
+  var IS='width:100%;box-sizing:border-box;padding:10px;margin:6px 0';
+  d.innerHTML='<div style="background:var(--card,#fff);color:var(--text,#222);border-radius:18px 18px 0 0;padding:16px;width:100%;max-width:480px;max-height:92vh;overflow:auto">'
+   +'<div style="display:flex;justify-content:space-between;align-items:center"><b>Customer details — Bill #'+esc(b.no)+'</b><button type="button" class="btn small" data-c="x">Close</button></div>'
+   +'<div style="margin-top:10px"><b style="font-size:.9rem">Is customer ki details badlo</b><input id="cp-n" placeholder="Naam" style="'+IS+'"><input id="cp-m" type="tel" inputmode="numeric" placeholder="Mobile (10 digit)" style="'+IS+'"><input id="cp-a" placeholder="Address" style="'+IS+'"><button type="button" class="btn primary" data-c="save" style="width:100%">Details save</button></div>'
+   +'<div style="margin-top:16px;border-top:1px solid var(--line);padding-top:12px"><b style="font-size:.9rem">Bill dusre customer me transfer karo</b><div class="hint" style="margin:2px 0 4px">Sirf ye bill (aur is bill ki payment) '+esc(c.name||c.mob)+' se hatkar dusre customer ke account me jayega.</div><input id="cp-q" placeholder="Customer dhundho (naam / mobile)" style="'+IS+'"><div id="cp-l"></div><input id="cp-tn" placeholder="Naya / chuna hua customer — naam" style="'+IS+'"><input id="cp-tm" type="tel" inputmode="numeric" placeholder="Mobile (10 digit)" style="'+IS+'"><button type="button" class="btn" data-c="mv" style="width:100%">Bill transfer karo</button></div>'
+   +'<div id="cp-e" class="err" hidden style="margin-top:8px"></div></div>';
+  document.body.appendChild(d);
+  var $$=function(q){return d.querySelector(q);};
+  $$('#cp-n').value=c.name||'';$$('#cp-m').value=c.mob||'';$$('#cp-a').value=c.addr||'';
+  function err(t){var e=$$('#cp-e');e.hidden=!t;e.textContent=t||'';}
+  d.addEventListener('input',function(e){if(e.target.type==='tel')e.target.value=e.target.value.replace(/\D/g,'').slice(-10);if(e.target.id==='cp-q')list();});
+  function list(){
+    var q=$$('#cp-q').value.trim().toLowerCase(),h='';
+    if(q){D.custs.filter(function(x){return x.id!==c.id&&((x.name||'').toLowerCase().indexOf(q)>=0||String(x.mob||'').indexOf(q)>=0);}).slice(0,6).forEach(function(x){h+='<button type="button" class="btn small" style="margin:2px 4px 2px 0" data-c="pick" data-id="'+esc(x.id)+'">'+esc((x.name||'')+' '+(x.mob||''))+'</button>';});}
+    $$('#cp-l').innerHTML=h;
+  }
+  d.addEventListener('click',function(e){
+    var t=e.target.closest('[data-c]');if(!t){if(e.target===d)d.remove();return;}
+    var k=t.getAttribute('data-c');
+    if(k==='x')d.remove();
+    else if(k==='pick'){var x=getRec('custs',t.getAttribute('data-id'));if(x){$$('#cp-tn').value=x.name||'';$$('#cp-tm').value=x.mob||'';}}
+    else if(k==='save'){
+      C.sel=c.id;$('#ld-fn').value=$$('#cp-n').value.trim();$('#ld-fm').value=$$('#cp-m').value;$('#ld-fa').value=$$('#cp-a').value.trim();
+      var ob0=0;D.bills.forEach(function(z){if(z.cust===c.id&&z.d==='opening')ob0+=z.pay||0;});$('#ld-fo').value=ob0>0?String(r2(ob0)):'';
+      $('#ld-ferr').hidden=true;saveCustDetails();
+      if(!$('#ld-ferr').hidden){err($('#ld-ferr').textContent);return;}
+      d.remove();
+    }
+    else if(k==='mv'){
+      var nm=$$('#cp-tn').value.trim(),mob=$$('#cp-tm').value.replace(/\D/g,'');
+      if(!nm&&!mob){err('Jis customer me bhejna hai uska naam ya mobile likho.');return;}
+      if(mob&&mob.length!==10){err('Mobile 10 digit ka hona chahiye.');return;}
+      var tc=upsertCust(nm,mob,'');if(!tc||tc.id===c.id){err('Ye wahi customer hai.');return;}
+      if(!t.dataset.arm){t.dataset.arm='1';t.textContent='Pakka? Bill #'+b.no+' → '+(tc.name||tc.mob)+' (dobara dabao)';return;}
+      var nb=clean(getRec('bills',bid)||b);nb.cust=tc.id;nb.name=tc.name||'';nb.mob=tc.mob||'';nb.addr=tc.addr||nb.addr||'';put('bills',nb);
+      D.pays.filter(function(p){return p.bid===bid;}).forEach(function(p){var np=clean(p);np.cid=tc.id;put('pays',np);});
+      say('Bill #'+b.no+' '+(tc.name||tc.mob)+' me transfer ho gaya');renderData();renderAll();try{renderHome();}catch(x){}d.remove();
+    }
+  });
+}
 function bSheet(id){
   var rec=getRec('bills',id);if(!rec)return;
   var old=document.getElementById('bsheet');if(old)old.remove();
@@ -3614,7 +3659,8 @@ function onAct(e){
     }
   }
   else if(act==='msg'){bSheet(id);}
-  else if(act==='cledger'||act==='cedit'){var cb2=getRec('bills',id);if(cb2&&cb2.cust){custOpenLedger(cb2.cust);if(act==='cedit')custFormShow(true,cb2.cust);}}
+  else if(act==='cledger'){var cb2=getRec('bills',id);if(cb2&&cb2.cust)custOpenLedger(cb2.cust);}
+  else if(act==='cedit'){custPop(id);}
   else if(act==='ready'){
     var rb=getRec('bills',id);if(rb){var rm=String(rb.mob||'').replace(/\D/g,'').slice(-10);READYTXT=readyText(rb);LASTBILL=rb;
       var rn=JSON.parse(JSON.stringify(rb));rn.rdy=Date.now();put('bills',rn);renderHome();
