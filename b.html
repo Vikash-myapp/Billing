@@ -1,0 +1,28 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Bill</title>
+<style>body{margin:0;background:#eef2f4;font-family:system-ui,sans-serif;color:#12222C}.w{max-width:440px;margin:0 auto;background:#fff;min-height:100vh}.h{background:#FFE81A;text-align:center;padding:14px}.h b{font-size:1.3rem;display:block}.p{padding:14px 18px}.r{display:flex;justify-content:space-between;gap:10px;margin:6px 0}.hr{border-top:1px solid #C5D6DF;margin:10px 0}.it{display:flex;justify-content:space-between;gap:10px;margin:7px 0}.it small{color:#4F646E}.t{font-weight:800;font-size:1.2rem}.d{color:#B3261E}.g{color:#17703A}.a{display:block;text-align:center;background:#17703A;color:#fff;text-decoration:none;padding:12px;border-radius:10px;margin-top:14px;font-weight:700}</style></head><body><div class="w" id="w"><div class="p">Bill khul raha hai...</div></div>
+<script>
+(function(){
+function E(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function N(x){return Math.round(x*100)/100;}
+try{
+var h=location.hash.slice(1).replace(/-/g,'+').replace(/_/g,'/');while(h.length%4)h+='=';
+var d=JSON.parse(decodeURIComponent(escape(atob(h))));
+var dt=new Date(d.t),ds=dt.toLocaleDateString('en-IN')+' '+dt.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});
+var bal=N((d.pv||0)+d.pay-d.rc);
+var o='<div class="h"><b>'+E(d.s)+'</b>Mob: '+E(d.m)+'</div><div class="p"><div class="r"><b>Bill no: '+E(d.no)+'</b><span>'+E(ds)+'</span></div>';
+if(d.ot==='table'&&d.tb)o+='<div><b>Table No: '+E(d.tb)+'</b></div>';
+if(d.n)o+='<div>Customer: '+E(d.n)+'</div>';if(d.mb)o+='<div>Mobile: '+E(d.mb)+'</div>';if(d.a)o+='<div>Address: '+E(d.a)+'</div>';
+o+='<div class="hr"></div>';
+d.i.forEach(function(x){o+='<div class="it"><div>'+E(x[0])+'<br><small>'+E(x[1])+' x ₹'+E(x[2])+'</small></div><b>₹'+N(x[1]*x[2])+'</b></div>';});
+o+='<div class="hr"></div><div class="r"><span>Subtotal</span><span>₹'+N(d.sub)+'</span></div>';
+[['dl','Delivery'],['pk','Packing'],['rp','Rapido'],['sv','Service']].forEach(function(k){if(d[k[0]])o+='<div class="r"><span>'+k[1]+'</span><span>₹'+N(d[k[0]])+'</span></div>';});
+if(d.ds)o+='<div class="r"><span>Discount</span><span>-₹'+N(d.ds)+'</span></div>';
+o+='<div class="hr"></div><div class="r t"><span>Payable</span><span>₹'+N(d.pay)+'</span></div>';
+if(d.pv>0)o+='<div class="r"><span>Purana baaki</span><span>₹'+N(d.pv)+'</span></div>';
+if(d.rc>0)o+='<div class="r g"><span>Received</span><span>₹'+N(d.rc)+'</span></div>';
+if(bal>0){o+='<div class="r t d"><span>Balance due</span><span>₹'+bal+'</span></div>';if(d.u)o+='<a class="a" href="upi://pay?pa='+encodeURIComponent(d.u)+'&pn='+encodeURIComponent(d.s)+'&am='+bal+'&cu=INR&tn='+encodeURIComponent('Bill '+d.no)+'">UPI se pay karein ₹'+bal+'</a><div style="text-align:center;margin-top:6px;font-size:.85rem">UPI: '+E(d.u)+'</div>';}
+o+='<a class="a" style="background:#12222C" href="tel:'+E(d.m)+'">Call: '+E(d.m)+'</a><p style="text-align:center">Thank you! Visit again.</p></div>';
+document.getElementById('w').innerHTML=o;
+}catch(e){document.getElementById('w').innerHTML='<div class="p">Bill link sahi nahi hai. Dukaan se sampark karein.</div>';}
+})();
+</script></body></html>
