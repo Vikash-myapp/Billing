@@ -1,7 +1,7 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <script>
 /* Self-update stub: BUILD is this file's version. A newer downloaded copy (Settings > App update) runs instead. */
-var BUILD=379;
+var BUILD=380;
 (function(){
   if(window.__ovr){try{localStorage.removeItem('hr12-ovr-boot');}catch(e){}return;}
   try{
@@ -778,6 +778,7 @@ header.brand .zoomctl{justify-content:center}
     <button type="button" id="nav-est" aria-pressed="false"><span class="ni"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></svg></span>Estimate <b id="nav-es"></b></button>
     <button type="button" id="nav-staff" aria-pressed="false"><span class="ni"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3"/><circle cx="12" cy="10" r="2.6"/><path d="M7.5 18c.7-2.2 2.4-3.3 4.5-3.3s3.8 1.1 4.5 3.3"/></svg></span>Staff</button>
     <button type="button" id="nav-cb" aria-pressed="false"><span class="ni"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10l9-6 9 6"/><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8"/><path d="M3 21h18"/></svg></span>Balance</button>
+    <button type="button" id="nav-ai" aria-pressed="false"><span class="ni"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.6L18.5 9l-4.7 1.4L12 15l-1.8-4.6L5.5 9l4.7-1.4z"/><path d="M18 15l.9 2.1L21 18l-2.1.9L18 21l-.9-2.1L15 18l2.1-.9z"/></svg></span>AI</button>
     <button type="button" id="nav-set" aria-pressed="false"><span class="ni"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></span>Settings</button>
     <button type="button" hidden id="nav-ledger" aria-pressed="false">Ledger</button>
   </nav>
@@ -1117,6 +1118,16 @@ header.brand .zoomctl{justify-content:center}
   </div>
   <div id="view-set" hidden>
     <section class="card"><h2 style="margin:0 0 10px">Settings</h2><div id="set-body"></div></section>
+  </div>
+  <div id="view-ai" hidden>
+    <section class="card"><h2 style="margin:0 0 10px">AI — kuch bhi poocho</h2>
+      <div id="ai-log" style="display:flex;flex-direction:column;gap:10px;margin-bottom:12px"><div class="hint" id="ai-hello">Apna sawal likho (Hindi ya English). Jawab internet se dhundh kar milega.</div></div>
+      <div style="display:flex;gap:8px"><textarea id="ai-q" rows="2" placeholder="Sawal likho..." style="flex:1;box-sizing:border-box;padding:10px"></textarea><button type="button" class="btn primary" id="ai-go">Poocho</button></div>
+      <details style="margin-top:14px"><summary style="cursor:pointer;font-weight:700">AI key (behtar jawab ke liye)</summary>
+        <div class="hint" style="margin:6px 0">Bina key ke sirf Wikipedia se chhota jawab milta hai. Poora AI jawab (Google search ke saath) chahiye to <b>aistudio.google.com/apikey</b> se free Gemini key banao aur yahan paste karo. Key sirf is phone me save hoti hai.</div>
+        <input id="ai-key" type="password" autocomplete="off" placeholder="Gemini API key" style="width:100%;box-sizing:border-box;padding:10px"><div style="margin-top:8px;display:flex;gap:8px;align-items:center"><button type="button" class="btn small primary" id="ai-ks">Key save</button><button type="button" class="btn small" id="ai-kc">Key hatao</button><span id="ai-km" style="font-size:.85rem"></span></div>
+      </details>
+    </section>
   </div>
   <div id="view-staff" hidden>
     <section class="card" aria-labelledby="h-staff">
@@ -3078,9 +3089,10 @@ $('#t-list').addEventListener('click',onAct);
 
 /* ---------- views ---------- */
 var MO=false;
-var NAVORD=['table','delivery','home','cust','supplier','cb','demand','est','staff','set'];
+var NAVORD=['table','delivery','home','cust','supplier','cb','demand','est','staff','ai','set'];
 function showView(v){
-  var led=v==='ledger',all=v==='all',od=v==='orders',hm=v==='home',cu=v==='cust',dm=v==='demand',pu=v==='pur',es=v==='est',tb=v==='table',sf=v==='staff',dv=v==='delivery',sp=v==='supplier',st=v==='set',cbv=v==='cb';
+  var led=v==='ledger',all=v==='all',od=v==='orders',hm=v==='home',cu=v==='cust',dm=v==='demand',pu=v==='pur',es=v==='est',tb=v==='table',sf=v==='staff',dv=v==='delivery',sp=v==='supplier',st=v==='set',cbv=v==='cb',ai=v==='ai';
+  $('#view-ai').hidden=!ai;$('#nav-ai').setAttribute('aria-pressed',String(ai));
   $('#view-cb').hidden=!cbv;$('#nav-cb').setAttribute('aria-pressed',String(cbv));if(cbv)renderCB();
   $('#view-set').hidden=!st;$('#nav-set').setAttribute('aria-pressed',String(st));
   $('#view-staff').hidden=!sf;$('#nav-staff').setAttribute('aria-pressed',String(sf));if(sf)renderStaff();
@@ -3093,7 +3105,7 @@ function showView(v){
   document.querySelectorAll('.dpseg button').forEach(function(b){b.setAttribute('aria-pressed',String(b.getAttribute('data-dp')===(pu?'pur':'demand')));});
   $('#view-cust').hidden=!cu;$('#nav-cust').setAttribute('aria-pressed',String(cu));if(cu)renderCusts();
   $('#view-home').hidden=!hm;$('#h-new').hidden=OM||!(v==='home'||v==='table'||dv);$('#appwrap').classList.toggle('hasfab',v==='home'||v==='table'||dv);$('#nav-home').setAttribute('aria-pressed',String(hm));if(hm)renderHome();
-  $('#view-bill').hidden=led||all||od||hm||cu||dm||pu||es||tb||sf||dv||sp||st||cbv;$('#view-ledger').hidden=!led;$('#view-all').hidden=!all;$('#view-orders').hidden=!od;
+  $('#view-bill').hidden=led||all||od||hm||cu||dm||pu||es||tb||sf||dv||sp||st||cbv||ai;$('#view-ledger').hidden=!led;$('#view-all').hidden=!all;$('#view-orders').hidden=!od;
   $('#nav-orders').setAttribute('aria-pressed',String(od));
   if(od){$('#ord-link').value=ORDER_URL;$('#ord-wa').href='https://wa.me/?text='+encodeURIComponent('Open this link to place an order: '+ORDER_URL);}
   $('#view-bill').classList.toggle('menuonly',MO&&v==='bill');$('#menuhome').hidden=!(MO&&v==='bill');if(v!=='bill'&&MO){MO=false;if(S.edit)setEdit(false);}
@@ -3102,10 +3114,10 @@ function showView(v){
   $('#nav-ledger').setAttribute('aria-pressed',String(led));if(led)$('#nav-cust').setAttribute('aria-pressed','true');
   if(led)renderLedger();
   if(all)renderAll();
-  $('#dock').hidden=OM||led||all||od||hm||cu||dm||pu||es||tb||sf||dv||sp||st||cbv||!S.items.length;
+  $('#dock').hidden=OM||led||all||od||hm||cu||dm||pu||es||tb||sf||dv||sp||st||cbv||ai||!S.items.length;
 }
 var CURV='home';
-function viewOf(h){return h==='#ledger'?'ledger':(h==='#all'?'all':(h==='#cust'?'cust':(h==='#demand'?'demand':(h==='#pur'?'pur':(h==='#est'?'est':(h==='#table'?'table':(h==='#delivery'?'delivery':(h==='#supplier'?'supplier':(h==='#staff'?'staff':(h==='#set'?'set':(h==='#cb'?'cb':(h==='#bill'?'bill':'home'))))))))))));}
+function viewOf(h){return h==='#ai'?'ai':h==='#ledger'?'ledger':(h==='#all'?'all':(h==='#cust'?'cust':(h==='#demand'?'demand':(h==='#pur'?'pur':(h==='#est'?'est':(h==='#table'?'table':(h==='#delivery'?'delivery':(h==='#supplier'?'supplier':(h==='#staff'?'staff':(h==='#set'?'set':(h==='#cb'?'cb':(h==='#bill'?'bill':'home'))))))))))));}
 function routeHash(){CURV=viewOf(location.hash);showView(CURV);}
 /* back button is disabled: views change without adding history entries, and one extra entry is kept so Back stays on this page */
 function navFocus(){try{var b=document.querySelector('.nav button[aria-pressed="true"]');if(b&&b.scrollIntoView)b.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'});}catch(e){}}
@@ -5425,6 +5437,7 @@ $('#st-prev').addEventListener('click',function(){SV.m=mShift(SV.m,-1);SV.form='
 $('#st-next').addEventListener('click',function(){SV.m=mShift(SV.m,1);SV.form='';renderStaff();});
 $('#nav-staff').addEventListener('click',function(){go('staff');renderStaff();window.scrollTo(0,0);});
 $('#nav-set').addEventListener('click',function(){go('set');window.scrollTo(0,0);});
+$('#nav-ai').addEventListener('click',function(){go('ai');window.scrollTo(0,0);});
 
 /* ---------- small pick lists (replace the browser dropdown) ---------- */
 var UNITS=['kg','g','ltr','pkt','pcs','dozen','tin','bag','box','bottle','bundle'],pickEl=null,pickFor=null,pickOff=null,pickT=0;
@@ -6047,7 +6060,7 @@ function custCallPop(c){
 
 /* ---------- users / login ---------- */
 var UK='hr12-dhaba-users-v1',UC='hr12-dhaba-user-cur';
-var UTABS=[['table','Table'],['delivery','Delivery'],['home','Home'],['cust','Customers'],['supplier','Supplier'],['cb','Balance'],['demand','Demand'],['est','Estimate'],['staff','Staff'],['set','Settings']];
+var UTABS=[['table','Table'],['delivery','Delivery'],['home','Home'],['cust','Customers'],['supplier','Supplier'],['cb','Balance'],['demand','Demand'],['est','Estimate'],['staff','Staff'],['ai','AI'],['set','Settings']];
 var US={users:[],cur:''};
 try{US.users=JSON.parse(localStorage.getItem(UK)||'[]');US.cur=localStorage.getItem(UC)||'';}catch(e){}
 if(!US.users.length)US.users=[{id:'admin',name:'Admin',role:'admin',pin:'',perm:null}];
@@ -7023,7 +7036,7 @@ async function abSend(){
   },true);
   bar.addEventListener('click',function(e){
     if(e.target.id==='na-done')leave();
-    if(e.target.id==='na-reset'){var def=['table','delivery','home','cust','supplier','cb','demand','est','staff','set'];NAVORD.length=0;def.forEach(function(k){NAVORD.push(k);});save();applyOrder();decorate();}
+    if(e.target.id==='na-reset'){var def=['table','delivery','home','cust','supplier','cb','demand','est','staff','ai','set'];NAVORD.length=0;def.forEach(function(k){NAVORD.push(k);});save();applyOrder();decorate();}
   });
 })();
 
@@ -7288,6 +7301,64 @@ function rbBtn(){var b=$('#rb-open');if(b)b.textContent='Recycle bin ('+RB.list.
   draw();sb.appendChild(c);
 })();
 
+
+/* ---------- AI tab ---------- */
+(function(){
+  var KK='hr12-ai-key-v1',log=document.getElementById('ai-log'),qEl=document.getElementById('ai-q'),busy=false;
+  if(!log)return;
+  function key(){try{return localStorage.getItem(KK)||'';}catch(e){return '';}}
+  function E(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  function md(t){
+    var h=E(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/^\s*[\*\-]\s+/gm,'• ').replace(/\n/g,'<br>');
+    return h;
+  }
+  function bubble(cls,html){var d=document.createElement('div');d.style.cssText='padding:10px 12px;border-radius:12px;line-height:1.45;word-break:break-word;'+(cls==='q'?'background:var(--accent,#17703A);color:#fff;align-self:flex-end;max-width:88%':'background:var(--surface,#f1f5f3);border:1px solid var(--line,#ccd);align-self:flex-start;max-width:96%');d.innerHTML=html;log.appendChild(d);d.scrollIntoView({block:'nearest'});return d;}
+  async function gemini(q,k){
+    var r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key='+encodeURIComponent(k),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
+      systemInstruction:{parts:[{text:'Tum ek dhaba (restaurant) owner ke helper ho. User jis bhasha me poochhe (Hindi/Hinglish/English) usi me chhota, saaf aur seedha jawab do. Internet se latest jaankari dhundh kar batao. Bahut lambe jawab mat do.'}]},
+      contents:[{role:'user',parts:[{text:q}]}],tools:[{google_search:{}}]})});
+    var j=await r.json();
+    if(!r.ok)throw new Error((j&&j.error&&j.error.message)||('Error '+r.status));
+    var c=j.candidates&&j.candidates[0];if(!c||!c.content)throw new Error('Jawab nahi mila');
+    var txt=(c.content.parts||[]).map(function(p){return p.text||'';}).join('');
+    var src=[];((c.groundingMetadata&&c.groundingMetadata.groundingChunks)||[]).forEach(function(g){if(g.web&&g.web.uri&&src.length<4)src.push({t:g.web.title||g.web.uri,u:g.web.uri});});
+    return {text:txt,src:src};
+  }
+  async function wiki(q){
+    var hi=/[ऀ-ॿ]/.test(q),lang=hi?'hi':'en';
+    async function one(l){
+      var u='https://'+l+'.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch='+encodeURIComponent(q)+'&gsrlimit=3&prop=extracts|info&inprop=url&exintro=1&explaintext=1&exsentences=4&format=json&origin=*';
+      var r=await fetch(u);var j=await r.json();var pg=j&&j.query&&j.query.pages?Object.keys(j.query.pages).map(function(x){return j.query.pages[x];}).sort(function(a,b){return a.index-b.index;}):[];
+      return pg.filter(function(p){return p.extract;});
+    }
+    var pg=await one(lang);if(!pg.length&&lang!=='en')pg=await one('en');
+    if(!pg.length)throw new Error('Internet par is sawal ka seedha jawab nahi mila');
+    var top=pg[0];return {text:top.title+'\n'+top.extract,src:[{t:'Wikipedia: '+top.title,u:top.fullurl}]};
+  }
+  async function ask(){
+    var q=qEl.value.trim();if(!q||busy)return;busy=true;qEl.value='';
+    var h=document.getElementById('ai-hello');if(h)h.remove();
+    bubble('q',E(q));var w=bubble('a','Dhundh raha hoon...');
+    try{
+      var k=key(),res;
+      if(k){try{res=await gemini(q,k);}catch(e){if(/API key|key not valid|permission|quota|429|403|400/i.test(String(e.message))){w.innerHTML='<span style="color:#B3261E">AI key me dikkat: '+E(e.message)+'</span><br>Wikipedia se dhundh raha hoon...';}else throw e;res=null;}}
+      if(!res)res=await wiki(q);
+      var h2=md(res.text);
+      if(res.src.length)h2+='<div style="margin-top:8px;font-size:.8rem;color:var(--muted)">Source: '+res.src.map(function(s){return '<a href="'+E(s.u)+'" target="_blank" rel="noopener">'+E(s.t)+'</a>';}).join(' · ')+'</div>';
+      if(!k)h2+='<div style="margin-top:6px;font-size:.8rem;color:var(--muted)">Ye Wikipedia se chhota jawab hai. Poore AI jawab ke liye neeche "AI key" daalo.</div>';
+      w.innerHTML=h2;
+    }catch(e){
+      w.innerHTML='<span style="color:#B3261E">'+E(String(e&&e.message||e).indexOf('Failed to fetch')>=0?'Internet nahi chal raha ya connection band hai.':(e&&e.message)||'Dikkat aayi')+'</span><br><a href="https://www.google.com/search?q='+encodeURIComponent(q)+'" target="_blank" rel="noopener">Google par dekho</a>';
+    }
+    busy=false;
+  }
+  document.getElementById('ai-go').addEventListener('click',ask);
+  qEl.addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();ask();}});
+  var ki=document.getElementById('ai-key'),km=document.getElementById('ai-km');
+  if(key())ki.placeholder='Key save hai (badalne ke liye nayi paste karo)';
+  document.getElementById('ai-ks').addEventListener('click',function(){var v=ki.value.trim();if(!v){km.textContent='Key paste karo';return;}try{localStorage.setItem(KK,v);}catch(e){}ki.value='';ki.placeholder='Key save hai';km.textContent='Key save ho gayi';});
+  document.getElementById('ai-kc').addEventListener('click',function(){try{localStorage.removeItem(KK);}catch(e){}ki.value='';ki.placeholder='Gemini API key';km.textContent='Key hata di';});
+})();
 /* ---------- App PIN lock ---------- */
 (function(){
   var sb=$('#set-body');if(!sb)return;
