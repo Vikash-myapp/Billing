@@ -1,7 +1,7 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <script>
 /* Self-update stub: BUILD is this file's version. A newer downloaded copy (Settings > App update) runs instead. */
-var BUILD=370;
+var BUILD=372;
 (function(){
   if(window.__ovr){try{localStorage.removeItem('hr12-ovr-boot');}catch(e){}return;}
   try{
@@ -2190,8 +2190,35 @@ try{WAAUTO=localStorage.getItem('hr12-dhaba-waauto')!=='0';}catch(e){}
 $('#waauto').checked=WAAUTO;
 $('#waauto').addEventListener('change',function(){WAAUTO=this.checked;try{localStorage.setItem('hr12-dhaba-waauto',WAAUTO?'1':'0');}catch(e){}});
 function billText(r){
-  if(!r)return '';var bal=r2((r.prev||0)+r.pay-r.rcv);
-  return '*North Indian HR 12 Dhaba*\nBill #'+r.no+' \u00B7 '+shortDate(r.ts)+'\nTotal: '+money(r.pay)+(r.rcv>0?'\nReceived: '+money(r.rcv):'')+(bal>0?'\nBaaki: '+money(bal):'')+''+(window.hrLocTxt?window.hrLocTxt():'')+(window.hrNew&&window.hrNew().length?'\n\uD83C\uDD95 Ab available: '+window.hrNew().join(', '):'')+'\nThank you! Visit again. 9050071223';
+  if(!r)return '';var prev=r.prev||0,bal=r2(prev+r.pay-r.rcv);
+  var T=['*'+SHOP_NAME+'*','Namaste '+(r.name||'ji')+', '+SHOP_NAME+' me aapka swagat hai. 🙏 Aapka order register ho gaya hai.',''];
+  T.push('*Order details*');
+  T.push('Bill no: '+r.no+' · '+shortDate(r.ts));
+  if(r.ot==='table'&&r.tbl)T.push('Table: '+r.tbl);
+  else if(r.ot==='walkin')T.push('Order: Walk-in');
+  else T.push('Order: Delivery');
+  if(r.name)T.push('Naam: '+r.name);
+  if(r.mob)T.push('Mobile: '+r.mob);
+  if(r.addr)T.push('Address: '+r.addr);
+  if(!r.ot||r.ot==='delivery'){var dv=dlvOf(r);if(dv.n&&dv.n!=='Self')T.push('\uD83D\uDEF5 Delivery boy: '+dv.n+(dv.m?' '+dv.m:''));}
+  T.push('','*Items*');
+  (r.items||[]).forEach(function(x){T.push(x.qty+' x '+x.name+(x.portion?' ('+x.portion+')':'')+' = '+money(x.rate*x.qty));});
+  T.push('');
+  T.push('Subtotal: '+money(r.sub));
+  if(r.dl)T.push('Delivery: '+money(r.dl));
+  if(r.pk)T.push('Packing: '+money(r.pk));
+  if(r.rp)T.push('Rapido: '+money(r.rp));
+  if(r.sv)T.push('Service: '+money(r.sv));
+  if(r.disc)T.push('Discount: -'+money(r.disc));
+  T.push('*Total: '+money(r.pay)+'*');
+  if(prev>0)T.push('Purana baaki: '+money(prev));
+  if(r.rcv>0)T.push('Received: '+money(r.rcv));
+  if(bal>0)T.push('*Baaki: '+money(bal)+'*'+(typeof UPI_ID!=='undefined'?'\nUPI: '+UPI_ID:''));
+  if(!r.ot||r.ot==='delivery')T.push('','\u2139\uFE0F Delivery boy abhi safar (raste) me ho sakta hai, isliye kripya bar-bar call na karein, thoda intezaar karein. Order jaldi pahunch jayega. Namaste \uD83D\uDE4F');
+  var ex=(window.hrLocTxt?window.hrLocTxt():'').replace(/^\n/,'');if(ex)T.push('',ex);
+  if(window.hrNew&&window.hrNew().length)T.push('🆕 Ab available: '+window.hrNew().join(', '));
+  T.push('','Thank you! Visit again. '+SHOP_MOB);
+  return T.join('\n');
 }
 var READYTXT='';
 function readyText(b){
@@ -2294,7 +2321,8 @@ async function shareImage(make,fname,name,mob,what){
       LASTIMG={blob:blob,fname:fname};say('Receipt '+(name||mob)+' ko bhej rahe hain');pdfBusy=false;return true;
     }
     var newB=what==='Bill image'&&isNewNum(mob,what)&&!!(window.AndroidBridge&&window.AndroidBridge.sendWA);
-    var r=(newN||newB)?{}:await saver.save({filename:fname,data:blob,text:txt});
+    var txtOnly=what==='Bill image'&&!!(mob&&mob.length===10)&&!!LASTBILL;
+    var r=(newN||newB||txtOnly)?{}:await saver.save({filename:fname,data:blob,text:txt});
     ok=true;if(what==='Round bill'&&!(r&&r.shared))setTimeout(function(){say('Share sheet nahi khuli ('+(saver===FBDL?FBDL.why:'download mode')+'). Image save hui hai, chat me attach karo.');},300);var sharedOne=!!(r&&r.shared&&(txt||what==='Round bill'||(what==='Menu image'&&mob)))||(saver===dl&&!!dl);
     var hasC=!!(mob&&mob.length===10),DV=dlvOf(LASTBILL),dlvOn=what==='Bill image'&&DLVSEND&&SHARE_OT==='delivery'&&/^\d{10}$/.test(DV.m);
     LASTIMG={blob:blob,fname:fname};smsSet('','');var tb0=document.getElementById('washeet-txt');if(tb0){tb0.hidden=true;tb0.textContent='Sirf text bhejo (naya number)';}var m20=document.getElementById('washeet-m2');if(m20)m20.hidden=true;
@@ -2308,12 +2336,13 @@ async function shareImage(make,fname,name,mob,what){
       $('#washeet').hidden=false;
     }else if(hasC||dlvOn){
       $('#washeet-t').textContent=BR?'Naam dabao \u2014 image us chat me seedha attach hokar khulegi.':'Image saved. Open a chat below, tap the paperclip (or +), choose Gallery or Photos and pick '+fname+'.';
-      var g1=$('#washeet-go'),g2=$('#washeet-go2');g1.dataset.img='1';g2.dataset.img='1';
+      var g1=$('#washeet-go'),g2=$('#washeet-go2');g1.dataset.img=txtOnly?'':'1';g2.dataset.img='1';
+      if(txtOnly)$('#washeet-t').textContent='Customer ko sirf text message (welcome + details + items + amount) jayega. Chat khulne par Send dabao.';
       g1.hidden=!hasC;if(hasC){g1.setAttribute('href',chatHref(mob,what==='Bill image'?billText(LASTBILL):(what==='Payment receipt'?WATEXT:(what==='Order ready'?READYTXT:''))));g1.textContent=(what==='Round bill'?'Delivery boy: ':what==='Staff account'?'Staff: ':(what==='Supplier bill'?'Supplier: ':'Customer: '))+(name||mob);}
       g2.hidden=!dlvOn;if(dlvOn){g2.setAttribute('href',chatHref(DV.m));g2.textContent='Delivery boy: '+DV.n;}
       if(hasC&&what!=='Round bill'&&what!=='Staff account'&&what!=='Supplier bill')smsSet(mob,what==='Bill image'&&LASTBILL?billText(LASTBILL):(what==='Payment receipt'&&WATEXT?WATEXT:(what==='Order ready'?READYTXT:'')));
-      var tb=$('#washeet-txt'),tx0=waTxt(what,mob),nn=hasC&&!!tx0&&isNewNum(mob,what)&&(what==='Bill image'||what==='Payment receipt'||what==='Order ready');
-      if(tb){tb.hidden=!(hasC&&tx0);if(hasC&&tx0)tb.setAttribute('href',chatHref(mob,tx0));}
+      var tb=$('#washeet-txt'),tx0=waTxt(what,mob),nn=hasC&&!!tx0&&isNewNum(mob,what)&&!txtOnly&&(what==='Bill image'||what==='Payment receipt'||what==='Order ready');
+      if(tb){tb.hidden=txtOnly||!(hasC&&tx0);if(hasC&&tx0)tb.setAttribute('href',chatHref(mob,tx0));}
       if(nn)$('#washeet-t').textContent='Naya number hai. Step 1: "Pehle text bhejo" dabao, chat khulegi, WhatsApp me Send dabao. Step 2: wapas aakar "Customer" dabao, tab bill ki image bhi chali jayegi.';
       if(tb&&nn)tb.textContent='Step 1: Pehle text bhejo (naya number)';
       $('#washeet').hidden=false;
