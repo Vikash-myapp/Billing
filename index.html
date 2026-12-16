@@ -1,7 +1,7 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <script>
 /* Self-update stub: BUILD is this file's version. A newer downloaded copy (Settings > App update) runs instead. */
-var BUILD=380;
+var BUILD=381;
 (function(){
   if(window.__ovr){try{localStorage.removeItem('hr12-ovr-boot');}catch(e){}return;}
   try{
@@ -7313,16 +7313,29 @@ function rbBtn(){var b=$('#rb-open');if(b)b.textContent='Recycle bin ('+RB.list.
     return h;
   }
   function bubble(cls,html){var d=document.createElement('div');d.style.cssText='padding:10px 12px;border-radius:12px;line-height:1.45;word-break:break-word;'+(cls==='q'?'background:var(--accent,#17703A);color:#fff;align-self:flex-end;max-width:88%':'background:var(--surface,#f1f5f3);border:1px solid var(--line,#ccd);align-self:flex-start;max-width:96%');d.innerHTML=html;log.appendChild(d);d.scrollIntoView({block:'nearest'});return d;}
+  var MODELS=['gemini-3.5-flash-lite','gemini-3.5-flash','gemini-flash-latest','gemini-2.5-flash'];
   async function gemini(q,k){
-    var r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key='+encodeURIComponent(k),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
-      systemInstruction:{parts:[{text:'Tum ek dhaba (restaurant) owner ke helper ho. User jis bhasha me poochhe (Hindi/Hinglish/English) usi me chhota, saaf aur seedha jawab do. Internet se latest jaankari dhundh kar batao. Bahut lambe jawab mat do.'}]},
-      contents:[{role:'user',parts:[{text:q}]}],tools:[{google_search:{}}]})});
-    var j=await r.json();
-    if(!r.ok)throw new Error((j&&j.error&&j.error.message)||('Error '+r.status));
-    var c=j.candidates&&j.candidates[0];if(!c||!c.content)throw new Error('Jawab nahi mila');
-    var txt=(c.content.parts||[]).map(function(p){return p.text||'';}).join('');
-    var src=[];((c.groundingMetadata&&c.groundingMetadata.groundingChunks)||[]).forEach(function(g){if(g.web&&g.web.uri&&src.length<4)src.push({t:g.web.title||g.web.uri,u:g.web.uri});});
-    return {text:txt,src:src};
+    var order=MODELS.slice(),last='';try{var sm=localStorage.getItem('hr12-ai-model-v1');if(sm){order=order.filter(function(x){return x!==sm;});order.unshift(sm);}}catch(e){}
+    for(var i=0;i<order.length;i++){
+      for(var t=0;t<2;t++){
+        var body={systemInstruction:{parts:[{text:'Tum ek dhaba (restaurant) owner ke helper ho. User jis bhasha me poochhe (Hindi/Hinglish/English) usi me chhota, saaf aur seedha jawab do. Internet se latest jaankari dhundh kar batao. Bahut lambe jawab mat do.'}]},contents:[{role:'user',parts:[{text:q}]}]};
+        if(t===0)body.tools=[{google_search:{}}];
+        var r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+order[i]+':generateContent?key='+encodeURIComponent(k),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+        var j=await r.json();
+        if(r.ok){
+          var c=j.candidates&&j.candidates[0];if(!c||!c.content)throw new Error('Jawab nahi mila');
+          try{localStorage.setItem('hr12-ai-model-v1',order[i]);}catch(e){}
+          var txt=(c.content.parts||[]).map(function(p){return p.text||'';}).join('');
+          var src=[];((c.groundingMetadata&&c.groundingMetadata.groundingChunks)||[]).forEach(function(g){if(g.web&&g.web.uri&&src.length<4)src.push({t:g.web.title||g.web.uri,u:g.web.uri});});
+          return {text:txt,src:src};
+        }
+        last=(j&&j.error&&j.error.message)||('Error '+r.status);
+        if(/api key|key not valid|permission denied|quota|rate/i.test(last)&&!/no longer available|not found|not supported/i.test(last))throw new Error(last);
+        if(t===0&&/tool|search|grounding|not supported/i.test(last)&&!/no longer available|not found/i.test(last))continue;
+        break;
+      }
+    }
+    throw new Error(last||'AI jawab nahi de paya');
   }
   async function wiki(q){
     var hi=/[ऀ-ॿ]/.test(q),lang=hi?'hi':'en';
