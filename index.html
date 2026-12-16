@@ -1,7 +1,7 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <script>
 /* Self-update stub: BUILD is this file's version. A newer downloaded copy (Settings > App update) runs instead. */
-var BUILD=375;
+var BUILD=376;
 (function(){
   if(window.__ovr){try{localStorage.removeItem('hr12-ovr-boot');}catch(e){}return;}
   try{
@@ -2731,7 +2731,7 @@ function saveBill(){
   if(SALE.open){var dst=(rec.ot==='table'||SALE.from==='table')?'table':(SALE.from==='delivery'?'delivery':'home');closeSale();go(dst);}
   else if(rec.ot==='table'){go('table');}
   var finish=function(){if(S.id===rec.id&&S.saved){resetBill();window.scrollTo(0,0);}};
-  if(S.fmt==='none'||billOt(rec)!=='delivery')finish();
+  if(billOt(rec)!=='delivery'&&!String(rec.mob||'').replace(/\D/g,''))finish();
   else sharePdf(rec).then(function(ok){if(ok)finish();});
 }
 function resetBill(){
@@ -2991,7 +2991,7 @@ function homeRow(b){
     return '<li data-bid="'+id+'" class="hbill'+(isPart(b,bal)?' part':(bal>0?' due':''))+(b.rdy?' rdy':'')+(HM.open[b.id]?' open':'')+'"><div class="hr"><span class="hname">'+esc(who)+'</span><span class="hmeta">'+otTag(b)+' #'+esc(b.no)+' | '+shortDate(b.ts)+(b.rdy?' <span class="rdytag">\u2713 Ready</span>':'')+'</span></div>'+
       '<div class="hr"><span class="hsale">Sale: '+money(b.pay)+'</span><span class="hin">Money in: '+money(billIn(b))+'</span></div>'+((b.disc>0||b.sv>0)?'<div class="hr"><small>'+(b.sv>0?'Service +'+money(b.sv):'')+(b.sv>0&&b.disc>0?' \u00B7 ':'')+(b.disc>0?'Discount \u2212'+money(b.disc):'')+'</small></div>':'')+(bal>0?'<div class="hr"><span class="hbal">Balance: '+money(bal)+'</span></div>':'')+
       '<div class="hbtn">'+act+'</div>'+recvForm(b,bal)+
-      '<div class="mini">'+(/^\d{10}$/.test(String(b.mob||'').replace(/\D/g,'').slice(-10))&&!b.canc?'<button type="button" class="btn small primary" data-act="ready" data-id="'+id+'">'+(b.rdy?'Ready \u2713 \u00B7 dobara bhejo':'Order Ready')+'</button>'+(b.rdy?'<button type="button" class="btn small" data-act="unready" data-id="'+id+'">Ready hatao</button>':'')+(!b.rdy?'<button type="button" class="btn small" data-act="late" data-id="'+id+'">Late</button>':''):'')+(/^\d{10}$/.test(String(b.mob||'').replace(/\D/g,'').slice(-10))?'<a class="btn small" style="text-decoration:none" href="tel:+91'+String(b.mob).replace(/\D/g,'').slice(-10)+'" aria-label="Call customer">Call</a>':'')+(bal>0&&b.cust&&!b.hid?'<button type="button" class="btn small" data-act="credit" data-id="'+id+'">Credit</button>':'')+(b.hid?'<button type="button" class="btn small" data-act="unhide" data-id="'+id+'">Unhide</button>':'')+'<button type="button" class="btn small" data-act="open" data-id="'+id+'">Open</button><button type="button" class="btn small" data-act="jpg" data-id="'+id+'">JPG</button><button type="button" class="btn small" data-act="edit" data-id="'+id+'">Edit</button><button type="button" class="btn small" data-act="kot" data-id="'+id+'">KOT</button><button type="button" class="btn small" data-act="print" data-id="'+id+'">Print</button><button type="button" class="btn small" data-act="cancelord" data-id="'+id+'">Cancel order</button><button type="button" class="btn small" data-act="delbill" data-id="'+id+'">Delete</button></div></li>';
+      '<div class="mini">'+(!b.canc?'<button type="button" class="btn small primary" data-act="msg" data-id="'+id+'">\uD83D\uDCE8 Welcome / Msg</button>':'')+(/^\d{10}$/.test(String(b.mob||'').replace(/\D/g,'').slice(-10))&&!b.canc?'<button type="button" class="btn small primary" data-act="ready" data-id="'+id+'">'+(b.rdy?'Ready \u2713 \u00B7 dobara bhejo':'Order Ready')+'</button>'+(b.rdy?'<button type="button" class="btn small" data-act="unready" data-id="'+id+'">Ready hatao</button>':'')+(!b.rdy?'<button type="button" class="btn small" data-act="late" data-id="'+id+'">Late</button>':''):'')+(/^\d{10}$/.test(String(b.mob||'').replace(/\D/g,'').slice(-10))?'<a class="btn small" style="text-decoration:none" href="tel:+91'+String(b.mob).replace(/\D/g,'').slice(-10)+'" aria-label="Call customer">Call</a>':'')+(bal>0&&b.cust&&!b.hid?'<button type="button" class="btn small" data-act="credit" data-id="'+id+'">Credit</button>':'')+(b.hid?'<button type="button" class="btn small" data-act="unhide" data-id="'+id+'">Unhide</button>':'')+'<button type="button" class="btn small" data-act="open" data-id="'+id+'">Open</button><button type="button" class="btn small" data-act="jpg" data-id="'+id+'">JPG</button><button type="button" class="btn small" data-act="edit" data-id="'+id+'">Edit</button><button type="button" class="btn small" data-act="kot" data-id="'+id+'">KOT</button><button type="button" class="btn small" data-act="print" data-id="'+id+'">Print</button><button type="button" class="btn small" data-act="cancelord" data-id="'+id+'">Cancel order</button><button type="button" class="btn small" data-act="delbill" data-id="'+id+'">Delete</button></div></li>';
 }
 var TB={f:0,sel:0};
 function renderTable(){
@@ -3613,6 +3613,7 @@ function onAct(e){
       say('Payment mode: '+(mm==='online'?'Online':'Cash')+' (bill #'+sm.no+')');renderData();renderAll();
     }
   }
+  else if(act==='msg'){bSheet(id);}
   else if(act==='ready'){
     var rb=getRec('bills',id);if(rb){var rm=String(rb.mob||'').replace(/\D/g,'').slice(-10);READYTXT=readyText(rb);LASTBILL=rb;
       var rn=JSON.parse(JSON.stringify(rb));rn.rdy=Date.now();put('bills',rn);renderHome();
