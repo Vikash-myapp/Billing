@@ -1,7 +1,7 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <script>
 /* Self-update stub: BUILD is this file's version. A newer downloaded copy (Settings > App update) runs instead. */
-var BUILD=367;
+var BUILD=370;
 (function(){
   if(window.__ovr){try{localStorage.removeItem('hr12-ovr-boot');}catch(e){}return;}
   try{
@@ -260,6 +260,16 @@ button.hcard:active{background:var(--surface-2)}
 .hbill .mini{display:flex;gap:8px;flex-wrap:wrap}
 .fab{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:20;min-height:52px;padding:0 26px;border-radius:999px;border:0;background:var(--accent);color:var(--accent-ink,#fff);font:inherit;font-weight:800;letter-spacing:.04em;box-shadow:0 6px 18px rgba(0,0,0,.35)}
 #appwrap.hasfab{padding-bottom:96px}
+#dm-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#dm-list>li:not(.dmr){grid-column:1/-1}
+#dm-list .dmr{border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--surface);align-content:space-between}
+#dm-list .dmr.need{background:var(--surface-2);border-color:var(--accent)}
+#dm-list .dmr .dm-n{flex-direction:column;gap:2px}
+#dm-list .dmr .dm-q{flex-wrap:nowrap;gap:4px}
+#dm-list .dmr .dm-q button{min-width:38px;min-height:40px;padding:0}
+#dm-list .dmr .dm-q input{width:100%;min-width:0;flex:1;padding:6px 2px}
+#dm-list .dmr .dm-q span{font-size:.75rem;color:var(--muted)}
+#dm-list .dmr .dm-act .btn{flex:1;padding:6px 4px;font-size:.8rem}
 .dmr{list-style:none;display:grid;gap:8px;padding:12px 0;border-bottom:1px dashed var(--line)}
 .dmr .dm-n{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:baseline}
 .dmr .dm-n b{overflow-wrap:anywhere}.dmr .dm-n small{color:var(--muted)}
@@ -1075,7 +1085,7 @@ header.brand .zoomctl{justify-content:center}
       <div id="dm-pick" style="margin-top:12px"></div>
       <div id="dm-form" class="fields" hidden style="margin-top:12px">
         <div><label for="dm-n">Item name</label><input id="dm-n" type="text" maxlength="60" autocomplete="off" placeholder="e.g. Atta, Refined oil, Paneer"></div>
-        <div><span class="lbl">Category</span><div class="catpick" id="dm-cp" style="margin-top:0"></div><input id="dm-c" type="hidden" value="Namkeen"></div>
+        <div><span class="lbl">Shop (group)</span><div class="catpick" id="dm-cp" style="margin-top:0"></div><input id="dm-c" type="hidden" value="Namkeen"></div>
         <div><label for="dm-u">Unit</label><input id="dm-u" type="text" data-pick="unit" maxlength="12" autocomplete="off" placeholder="kg, ltr, pkt, pcs"></div>
         <div><label for="dm-q">Usual quantity (optional)</label><input id="dm-q" type="number" inputmode="decimal" min="0" step="any"></div>
         <div class="actions" style="margin:0"><button type="button" class="btn primary" id="dm-save">Save item</button><button type="button" class="btn" id="dm-cancel">Cancel</button></div>
@@ -3185,7 +3195,7 @@ $('#menu').addEventListener('click',function(e){
     var id=rs.getAttribute('data-cid');
     M.cats=M.cats.filter(function(c){return c.id!==id;});M.add=M.add.filter(function(a){return a.c!==id;});
     if(S.cat===id)S.cat='all';
-    persistMenu();renderTabs();refreshCatSel();renderMenu();say('Section removed');
+    persistMenu();renderTabs();refreshCatSel();renderMenu();say('Shop hata di');
   });return;}
   var rm=e.target.closest('.rmitem');
   if(rm){armTap(rm,'Tap again to remove',function(){removeItem(rm.getAttribute('data-key'));});return;}
@@ -3923,15 +3933,15 @@ function renderDemand(){
     if(!gdone[c]){
       gdone[c]=1;
       if(!DMQ){
-        if(DMSEC===c){html+='<li style="list-style:none;margin:6px 0 0;display:flex;gap:6px;flex-wrap:wrap;align-items:center"><input type="text" id="dm-secn" maxlength="24" autocomplete="off" aria-label="Section name" value="'+esc(DMSECV!==null?DMSECV:c)+'" style="flex:1;min-width:140px"><button type="button" class="btn small primary" data-gsave="'+esc(c)+'">Save</button>'+(c==='Other'?'':'<button type="button" class="btn small" data-gdel="'+esc(c)+'">Delete section</button>')+'<button type="button" class="btn small" data-gcancel="1">Cancel</button></li>';}
-        else html+='<li style="list-style:none;margin:6px 0 0;display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="btn small" data-gedit="'+esc(c)+'">\u270E Edit section</button><button type="button" class="btn small" data-gmove="'+esc(c)+'">Move all items</button><button type="button" class="btn small" data-gsel="'+esc(c)+'">\u2611 Select &amp; move</button></li>';
+        if(DMSEC===c){html+='<li style="list-style:none;margin:6px 0 0;display:flex;gap:6px;flex-wrap:wrap;align-items:center"><input type="text" id="dm-secn" maxlength="24" autocomplete="off" aria-label="Shop name" value="'+esc(DMSECV!==null?DMSECV:c)+'" style="flex:1;min-width:140px"><button type="button" class="btn small primary" data-gsave="'+esc(c)+'">Save</button>'+(c==='Other'?'':'<button type="button" class="btn small" data-gdel="'+esc(c)+'">Delete shop</button>')+'<button type="button" class="btn small" data-gcancel="1">Cancel</button></li>';}
+        else html+='<li style="list-style:none;margin:6px 0 0;display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="btn small" data-gedit="'+esc(c)+'">\u270E Shop name edit</button><button type="button" class="btn small" data-gmove="'+esc(c)+'">Shop transfer (sab items)</button><button type="button" class="btn small" data-gsel="'+esc(c)+'">\u2611 Select items &amp; shop transfer</button></li>';
       }
-      if(DMMOVE===c){html+='<li style="list-style:none;margin:6px 0 0"><span class="lbl">Move all items to which section?</span><div class="catpick">'+dmCats().filter(function(k){return k!==c;}).map(function(k){return '<button type="button" class="btn small" data-gto="'+esc(k)+'" data-gfrom="'+esc(c)+'">'+esc(k)+'</button>';}).join('')+'</div></li>';}
+      if(DMMOVE===c){html+='<li style="list-style:none;margin:6px 0 0"><span class="lbl">Sab items kis shop me bhejne hain?</span><div class="catpick">'+dmCats().filter(function(k){return k!==c;}).map(function(k){return '<button type="button" class="btn small" data-gto="'+esc(k)+'" data-gfrom="'+esc(c)+'">'+esc(k)+'</button>';}).join('')+'</div></li>';}
     }
     if(DMSELC===c&&!DMQ&&!gdone[c+'#s']){
       gdone[c+'#s']=1;
       var sel=all_ids(c).filter(function(i){return DMSELS[i];}).length;
-      html+='<li style="list-style:none;margin:6px 0 0"><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><b style="font-size:.9rem">'+sel+' selected</b><button type="button" class="btn small" data-gall="1">Sab chuno</button><button type="button" class="btn small" data-gnone="1">Sab hatao</button><button type="button" class="btn small" data-gdone="1">Done</button></div>'+(sel?'<span class="lbl" style="display:block;margin-top:8px">Selected '+sel+(sel===1?' item':' items')+' kis section me bhejne hain?</span><div class="catpick">'+dmCats().filter(function(k){return k!==c;}).map(function(k){return '<button type="button" class="btn small" data-gsto="'+esc(k)+'">'+esc(k)+'</button>';}).join('')+'</div>':'')+'</li>';
+      html+='<li style="list-style:none;margin:6px 0 0"><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><b style="font-size:.9rem">'+sel+' selected</b><button type="button" class="btn small" data-gall="1">Sab chuno</button><button type="button" class="btn small" data-gnone="1">Sab hatao</button><button type="button" class="btn small" data-gdone="1">Done</button></div>'+(sel?'<span class="lbl" style="display:block;margin-top:8px">Selected '+sel+(sel===1?' item':' items')+' kis shop me bhejne hain?</span><div class="catpick">'+dmCats().filter(function(k){return k!==c;}).map(function(k){return '<button type="button" class="btn small" data-gsto="'+esc(k)+'">'+esc(k)+'</button>';}).join('')+'</div>':'')+'</li>';
     }
     var q=DM.need[x.id]||0,id=esc(x.id);
     html+='<li class="dmr'+(q>0?' need':'')+'"><div class="dm-n">'+(DMSELC===c&&!DMQ?'<input type="checkbox" data-gck="'+id+'" '+(DMSELS[x.id]?'checked':'')+' style="width:24px;height:24px;margin-right:4px;align-self:center" aria-label="Select '+esc(x.n)+'">':'')+'<b>'+esc(x.n)+'</b><small>'+(x.q>0?'Usual: '+dmFmt(x.q)+' '+esc(x.u||''):esc(x.u||''))+'</small></div>'+
@@ -4066,7 +4076,7 @@ function dmbRow(){
   li.innerHTML='<div class="bkh"><b>Item</b><button type="button" class="btn small" data-dmb="rm" aria-label="Remove row">×</button></div>'+
     '<input type="text" maxlength="60" autocomplete="off" placeholder="Item name (e.g. Atta)" data-f="n" aria-label="Item name">'+
     '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><input type="text" data-pick="unit" maxlength="12" autocomplete="off" placeholder="Unit" data-f="u" aria-label="Unit"><input type="number" inputmode="decimal" min="0" step="any" placeholder="Usual qty" data-f="q" aria-label="Usual quantity"></div>'+
-    '<select data-f="c" aria-label="Section" class="mv-in" style="width:100%"><option value="">Section: category above</option>'+dmCats().map(function(c){return '<option value="'+esc(c)+'">'+esc(c)+'</option>';}).join('')+'</select>';
+    '<select data-f="c" aria-label="Shop" class="mv-in" style="width:100%"><option value="">Shop: category above</option>'+dmCats().map(function(c){return '<option value="'+esc(c)+'">'+esc(c)+'</option>';}).join('')+'</select>';
   return li;
 }
 function dmbNum(){var rows=$('#dmb-rows').children;for(var i=0;i<rows.length;i++)rows[i].querySelector('.bkh b').textContent='Item '+(i+1);}
@@ -4108,7 +4118,7 @@ $('#dm-list').addEventListener('click',function(e){
   var gs=e.target.closest('button[data-gsave]');
   if(gs){
     var oc=gs.getAttribute('data-gsave'),nn=($('#dm-secn').value||'').trim().replace(/\s+/g,' ');
-    if(!nn){say('Enter the section name');return;}
+    if(!nn){say('Shop ka naam likho');return;}
     if(nn!==oc){
       var ex=dmCats().filter(function(k){return k!==oc&&k.toLowerCase()===nn.toLowerCase();})[0];if(ex)nn=ex;
       DM.items.forEach(function(x){if(dmCat(x)===oc)x.c=nn;});
@@ -4118,7 +4128,7 @@ $('#dm-list').addEventListener('click',function(e){
       delete DMEXP[oc];DMEXP[nn]=true;dmExpSave();
       DH.forEach(function(h){h.items.forEach(function(i){if(i.c===oc)i.c=nn;});});dhSave();
     }
-    DMSEC='';DMSECV=null;dmSave();renderDemand();say('Section: '+nn);return;
+    DMSEC='';DMSECV=null;dmSave();renderDemand();say('Shop: '+nn);return;
   }
   var gd=e.target.closest('button[data-gdel]');
   if(gd){var dc=gd.getAttribute('data-gdel');
@@ -4126,7 +4136,7 @@ $('#dm-list').addEventListener('click',function(e){
       var n=0;DM.items.forEach(function(x){if(dmCat(x)===dc){x.c='Other';n++;}});
       DM.cats=(DM.cats||[]).filter(function(k){return k!==dc;});
       if(CAT_DEF.indexOf(dc)>=0&&(DM.hid||[]).indexOf(dc)<0)DM.hid=(DM.hid||[]).concat([dc]);
-      if(n)DMEXP['Other']=true;delete DMEXP[dc];dmExpSave();DMSEC='';DMSECV=null;dmSave();renderDemand();say('Section removed');});
+      if(n)DMEXP['Other']=true;delete DMEXP[dc];dmExpSave();DMSEC='';DMSECV=null;dmSave();renderDemand();say('Shop hata di');});
     return;}
   var gl=e.target.closest('button[data-gsel]');
   if(gl){var sc=gl.getAttribute('data-gsel');DMSELC=DMSELC===sc?'':sc;DMSELS={};DMMOVE='';DMSEC='';renderDemand();return;}
@@ -5131,7 +5141,7 @@ function stDetailHtml(s){
     var nm=t.type==='adv'?'Advance':t.type==='sal'?'Salary paid':t.type==='ot'?'Overtime':'Menu items';
     var sub=fmtDate(new Date(t.d+'T00:00:00').getTime())+(t.type==='ot'?(t.hrs?' &middot; '+t.hrs+' hrs x '+money(t.rate||0):''):(t.type!=='meal'?' &middot; '+(t.mode==='online'?'Online':'Cash'):''))+(t.note?' &middot; '+esc(t.note):'');
     if(t.type==='meal'&&t.items)sub+='<br>'+t.items.map(function(x){return esc(x.name)+(x.portion?' ('+esc(x.portion)+')':'')+' x'+x.qty;}).join(', ');
-    return '<div class="st-tx"><div><b>'+nm+'</b><small>'+sub+'</small></div><div style="text-align:right"><b>'+money(t.amt)+'</b><br><button type="button" class="btn small" data-st="deltx" data-id="'+esc(t.id)+'">Delete</button></div></div>';}).join(''):'<p class="hint">No entries yet.</p>');
+    return '<div class="st-tx"><div><b>'+nm+'</b><small>'+sub+'</small></div><div style="text-align:right"><b>'+money(t.amt)+'</b><br><button type="button" class="btn small" data-st="edtx" data-id="'+esc(t.id)+'">Edit</button> <button type="button" class="btn small" data-st="deltx" data-id="'+esc(t.id)+'">Delete</button></div></div>';}).join(''):'<p class="hint">No entries yet.</p>');
   h+='<div class="actions" style="margin:16px 0 0"><button type="button" class="btn small" data-st="delstaff" data-id="'+esc(s.id)+'">Staff delete</button></div>';
   return h;
 }
@@ -5143,6 +5153,36 @@ function stFormHtml(){
 }
 function stMenuEntries(){
   var out=[];allCats().forEach(function(c){entriesFor(c).forEach(function(e){e.tob=isTob(e.cat);out.push(e);});});return out;
+}
+/*EDTX*/
+function stEditTx(id){
+  var t=ST.tx.filter(function(x){return x.id===id;})[0];if(!t)return;
+  var old=document.getElementById('stedpop');if(old)old.remove();
+  var d=document.createElement('div');d.id='stedpop';
+  d.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px';
+  var nm=t.type==='adv'?'Advance':t.type==='sal'?'Salary paid':t.type==='ot'?'Overtime':'Menu items';
+  var f='<label style="display:block;margin-top:10px">Date</label><input id="ste-d" type="date" value="'+esc(t.d)+'" style="width:100%;box-sizing:border-box;padding:10px">';
+  if(t.type==='meal')f+='<p style="font-size:.85rem;opacity:.75;margin:10px 0 0">Items ki list badalni ho to entry delete karke dobara jodo. Yahan date aur note badal sakte ho.</p>';
+  else{
+    if(t.type==='ot')f+='<label style="display:block;margin-top:10px">Hours</label><input id="ste-h" type="number" inputmode="decimal" value="'+(t.hrs||'')+'" style="width:100%;box-sizing:border-box;padding:10px"><label style="display:block;margin-top:10px">Rate (\u20b9/hr)</label><input id="ste-r" type="number" inputmode="decimal" value="'+(t.rate||'')+'" style="width:100%;box-sizing:border-box;padding:10px">';
+    f+='<label style="display:block;margin-top:10px">Amount (\u20b9)</label><input id="ste-a" type="number" inputmode="decimal" value="'+t.amt+'" style="width:100%;box-sizing:border-box;padding:10px">';
+    if(t.type!=='ot')f+='<label style="display:block;margin-top:10px">Payment mode</label><select id="ste-m" style="width:100%;padding:10px"><option value="cash"'+(t.mode!=='online'?' selected':'')+'>Cash</option><option value="online"'+(t.mode==='online'?' selected':'')+'>Online</option></select>';
+  }
+  f+='<label style="display:block;margin-top:10px">Note</label><input id="ste-n" type="text" value="'+esc(t.note||'')+'" style="width:100%;box-sizing:border-box;padding:10px">';
+  d.innerHTML='<div style="background:var(--card,#fff);color:var(--text,#222);border-radius:14px;padding:16px;width:100%;max-width:360px;max-height:90vh;overflow:auto"><b>Edit: '+nm+'</b>'+f+'<div style="display:flex;gap:8px;margin-top:14px"><button type="button" class="btn" id="ste-x" style="flex:1">Band</button><button type="button" class="btn primary" id="ste-s" style="flex:2">Save</button></div></div>';
+  document.body.appendChild(d);
+  d.addEventListener('click',function(e){if(e.target===d||e.target.id==='ste-x')d.remove();});
+  d.querySelector('#ste-s').addEventListener('click',function(){
+    var dt=d.querySelector('#ste-d').value||t.d;
+    if(t.type!=='meal'){
+      var amt=num(d.querySelector('#ste-a').value);
+      if(t.type==='ot'){var h=num(d.querySelector('#ste-h').value),r=num(d.querySelector('#ste-r').value);if(h>0&&r>0){t.hrs=h;t.rate=r;if(!(amt>0))amt=r2(h*r);}else{delete t.hrs;delete t.rate;}}
+      if(!(amt>0)){say('Amount likho.');return;}
+      t.amt=amt;if(t.type!=='ot'){var m=d.querySelector('#ste-m');if(m)t.mode=m.value;}
+    }
+    t.d=dt;t.note=d.querySelector('#ste-n').value.trim();
+    stSave();d.remove();if(dt.slice(0,7)!==SV.m)SV.m=dt.slice(0,7);renderStaff();say('Entry update ho gayi');
+  });
 }
 function stMealRender(){
   var res=$('#st-mres'),lst=$('#st-mlist');if(!res||!lst)return;
@@ -5207,6 +5247,7 @@ $('#view-staff').addEventListener('click',function(e){
     stSave();SV.form='';SV.meal=[];renderStaff();say('Items added to salary');
   }
   else if(a==='jpg'&&s){var mm=SV.m;openViewer(function(){return drawStaff(s,mm);},'Staff account',function(){shareImage(function(){return drawStaff(s,mm);},'Staff-'+s.name.replace(/\W+/g,'')+'-'+mm+'.jpg',s.name,s.mob,'Staff account');});}
+  else if(a==='edtx'){stEditTx(id);}
   else if(a==='deltx'){armTap(b,'Tap again to delete',function(){var t_=ST.tx.filter(function(t){return t.id===id;})[0];if(t_){var sn_=ST.list.filter(function(s){return s.id===t_.sid;})[0];trAdd('stx',(sn_?sn_.name+' · ':'')+(t_.amt!=null?money(t_.amt):'entry'),clean(t_));}ST.tx=ST.tx.filter(function(t){return t.id!==id;});stSave();renderStaff();});}
   else if(a==='delstaff'){armTap(b,'Tap again to delete',function(){
     var sf_=ST.list.filter(function(x){return x.id===id;})[0];if(sf_){var at_={};Object.keys(ST.att).forEach(function(k){if(ST.att[k][id]!=null)at_[k]=ST.att[k][id];});trAdd('staff',sf_.name||'Staff',{staff:clean(sf_),tx:clean(ST.tx.filter(function(t){return t.sid===id;})),att:at_});}
