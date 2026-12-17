@@ -1,7 +1,7 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <script>
 /* Self-update stub: BUILD is this file's version. A newer downloaded copy (Settings > App update) runs instead. */
-var BUILD=390;
+var BUILD=391;
 (function(){
   if(window.__ovr){try{localStorage.removeItem('hr12-ovr-boot');}catch(e){}return;}
   try{
@@ -2196,8 +2196,10 @@ var WAAUTO=true,LASTBILL=null,WATEXT='';
 try{WAAUTO=localStorage.getItem('hr12-dhaba-waauto')!=='0';}catch(e){}
 $('#waauto').checked=WAAUTO;
 $('#waauto').addEventListener('change',function(){WAAUTO=this.checked;try{localStorage.setItem('hr12-dhaba-waauto',WAAUTO?'1':'0');}catch(e){}});
+function selfOrd(r){var rd=null;try{rd=r&&drRound(r);}catch(e){}return rd?drSelf(rd):(!!r&&(!r.ot||r.ot==='delivery')&&/^self$/i.test(DELIVERY_NAME||''));}
 function dvLine(r){
   if(r.ot&&r.ot!=='delivery')return '';
+  if(selfOrd(r))return '';
   var dv=dlvOf(r);
   return '🛵 Delivery boy: '+((dv.n&&dv.n!=='Self')?dv.n+(dv.m?' '+dv.m:''):SHOP_NAME+' '+SHOP_MOB);
 }
@@ -2210,8 +2212,11 @@ function regText(r){
   T.push('*Customer*');if(r.name)T.push('Naam: '+r.name);if(r.mob)T.push('Mobile: '+r.mob);if(r.addr)T.push('Address: '+r.addr);
   T.push('Bill no: '+r.no+' · '+shortDate(r.ts));
   if(r.ot==='table'&&r.tbl)T.push('Table: '+r.tbl);else if(r.ot==='walkin')T.push('Order: Walk-in');
-  T.push('','*Items*');itemLines(r,!!WM.price).forEach(function(l){T.push(l);});
-  if(WM.price)T.push('*Total: '+money(r.pay)+'*');
+  var SO=selfOrd(r),sh=!!WM.price||SO;
+  T.push('','*Items*');itemLines(r,sh).forEach(function(l){T.push(l);});
+  if(SO){if(r.sub!==r.pay)T.push('Subtotal: '+money(r.sub));if(r.dl)T.push('Delivery: '+money(r.dl));if(r.pk)T.push('Packing: '+money(r.pk));if(r.sv)T.push('Service: '+money(r.sv));if(r.disc)T.push('Discount: -'+money(r.disc));if(r.prev>0)T.push('Purana baaki: '+money(r.prev));}
+  if(sh)T.push('*Total: '+money(r.pay)+'*');
+  if(SO&&r.rcv>0)T.push('Received: '+money(r.rcv));
   if(window.hrNew&&window.hrNew().length)T.push('','🆕 Ab available: '+window.hrNew().join(', '));
   var ex=(window.hrLocTxt?window.hrLocTxt():'').replace(/^\n/,'');if(ex)T.push('',ex);
   T.push('','Thank you! Visit again. '+SHOP_MOB);
@@ -2510,9 +2515,10 @@ function bSheet(id){
   function v(){
     var h='<div style="background:var(--card,#fff);color:var(--text,#222);border-radius:18px 18px 0 0;padding:16px;width:100%;max-width:480px;max-height:92vh;overflow:auto"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><b>✅ Bill #'+esc(rec.no)+' save ho gaya'+(rec.name?' — '+esc(rec.name):'')+'</b><button type="button" class="btn small" data-b="x">Close</button></div>';
     if(has){
-      h+='<a class="btn primary" style="'+BS+'" data-b="reg" target="_blank" rel="noopener" href="'+chatHref(mob,regText(rec)).replace(/"/g,'&quot;')+'">1. Registration complete → Send customer</a>';
-      h+='<button type="button" class="btn primary" style="'+BS+'" data-b="rdy">2. Order Ready → Send customer</button>';
-      h+='<button type="button" class="btn" style="'+BS+'" data-b="late">\u23F3 Order Late \u2192 Send customer</button>';
+      var SOR=selfOrd(rec);
+      h+='<a class="btn primary" style="'+BS+'" data-b="reg" target="_blank" rel="noopener" href="'+chatHref(mob,regText(rec)).replace(/"/g,'&quot;')+'">1. Registration '+(SOR?'+ Bill ':'')+'complete → Send customer</a>';
+      if(!SOR){h+='<button type="button" class="btn primary" style="'+BS+'" data-b="rdy">2. Order Ready → Send customer</button>';
+      h+='<button type="button" class="btn" style="'+BS+'" data-b="late">\u23F3 Order Late \u2192 Send customer</button>';}
     }
     h+='<button type="button" class="btn primary" style="'+BS+'" data-b="done">3. Order Complete → Payment / Credit</button>';
     h+='<div style="font-weight:700;margin:6px 0">4. Show order</div><div style="display:flex;gap:8px"><button type="button" class="btn" style="flex:1;padding:12px" data-b="rev">Review bill</button><button type="button" class="btn" style="flex:1;padding:12px" data-b="edt">Edit bill</button></div>';
