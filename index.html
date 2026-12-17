@@ -1,7 +1,7 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <script>
 /* Self-update stub: BUILD is this file's version. A newer downloaded copy (Settings > App update) runs instead. */
-var BUILD=387;
+var BUILD=389;
 (function(){
   if(window.__ovr){try{localStorage.removeItem('hr12-ovr-boot');}catch(e){}return;}
   try{
@@ -2213,7 +2213,6 @@ function regText(r){
   T.push('','*Items*');itemLines(r,!!WM.price).forEach(function(l){T.push(l);});
   if(WM.price)T.push('*Total: '+money(r.pay)+'*');
   if(window.hrNew&&window.hrNew().length)T.push('','🆕 Ab available: '+window.hrNew().join(', '));
-  var dl=dvLine(r);if(dl)T.push('',dl,SAFAR);
   var ex=(window.hrLocTxt?window.hrLocTxt():'').replace(/^\n/,'');if(ex)T.push('',ex);
   T.push('','Thank you! Visit again. '+SHOP_MOB);
   return T.join('\n');
@@ -2248,6 +2247,7 @@ function readyText(b){
   var T=['*'+SHOP_NAME+'*','Namaste '+(b.name||'ji')+', aapka order #'+b.no+' ready hai. 🍽️','\u23F0 Order time: '+fmtStamp(b.ts)];
   if(b.ot==='delivery'||r)T[1]+=(r&&!drSelf(r)?' Jaldi delivery ho jayegi.':' Aap le sakte hain.');
   T.push('\uD83D\uDCDE '+(nm?'Delivery boy: '+nm+' ':'Enquiry: ')+num);
+  if(nm)T.push(SAFAR);
   T.push('');itemLines(b,true).forEach(function(l){T.push(l);});
   T.push('*Bill: '+money(b.pay)+'*'+(b.prev>0?' (+ purana '+money(b.prev)+')':''));
   if(bal>0)T.push('*Baaki: '+money(bal)+'*'+(b.cr?' (credit)':' \u2014 bill ke QR se UPI payment kar sakte hain.'));
@@ -2526,16 +2526,17 @@ function bSheet(id){
   }
   function fresh(){return getRec('bills',id)||rec;}
   function msg(t){var m=d.querySelector('#bs-m');if(m)m.textContent=t;}
+  function oldDue(r){return r.cust?Math.max(r2(custBal(r.cust)-billDue(r)),0):0;}
   function doneView(){
-    var r=fresh(),due=billDue(r);
-    d.innerHTML='<div style="background:var(--card,#fff);color:var(--text,#222);border-radius:18px 18px 0 0;padding:16px;width:100%;max-width:480px"><b>Order #'+esc(r.no)+' complete — baaki: '+money(Math.max(due,0))+'</b><div style="display:flex;gap:8px;margin:12px 0"><button type="button" class="btn primary" style="flex:1;padding:13px" data-b="cash">Cash mila</button><button type="button" class="btn primary" style="flex:1;padding:13px" data-b="onl">Online mila</button></div><button type="button" class="btn" style="'+BS+'" data-b="cr">Credit (udhar) me daalo</button><button type="button" class="btn" style="'+BS+'" data-b="back">Wapas</button><div id="bs-m"></div></div>';
+    var r=fresh(),due=billDue(r),od=oldDue(r);
+    d.innerHTML='<div style="background:var(--card,#fff);color:var(--text,#222);border-radius:18px 18px 0 0;padding:16px;width:100%;max-width:480px"><b>Order #'+esc(r.no)+' complete — baaki: '+money(Math.max(due,0))+'</b>'+(od>0?'<div style="margin-top:6px;padding:8px 10px;border-radius:10px;background:#FFF1D6;color:#7A4A00;font-weight:700">⚠️ Purana baaki (pichla hisaab): '+money(od)+'<br>Total dena baaki: '+money(Math.max(due,0)+od)+'</div>':'')+'<div style="display:flex;gap:8px;margin:12px 0"><button type="button" class="btn primary" style="flex:1;padding:13px" data-b="cash">Cash mila</button><button type="button" class="btn primary" style="flex:1;padding:13px" data-b="onl">Online mila</button></div><button type="button" class="btn" style="'+BS+'" data-b="cr">Credit (udhar) me daalo</button><button type="button" class="btn" style="'+BS+'" data-b="back">Wapas</button><div id="bs-m"></div></div>';
   }
   function sendView(txt,fn){
     var r=fresh();
     d.innerHTML='<div style="background:var(--card,#fff);color:var(--text,#222);border-radius:18px 18px 0 0;padding:16px;width:100%;max-width:480px"><b>'+esc(txt)+'</b><div style="margin-top:12px">'+(has?(fn?'<button type="button" class="btn primary" style="'+BS+'" data-b="go">Send customer</button>':'<a class="btn primary" style="'+BS+'" data-b="go2" target="_blank" rel="noopener" href="'+chatHref(mob,thankText(r)).replace(/"/g,'&quot;')+'">Send customer (Thank you)</a>'):'')+'<button type="button" class="btn" style="'+BS+'" data-b="x">Close</button></div></div>';
     d._go=fn;
   }
-  function thankText(r){var due=billDue(r);return '*'+SHOP_NAME+'*\nDhanyavaad '+(r.name||'ji')+'! Aapka order #'+r.no+' complete hua. 🙏'+(due>0?'\nBaaki (credit): '+money(due):'')+'\nPhir padharein! '+SHOP_MOB;}
+  function thankText(r){var due=billDue(r);return '*'+SHOP_NAME+'*\nDhanyavaad '+(r.name||'ji')+'! Aapka order #'+r.no+' complete hua. 🙏'+(due>0?'\nBaaki (credit): '+money(due):'')+(oldDue(r)>0?'\nPurana baaki: '+money(oldDue(r))+'\n*Total baaki: '+money(Math.max(due,0)+oldDue(r))+'*':'')+'\nPhir padharein! '+SHOP_MOB;}
   v();document.body.appendChild(d);
   d.addEventListener('click',function(e){
     var t=e.target.closest('[data-b]');if(!t){if(e.target===d)d.remove();return;}
