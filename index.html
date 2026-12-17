@@ -1,7 +1,7 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <script>
 /* Self-update stub: BUILD is this file's version. A newer downloaded copy (Settings > App update) runs instead. */
-var BUILD=381;
+var BUILD=384;
 (function(){
   if(window.__ovr){try{localStorage.removeItem('hr12-ovr-boot');}catch(e){}return;}
   try{
@@ -262,14 +262,18 @@ button.hcard:active{background:var(--surface-2)}
 #appwrap.hasfab{padding-bottom:96px}
 #dm-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 #dm-list>li:not(.dmr){grid-column:1/-1}
-#dm-list .dmr{border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--surface);align-content:space-between}
+#dm-list .dmr{border:1px solid var(--line);border-radius:12px;padding:10px;gap:10px;overflow:hidden;background:var(--surface);align-content:space-between}
 #dm-list .dmr.need{background:var(--surface-2);border-color:var(--accent)}
 #dm-list .dmr .dm-n{flex-direction:column;gap:2px}
-#dm-list .dmr .dm-q{flex-wrap:nowrap;gap:4px}
-#dm-list .dmr .dm-q button{min-width:38px;min-height:40px;padding:0}
-#dm-list .dmr .dm-q input{width:100%;min-width:0;flex:1;padding:6px 2px}
-#dm-list .dmr .dm-q span{font-size:.75rem;color:var(--muted)}
-#dm-list .dmr .dm-act .btn{flex:1;padding:6px 4px;font-size:.8rem}
+#dm-list .dmr .dm-q{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;align-items:center}
+#dm-list .dmr .dm-q button{min-width:0;width:100%;min-height:42px;padding:0}
+#dm-list .dmr .dm-q>button:nth-child(1){grid-column:1/3;grid-row:1}
+#dm-list .dmr .dm-q>input{grid-column:3/5;grid-row:1;width:100%;min-width:0;height:42px;padding:4px 2px;text-align:center;font-size:1.05rem;box-sizing:border-box}
+#dm-list .dmr .dm-q>button[data-dact=inc]{grid-column:5/7;grid-row:1}
+#dm-list .dmr .dm-q>span{grid-column:1/4;grid-row:2;font-size:.85rem;color:var(--muted);text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#dm-list .dmr .dm-q>button[data-dact=use]{grid-column:4/7;grid-row:2;min-height:36px}
+#dm-list .dmr .dm-act{gap:6px;flex-wrap:nowrap}
+#dm-list .dmr .dm-act .btn{flex:1;min-width:0;padding:8px 4px;font-size:.8rem}
 .dmr{list-style:none;display:grid;gap:8px;padding:12px 0;border-bottom:1px dashed var(--line)}
 .dmr .dm-n{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:baseline}
 .dmr .dm-n b{overflow-wrap:anywhere}.dmr .dm-n small{color:var(--muted)}
@@ -939,7 +943,7 @@ header.brand .zoomctl{justify-content:center}
 
         <div class="rcvbox">
           <span class="lbl">Payment received by</span>
-          <div class="seg" id="mode" role="group" aria-label="Payment received by"><button type="button" data-m="cash" aria-pressed="false">Cash</button><button type="button" data-m="online" aria-pressed="false">Online</button></div>
+          <div class="seg" id="mode" role="group" aria-label="Payment received by"><button type="button" data-m="cash" aria-pressed="false">Cash</button><button type="button" data-m="online" aria-pressed="false">Online</button><button type="button" data-m="credit" aria-pressed="false">Credit</button></div>
           <div class="rcvrow" id="rcvrow" hidden>
             <label for="rcv" style="margin:0">Amount received</label>
             <div class="amt"><span>₹</span><input id="rcv" type="number" inputmode="decimal" min="0" step="1"></div>
@@ -1281,7 +1285,7 @@ header.brand .zoomctl{justify-content:center}
     <div class="si-extra" id="si-pk" hidden style="display:grid;gap:8px"><input id="si-pm" type="tel" inputmode="numeric" maxlength="10" placeholder="Mobile no." autocomplete="off" aria-label="Mobile" hidden><input id="si-pn" type="text" placeholder="Customer name" autocomplete="off" aria-label="Customer name" hidden><input id="si-pa" type="text" placeholder="Address (saved in this bill only)" autocomplete="off" aria-label="Address"><button type="button" class="btn small primary" id="si-pkok">Set</button></div>
     <div class="si-body"><nav class="si-cats" id="si-cats" aria-label="Sections"></nav><div class="si-grid" id="si-grid"></div></div>
     <div class="si-pay" id="si-old" hidden><label class="si-chk"><input type="checkbox" id="si-ochk" checked><span id="si-ot">Old balance bill me jodein</span></label></div>
-    <div class="si-pay" id="si-pay"><label class="si-chk"><input type="checkbox" id="si-rchk"><span>Received</span></label><div class="amt si-amt"><span>&#8377;</span><input id="si-rcv" type="number" inputmode="decimal" min="0" step="1" aria-label="Amount received"></div><button type="button" class="si-m" data-sm="cash" aria-pressed="false">Cash</button><button type="button" class="si-m" data-sm="online" aria-pressed="false">Online</button></div>
+    <div class="si-pay" id="si-pay"><label class="si-chk"><input type="checkbox" id="si-rchk"><span>Received</span></label><div class="amt si-amt"><span>&#8377;</span><input id="si-rcv" type="number" inputmode="decimal" min="0" step="1" aria-label="Amount received"></div><button type="button" class="si-m" data-sm="cash" aria-pressed="false">Cash</button><button type="button" class="si-m" data-sm="online" aria-pressed="false">Online</button><button type="button" class="si-m" data-sm="credit" aria-pressed="false">Credit</button></div>
     <div class="si-bar"><div class="tot">Total<b id="si-tot">&#8377;0</b></div><button type="button" class="btn" id="si-det">Details</button><button type="button" class="btn" id="si-kot">KOT</button><button type="button" class="btn primary" id="si-save">Save</button></div>
   </div>
 </div>
@@ -1730,7 +1734,7 @@ function qrView(){var on=!$('#qrcap').hidden;$('#qrtoggle').hidden=!on;$('#qrwra
 function updateQR(c){
   var wrap=$('#qrwrap'),ph=$('#qrph'),link=$('#upilink'),cap=$('#qrcap');
   var amt=c.bal>0?c.bal:c.pay;
-  if(amt<=0){wrap.hidden=true;cap.hidden=true;ph.hidden=true;$('#qrtoggle').hidden=true;link.removeAttribute('href');link.setAttribute('aria-disabled','true');$('#qrerr').hidden=true;return;}
+  if(amt<=0||(S.credit&&!S.mode)){wrap.hidden=true;cap.hidden=true;ph.hidden=true;$('#qrtoggle').hidden=true;link.removeAttribute('href');link.setAttribute('aria-disabled','true');$('#qrerr').hidden=true;return;}
   ph.hidden=true;cap.hidden=false;qrView();link.removeAttribute('aria-disabled');
   cap.textContent='Pay '+money(amt)+' · Bill '+S.no;
   var url=upiUrl(amt,billNote(S.no,$('#cname').value.trim()));
@@ -1777,7 +1781,8 @@ function renderTotals(){
   else if(c.bal>0){bl.textContent='Balance due '+money(c.bal)+(c.prev>0?' (includes old balance '+money(c.prev)+')':'')+', saved in the customer ledger';bl.className='balline due';}
   else if(c.bal<0){bl.textContent='Advance '+money(-c.bal)+' will be saved in the customer ledger and used on the next bill';bl.className='balline ok';}
   else{bl.textContent=c.rcv>c.pay?'Paid in full. '+money(c.rcv-c.pay)+' went to the old balance':'Paid in full';bl.className='balline ok';}
-  $('#modehint').hidden=!!S.mode;
+  $('#modehint').hidden=!!S.mode||!!S.credit;
+  setSeg('#mode','m',S.credit&&!S.mode?'credit':S.mode);
   updateQR(c);
   updateWA();
   setSaveBtn();
@@ -1847,7 +1852,7 @@ function snapshot(cid){
   var c=calc(),cu=readCust(),ts=S.ts||Date.now();
   return {id:S.id,no:S.no,d:dateKey(new Date(ts)),ts:ts,cust:cid||'',name:cu.nm,mob:cu.mob,addr:cu.ad,
     items:S.items.map(function(x){return {name:x.name,portion:x.portion||'',rate:x.rate,qty:x.qty};}),
-    sub:c.sub,dl:c.dl,pk:c.pk,rp:c.rp,sv:c.sv,disc:c.disc,pay:c.pay,rcv:c.rcv,prev:c.prev,mode:c.rcv>0?S.mode:'',ot:S.ot,tbl:S.tbl};
+    sub:c.sub,dl:c.dl,pk:c.pk,rp:c.rp,sv:c.sv,disc:c.disc,pay:c.pay,rcv:c.rcv,prev:c.prev,mode:c.rcv>0?S.mode:'',cr:(S.credit&&!(c.rcv>0))?1:0,ot:S.ot,tbl:S.tbl};
 }
 var modeName=function(m){return m==='online'?'Online':(m==='disc'?'Discount':'Cash');};
 function recText(rec){
@@ -1975,7 +1980,10 @@ async function drawReceipt(rec,pm){
   }
   if(rec.rcv>0){g.fillStyle='#17703A';row('Received ('+modeName(rec.mode)+')','₹'+fmtN(rec.rcv),y);y+=26;}
   later.forEach(function(p){g.fillStyle='#17703A';g.font=F(600,15);row('Received '+fmtDate(p.ts)+' ('+modeName(p.mode)+')','₹'+fmtN(p.amt),y);y+=26;});
-  if(bal>0){
+  if(bal>0&&rec.cr){
+    g.fillStyle='#B3261E';g.font=F(700,20,1);g.fillText('Credit (udhar) - Balance due',M,y);
+    g.font=F(700,22);g.textAlign='right';g.fillText('₹'+fmtN(bal),W-M,y);g.textAlign='left';y+=12;
+  }else if(bal>0){
     g.fillStyle='#B3261E';g.font=F(700,20,1);g.fillText('Balance due',M,y);
     g.font=F(700,22);g.textAlign='right';g.fillText('₹'+fmtN(bal),W-M,y);g.textAlign='left';
     y+=34;
@@ -2003,22 +2011,6 @@ async function drawReceipt(rec,pm){
   }else{
     g.fillStyle='#17703A';g.font=F(700,18);g.textAlign='center';
     if(rec.est){g.fillStyle='#B3261E';g.fillText('ESTIMATE - not a final bill',W/2,y+8);}else g.fillText('Paid in full',W/2,y+8);y+=8;
-  }
-  if(bal<=0){
-    y+=34;g.textAlign='center';g.fillStyle='#4F646E';g.font=F(600,14);
-    var drq=false;
-    try{
-      var hd2=document.createElement('div');
-      makeQr(hd2,'upi://pay?pa='+UPI_ID+'&pn='+encodeURIComponent(SHOP_NAME)+'&cu=INR',360);
-      var qc2=hd2.querySelector('canvas');
-      if(qc2&&qc2.width>0){
-        g.fillText('Scan to pay by UPI',W/2,y);y+=12;
-        g.fillStyle='#ffffff';g.fillRect((W-190)/2,y,190,190);
-        g.imageSmoothingEnabled=false;g.drawImage(qc2,(W-180)/2,y+5,180,180);g.imageSmoothingEnabled=true;
-        y+=190+22;drq=true;
-      }
-    }catch(e){}
-    g.fillStyle='#12222C';g.font=F(600,14);g.fillText((drq?'':'Pay by UPI: ')+UPI_ID,W/2,y);
   }
   var NI=(window.hrNew?window.hrNew():[]);
   if(NI.length&&!rec.est){
@@ -2241,7 +2233,7 @@ function billText(r){
   T.push('*Total: '+money(r.pay)+'*');
   if(prev>0)T.push('Purana baaki: '+money(prev));
   if(r.rcv>0)T.push('Received: '+money(r.rcv));
-  if(bal>0)T.push('*Baaki: '+money(bal)+'*\nUPI: '+UPI_ID);
+  if(bal>0)T.push('*Baaki: '+money(bal)+'*'+(r.cr?' (credit)':'\nUPI: '+UPI_ID));
   var dl=dvLine(r);if(dl)T.push('',dl);
   var ex=(window.hrLocTxt?window.hrLocTxt():'').replace(/^\n/,'');if(ex)T.push('',ex);
   T.push('','Thank you! Visit again. '+SHOP_MOB);
@@ -2258,7 +2250,7 @@ function readyText(b){
   T.push('\uD83D\uDCDE '+(nm?'Delivery boy: '+nm+' ':'Enquiry: ')+num);
   T.push('');itemLines(b,true).forEach(function(l){T.push(l);});
   T.push('*Bill: '+money(b.pay)+'*'+(b.prev>0?' (+ purana '+money(b.prev)+')':''));
-  if(bal>0)T.push('*Baaki: '+money(bal)+'* \u2014 bill ke QR se UPI payment kar sakte hain.');
+  if(bal>0)T.push('*Baaki: '+money(bal)+'*'+(b.cr?' (credit)':' \u2014 bill ke QR se UPI payment kar sakte hain.'));
   if(window.hrNew&&window.hrNew().length)T.push('\uD83C\uDD95 Ab available: '+window.hrNew().join(', '));
   if(window.hrLocTxt&&window.hrLocTxt())T.push(window.hrLocTxt().replace(/^\n/,''));
   T.push('','Thank you! '+SHOP_MOB);
@@ -2435,7 +2427,7 @@ async function drawPayRcpt(p){
   return out;
 }
 function payText(p){
-  var b=custBal(p.cid);
+  var b=balAfterPay(p);
   return '*North Indian HR 12 Dhaba*\nPayment received: '+money(p.amt)+' ('+(p.mode==='online'?'Online':'Cash')+')\nDate: '+shortDate(p.ts)+'\n'+(b>0?'Due: '+money(b):(b<0?'Advance: '+money(-b):'Account clear'))+'\nThank you! 9050071223';
 }
 function sendPayRcpt(p){
@@ -2450,6 +2442,7 @@ function sendPayRcpt0(p){
 function payRcptOpen(p){
   var cu=getRec('custs',p.cid)||{};
   openViewer(function(){return drawPayRcpt(p);},'Payment receipt',function(){
+    WATEXT=payText(p);
     shareImage(function(){return drawPayRcpt(p);},'Payment-'+dateKey(new Date(p.ts))+'-'+(cu.mob||'customer')+'.jpg',cu.name,cu.mob,'Payment receipt');
   });
 }
@@ -2542,7 +2535,7 @@ function bSheet(id){
     d.innerHTML='<div style="background:var(--card,#fff);color:var(--text,#222);border-radius:18px 18px 0 0;padding:16px;width:100%;max-width:480px"><b>'+esc(txt)+'</b><div style="margin-top:12px">'+(has?(fn?'<button type="button" class="btn primary" style="'+BS+'" data-b="go">Send customer</button>':'<a class="btn primary" style="'+BS+'" data-b="go2" target="_blank" rel="noopener" href="'+chatHref(mob,thankText(r)).replace(/"/g,'&quot;')+'">Send customer (Thank you)</a>'):'')+'<button type="button" class="btn" style="'+BS+'" data-b="x">Close</button></div></div>';
     d._go=fn;
   }
-  function thankText(r){var due=billDue(r);return '*'+SHOP_NAME+'*\nDhanyavaad '+(r.name||'ji')+'! Aapka order #'+r.no+' complete hua. 🙏'+(due>0?'\nBaaki (credit): '+money(due)+'\nUPI: '+UPI_ID:'')+'\nPhir padharein! '+SHOP_MOB;}
+  function thankText(r){var due=billDue(r);return '*'+SHOP_NAME+'*\nDhanyavaad '+(r.name||'ji')+'! Aapka order #'+r.no+' complete hua. 🙏'+(due>0?'\nBaaki (credit): '+money(due):'')+'\nPhir padharein! '+SHOP_MOB;}
   v();document.body.appendChild(d);
   d.addEventListener('click',function(e){
     var t=e.target.closest('[data-b]');if(!t){if(e.target===d)d.remove();return;}
@@ -2558,7 +2551,7 @@ function bSheet(id){
       if(due>0&&r.cust){var ts=Date.now(),rp={id:'p'+ts.toString(36)+Math.floor(Math.random()*1296).toString(36),cid:r.cust,bid:r.id,ts:ts,d:dateKey(new Date(ts)),amt:due,mode:md,note:'Bill #'+r.no};put('pays',rp);renderData();renderAll();say('Payment '+money(due)+' ('+(md==='online'?'Online':'Cash')+') save hua');sendView(money(due)+' ('+(md==='online'?'Online':'Cash')+') mil gaya — receipt customer ko bhejein?',function(){d.remove();sendPayRcpt0(rp);});}
       else sendView('Payment pehle se clear hai. Thank you message bhejein?',null);
     }
-    else if(k==='cr'){var nc=JSON.parse(JSON.stringify(r));nc.hid=true;put('bills',nc);renderData();renderAll();say('Credit me gaya — balance customer ke account me');sendView('Credit me daal diya (baaki '+money(Math.max(billDue(r),0))+'). Thank you message bhejein?',null);}
+    else if(k==='cr'){var nc=JSON.parse(JSON.stringify(r));nc.hid=true;nc.cr=1;put('bills',nc);renderData();renderAll();say('Credit me gaya — balance customer ke account me');sendView('Credit me daal diya (baaki '+money(Math.max(billDue(r),0))+'). Thank you message bhejein?',null);}
     else if(k==='go'){var f=d._go;if(f)f();}
     else if(k==='rev'){d.remove();openBill(r);}
     else if(k==='edt'){d.remove();editBill(r.id);}
@@ -2792,7 +2785,7 @@ function saveBill(){
 }
 function resetBill(){
   $('#dateform').hidden=true;$('#unmatched').hidden=true;
-  S.addOld=true;S.once=false;S.editId='';S.items=[];S.estId='';S.ot='delivery';S.tbl=0;S.saved=false;S.ts=0;S.dtype='amt';S.mode='';S.recvAuto=true;
+  S.addOld=true;S.once=false;S.editId='';S.items=[];S.estId='';S.ot='delivery';S.tbl=0;S.saved=false;S.ts=0;S.dtype='amt';S.mode='';S.credit=false;S.recvAuto=true;
   ['#cname','#cmob','#caddr','#delivery','#packing','#rapido','#service','#discount','#rcv'].forEach(function(s){$(s).value='';});
   setSeg('#dtype','t','amt');setSeg('#mode','m','');$('#dsym').textContent='₹';
   $('#saveerr').hidden=true;$('#copybox').hidden=true;
@@ -2805,8 +2798,8 @@ function editBill(id){
   $('#cname').value=r.name||'';$('#cmob').value=r.mob||'';$('#caddr').value=r.addr||'';
   $('#delivery').value=r.dl?String(r.dl):'';$('#packing').value=r.pk?String(r.pk):'';$('#rapido').value=r.rp?String(r.rp):'';$('#service').value=r.sv?String(r.sv):'';$('#discount').value=r.disc?String(r.disc):'';
   S.dtype='amt';setSeg('#dtype','t','amt');$('#dsym').textContent='₹';
-  S.mode=r.rcv>0?(r.mode||'cash'):'';S.recvAuto=r.rcv===r.pay;S.addOld=!!r.prev||prevBalRaw()===0||(r.ot&&r.ot!=='delivery');
-  $('#rcv').value=r.rcv>0?String(r.rcv):'';setSeg('#mode','m',S.mode);
+  S.mode=r.rcv>0?(r.mode||'cash'):'';S.credit=!!r.cr&&!(r.rcv>0);S.recvAuto=r.rcv===r.pay;S.addOld=!!r.prev||prevBalRaw()===0||(r.ot&&r.ot!=='delivery');
+  $('#rcv').value=r.rcv>0?String(r.rcv):'';setSeg('#mode','m',S.credit?'credit':S.mode);
   S.ot=r.ot||'delivery';S.tbl=r.tbl||0;applyOt();
   S.id=r.id;S.no=r.no;S.ts=r.ts;S.saved=true;S.editId=r.id;
   $('#dt').textContent=fmtStamp(r.ts);$('#saveerr').hidden=true;
@@ -3466,9 +3459,10 @@ $('#dtype').addEventListener('click',function(e){
 $('#mode').addEventListener('click',function(e){
   var b=e.target.closest('button');if(!b)return;
   var m=b.getAttribute('data-m');
-  if(S.mode===m){S.mode='';S.recvAuto=true;}
-  else{if(!S.mode)S.recvAuto=true;S.mode=m;}
-  setSeg('#mode','m',S.mode);touch();renderTotals();
+  if(m==='credit'){S.credit=!S.credit;if(S.credit){S.mode='';S.recvAuto=true;}}
+  else if(S.mode===m){S.mode='';S.recvAuto=true;}
+  else{if(!S.mode)S.recvAuto=true;S.mode=m;S.credit=false;}
+  setSeg('#mode','m',S.credit?'credit':S.mode);touch();renderTotals();
 });
 
 var OFFNO={},OFFCAT='';
@@ -4585,7 +4579,7 @@ function holdBill(){
   HELD.unshift({hid:'h'+Date.now(),hts:Date.now(),bts:S.ts||0,nm:cu.nm,mob:cu.mob,ad:cu.ad,
     items:S.items.map(function(x){return {name:x.name,portion:x.portion||'',rate:x.rate,qty:x.qty};}),
     dl:$('#delivery').value,pk:$('#packing').value,rp:$('#rapido').value,sv:$('#service').value,disc:$('#discount').value,rcv:$('#rcv').value,
-    dtype:S.dtype,mode:S.mode,recvAuto:S.recvAuto,pay:c.pay,ot:S.ot,tbl:S.tbl,ao:S.addOld});
+    dtype:S.dtype,mode:S.mode,recvAuto:S.recvAuto,cr:S.credit?1:0,pay:c.pay,ot:S.ot,tbl:S.tbl,ao:S.addOld});
   heldSave();resetBill();renderHeld();window.scrollTo(0,0);
   say('Order held. Find it under Held orders.');
 }
@@ -4598,7 +4592,7 @@ function resumeHeld(id){
   $('#cname').value=h.nm||'';$('#cmob').value=h.mob||'';$('#caddr').value=h.ad||'';
   $('#delivery').value=h.dl||'';$('#packing').value=h.pk||'';$('#rapido').value=h.rp||'';$('#service').value=h.sv||'';$('#discount').value=h.disc||'';
   S.dtype=h.dtype||'amt';setSeg('#dtype','t',S.dtype);$('#dsym').textContent=S.dtype==='pct'?'%':'₹';
-  S.mode=h.mode||'';setSeg('#mode','m',S.mode);S.recvAuto=h.recvAuto!==false;S.addOld=h.ao!==false;
+  S.mode=h.mode||'';S.credit=!!h.cr&&!S.mode;setSeg('#mode','m',S.credit?'credit':S.mode);S.recvAuto=h.recvAuto!==false;S.addOld=h.ao!==false;
   $('#rcv').value=h.rcv||'';
   S.ot=h.ot||'delivery';S.tbl=h.tbl||0;applyOt();
   if(h.bts){S.ts=h.bts;nextNo(new Date(h.bts));$('#dt').textContent=fmtStamp(h.bts);}
@@ -4926,10 +4920,10 @@ function siPaySync(){
   var ob=$('#oldbal'),so=$('#si-old');so.hidden=ob.hidden;
   if(!ob.hidden){$('#si-ochk').checked=S.addOld!==false;$('#si-ot').textContent=$('#oldbal-t').textContent+' · add to this bill';}
   var on=!!S.mode;$('#si-rchk').checked=on;
-  document.querySelectorAll('#si-pay .si-m').forEach(function(b){b.setAttribute('aria-pressed',String(on&&b.getAttribute('data-sm')===S.mode));});
+  document.querySelectorAll('#si-pay .si-m').forEach(function(b){b.setAttribute('aria-pressed',String(b.getAttribute('data-sm')==='credit'?(!!S.credit&&!S.mode):(on&&b.getAttribute('data-sm')===S.mode)));});
   var a=$('#si-rcv');a.disabled=!on;if(document.activeElement!==a)a.value=on&&$('#rcv').value?$('#rcv').value:'';
 }
-function siModeSet(m){var b=document.querySelector('#mode button[data-m="'+m+'"]');if(b&&S.mode!==m)b.click();}
+function siModeSet(m){var b=document.querySelector('#mode button[data-m="'+m+'"]');if(!b)return;if(m==='credit'){if(S.credit&&!S.mode)return;if(S.mode){var cb=document.querySelector('#mode button[data-m="'+S.mode+'"]');if(cb)cb.click();}if(!S.credit)b.click();}else if(S.mode!==m)b.click();}
 $('#si-ochk').addEventListener('change',function(){S.addOld=this.checked;touch();renderTotals();});
 $('#si-rchk').addEventListener('change',function(){
   if(this.checked){if(!S.mode)siModeSet('cash');}
