@@ -1,7 +1,7 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <script>
 /* Self-update stub: BUILD is this file's version. A newer downloaded copy (Settings > App update) runs instead. */
-var BUILD=385;
+var BUILD=386;
 (function(){
   if(window.__ovr){try{localStorage.removeItem('hr12-ovr-boot');}catch(e){}return;}
   try{
@@ -1124,7 +1124,7 @@ header.brand .zoomctl{justify-content:center}
     <section class="card"><h2 style="margin:0 0 10px">Settings</h2><div id="set-body"></div></section>
   </div>
   <div id="view-ai" hidden>
-    <section class="card"><h2 style="margin:0 0 10px">AI — kuch bhi poocho</h2>
+    <section class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 10px"><h2 style="margin:0">AI — kuch bhi poocho</h2><button type="button" class="btn small" id="ai-clr">🗑 Chat clear</button></div>
       <div id="ai-log" style="display:flex;flex-direction:column;gap:10px;margin-bottom:12px"><div class="hint" id="ai-hello">Apna sawal likho (Hindi ya English). Jawab internet se dhundh kar milega.</div></div>
       <div style="display:flex;gap:8px"><textarea id="ai-q" rows="2" placeholder="Sawal likho..." style="flex:1;box-sizing:border-box;padding:10px"></textarea><button type="button" class="btn primary" id="ai-go">Poocho</button></div>
       <details style="margin-top:14px"><summary style="cursor:pointer;font-weight:700">AI key (behtar jawab ke liye)</summary>
@@ -7305,6 +7305,7 @@ function rbBtn(){var b=$('#rb-open');if(b)b.textContent='Recycle bin ('+RB.list.
 /* ---------- AI tab ---------- */
 (function(){
   var KK='hr12-ai-key-v1',log=document.getElementById('ai-log'),qEl=document.getElementById('ai-q'),busy=false;
+  document.getElementById('ai-clr').addEventListener('click',function(){HIST=[];log.innerHTML='<div class="hint" id="ai-hello">Apna sawal likho (Hindi ya English). Jawab internet se dhundh kar milega.</div>';});
   if(!log)return;
   function key(){try{return localStorage.getItem(KK)||'';}catch(e){return '';}}
   function E(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
@@ -7314,11 +7315,12 @@ function rbBtn(){var b=$('#rb-open');if(b)b.textContent='Recycle bin ('+RB.list.
   }
   function bubble(cls,html){var d=document.createElement('div');d.style.cssText='padding:10px 12px;border-radius:12px;line-height:1.45;word-break:break-word;'+(cls==='q'?'background:var(--accent,#17703A);color:#fff;align-self:flex-end;max-width:88%':'background:var(--surface,#f1f5f3);border:1px solid var(--line,#ccd);align-self:flex-start;max-width:96%');d.innerHTML=html;log.appendChild(d);d.scrollIntoView({block:'nearest'});return d;}
   var MODELS=['gemini-3.5-flash-lite','gemini-3.5-flash','gemini-flash-latest','gemini-2.5-flash'];
+  var HIST=[];
   async function gemini(q,k){
     var order=MODELS.slice(),last='';try{var sm=localStorage.getItem('hr12-ai-model-v1');if(sm){order=order.filter(function(x){return x!==sm;});order.unshift(sm);}}catch(e){}
     for(var i=0;i<order.length;i++){
       for(var t=0;t<2;t++){
-        var body={systemInstruction:{parts:[{text:'Tum ek dhaba (restaurant) owner ke helper ho. User jis bhasha me poochhe (Hindi/Hinglish/English) usi me chhota, saaf aur seedha jawab do. Internet se latest jaankari dhundh kar batao. Bahut lambe jawab mat do.'}]},contents:[{role:'user',parts:[{text:q}]}]};
+        var body={systemInstruction:{parts:[{text:'Tum ek dhaba (restaurant) owner ke helper ho. User jis bhasha me poochhe (Hindi/Hinglish/English) usi me chhota, saaf aur seedha jawab do. Internet se latest jaankari dhundh kar batao. Bahut lambe jawab mat do.'}]},contents:HIST.slice(-8).concat([{role:'user',parts:[{text:q}]}])};
         if(t===0)body.tools=[{google_search:{}}];
         var r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+order[i]+':generateContent?key='+encodeURIComponent(k),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
         var j=await r.json();
@@ -7353,12 +7355,14 @@ function rbBtn(){var b=$('#rb-open');if(b)b.textContent='Recycle bin ('+RB.list.
     var h=document.getElementById('ai-hello');if(h)h.remove();
     bubble('q',E(q));var w=bubble('a','Dhundh raha hoon...');
     try{
-      var k=key(),res;
-      if(k){try{res=await gemini(q,k);}catch(e){if(/API key|key not valid|permission|quota|429|403|400/i.test(String(e.message))){w.innerHTML='<span style="color:#B3261E">AI key me dikkat: '+E(e.message)+'</span><br>Wikipedia se dhundh raha hoon...';}else throw e;res=null;}}
-      if(!res)res=await wiki(q);
-      var h2=md(res.text);
-      if(res.src.length)h2+='<div style="margin-top:8px;font-size:.8rem;color:var(--muted)">Source: '+res.src.map(function(s){return '<a href="'+E(s.u)+'" target="_blank" rel="noopener">'+E(s.t)+'</a>';}).join(' · ')+'</div>';
-      if(!k)h2+='<div style="margin-top:6px;font-size:.8rem;color:var(--muted)">Ye Wikipedia se chhota jawab hai. Poore AI jawab ke liye neeche "AI key" daalo.</div>';
+      var k=key(),res=null,gerr='';
+      if(k){try{res=await gemini(q,k);}catch(e){gerr=String(e&&e.message||e);if(/Failed to fetch|NetworkError/i.test(gerr))throw e;}}
+      if(res){HIST.push({role:'user',parts:[{text:q}]});HIST.push({role:'model',parts:[{text:res.text}]});if(HIST.length>16)HIST=HIST.slice(-16);}
+      if(!res){try{res=await wiki(q);}catch(e2){if(!gerr)throw e2;res={text:'',src:[]};}}
+      var h2=res.text?md(res.text):'';
+      if(res.src.length)h2+='<div style="margin-top:8px;font-size:.8rem;color:var(--muted)">Source: '+res.src.map(function(s){return '<a href="'+E(s.u)+'" target="_blank" rel="noopener">'+E(s.t)+'</a>';}).join(' \u00B7 ')+'</div>';
+      if(gerr)h2='<div style="color:#B3261E;font-size:.85rem;margin-bottom:8px"><b>AI se jawab nahi aaya:</b> '+E(gerr)+''+(res.text?'<br>Neeche Wikipedia ka jawab hai.':'')+'</div>'+h2;
+      else if(!k)h2+='<div style="margin-top:6px;font-size:.8rem;color:var(--muted)">Ye Wikipedia se chhota jawab hai. Poore AI jawab ke liye neeche "AI key" daalo.</div>';
       w.innerHTML=h2;
     }catch(e){
       w.innerHTML='<span style="color:#B3261E">'+E(String(e&&e.message||e).indexOf('Failed to fetch')>=0?'Internet nahi chal raha ya connection band hai.':(e&&e.message)||'Dikkat aayi')+'</span><br><a href="https://www.google.com/search?q='+encodeURIComponent(q)+'" target="_blank" rel="noopener">Google par dekho</a>';
