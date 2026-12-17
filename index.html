@@ -1,7 +1,7 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <script>
 /* Self-update stub: BUILD is this file's version. A newer downloaded copy (Settings > App update) runs instead. */
-var BUILD=389;
+var BUILD=390;
 (function(){
   if(window.__ovr){try{localStorage.removeItem('hr12-ovr-boot');}catch(e){}return;}
   try{
@@ -2526,10 +2526,14 @@ function bSheet(id){
   }
   function fresh(){return getRec('bills',id)||rec;}
   function msg(t){var m=d.querySelector('#bs-m');if(m)m.textContent=t;}
+  function payListHtml(r){
+    var L=D.pays.filter(function(q){return q.bid===r.id;});if(!L.length)return '';
+    return '<div style="margin:0 0 10px;padding:8px 10px;border-radius:10px;background:rgba(0,0,0,.05)"><div style="font-size:.8rem;opacity:.7;margin-bottom:4px">Is bill ki payment (galti ho to hatao)</div>'+L.map(function(q){return '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:4px 0"><span>'+(q.mode==='disc'?'Discount':modeName(q.mode))+' '+money(q.amt)+'</span><button type="button" class="btn small" data-b="dpay" data-pid="'+esc(q.id)+'">❌ Hatao</button></div>';}).join('')+'</div>';
+  }
   function oldDue(r){return r.cust?Math.max(r2(custBal(r.cust)-billDue(r)),0):0;}
   function doneView(){
     var r=fresh(),due=billDue(r),od=oldDue(r);
-    d.innerHTML='<div style="background:var(--card,#fff);color:var(--text,#222);border-radius:18px 18px 0 0;padding:16px;width:100%;max-width:480px"><b>Order #'+esc(r.no)+' complete — baaki: '+money(Math.max(due,0))+'</b>'+(od>0?'<div style="margin-top:6px;padding:8px 10px;border-radius:10px;background:#FFF1D6;color:#7A4A00;font-weight:700">⚠️ Purana baaki (pichla hisaab): '+money(od)+'<br>Total dena baaki: '+money(Math.max(due,0)+od)+'</div>':'')+'<div style="display:flex;gap:8px;margin:12px 0"><button type="button" class="btn primary" style="flex:1;padding:13px" data-b="cash">Cash mila</button><button type="button" class="btn primary" style="flex:1;padding:13px" data-b="onl">Online mila</button></div><button type="button" class="btn" style="'+BS+'" data-b="cr">Credit (udhar) me daalo</button><button type="button" class="btn" style="'+BS+'" data-b="back">Wapas</button><div id="bs-m"></div></div>';
+    d.innerHTML='<div style="background:var(--card,#fff);color:var(--text,#222);border-radius:18px 18px 0 0;padding:16px;width:100%;max-width:480px"><b>Order #'+esc(r.no)+' complete — baaki: '+money(Math.max(due,0))+'</b>'+(od>0?'<div style="margin-top:6px;padding:8px 10px;border-radius:10px;background:#FFF1D6;color:#7A4A00;font-weight:700">⚠️ Purana baaki (pichla hisaab): '+money(od)+'<br>Total dena baaki: '+money(Math.max(due,0)+od)+'</div>':'')+'<div style="display:flex;gap:8px;margin:12px 0"><button type="button" class="btn primary" style="flex:1;padding:13px" data-b="cash">Cash mila</button><button type="button" class="btn primary" style="flex:1;padding:13px" data-b="onl">Online mila</button></div>'+payListHtml(r)+(due>0?'<div style="display:flex;gap:8px;margin:0 0 8px"><input type="number" inputmode="decimal" id="bs-disc" placeholder="Discount ₹" style="flex:1;padding:11px;border-radius:10px;border:1px solid #bbb;font-size:1rem"><button type="button" class="btn" style="padding:11px 14px;font-weight:700" data-b="disc">Discount do</button></div>':'')+'<button type="button" class="btn" style="'+BS+'" data-b="cr">Credit (udhar) me daalo</button><button type="button" class="btn" style="'+BS+'" data-b="back">Wapas</button><div id="bs-m"></div></div>';
   }
   function sendView(txt,fn){
     var r=fresh();
@@ -2549,8 +2553,21 @@ function bSheet(id){
     else if(k==='back'){v();}
     else if(k==='cash'||k==='onl'){
       var due=billDue(r),md=k==='onl'?'online':'cash';
-      if(due>0&&r.cust){var ts=Date.now(),rp={id:'p'+ts.toString(36)+Math.floor(Math.random()*1296).toString(36),cid:r.cust,bid:r.id,ts:ts,d:dateKey(new Date(ts)),amt:due,mode:md,note:'Bill #'+r.no};put('pays',rp);renderData();renderAll();say('Payment '+money(due)+' ('+(md==='online'?'Online':'Cash')+') save hua');sendView(money(due)+' ('+(md==='online'?'Online':'Cash')+') mil gaya — receipt customer ko bhejein?',function(){d.remove();sendPayRcpt0(rp);});}
+      if(due>0&&r.cust){var ts=Date.now(),rp={id:'p'+ts.toString(36)+Math.floor(Math.random()*1296).toString(36),cid:r.cust,bid:r.id,ts:ts,d:dateKey(new Date(ts)),amt:due,mode:md,note:'Bill #'+r.no};put('pays',rp);renderData();renderAll();say('Payment '+money(due)+' ('+(md==='online'?'Online':'Cash')+') save hua');sendView(money(due)+' ('+(md==='online'?'Online':'Cash')+') mil gaya — receipt customer ko bhejein?',function(){d.remove();sendPayRcpt0(rp);});var ub=document.createElement('button');ub.type='button';ub.className='btn';ub.setAttribute('data-b','undo');ub.setAttribute('data-pid',rp.id);ub.style.cssText=BS+';margin-top:8px';ub.textContent='↩ Galti se ho gaya — payment hatao';d.firstElementChild.appendChild(ub);}
       else sendView('Payment pehle se clear hai. Thank you message bhejein?',null);
+    }
+    else if(k==='dpay'){
+      if(t.getAttribute('data-arm')!=='1'){t.setAttribute('data-arm','1');t.textContent='Pakka hatao?';return;}
+      removeRec('pays',t.getAttribute('data-pid'));renderData();renderAll();say('Payment hata di');doneView();
+    }
+    else if(k==='undo'){removeRec('pays',t.getAttribute('data-pid'));renderData();renderAll();say('Payment hata di');doneView();}
+    else if(k==='disc'){
+      var inp=d.querySelector('#bs-disc'),dv=r2(parseFloat(inp&&inp.value)||0),dd=billDue(r);
+      if(!(dv>0)){msg('Discount ki rakam likho');return;}
+      if(dv>dd){msg('Discount baaki ('+money(dd)+') se zyada nahi ho sakta');return;}
+      if(r.cust){var ts2=Date.now();put('pays',{id:'p'+ts2.toString(36)+Math.floor(Math.random()*1296).toString(36),cid:r.cust,bid:r.id,ts:ts2,d:dateKey(new Date(ts2)),amt:dv,mode:'disc',note:'Discount - Bill #'+r.no});}
+      else{var nb=JSON.parse(JSON.stringify(r));nb.disc=r2((nb.disc||0)+dv);nb.pay=r2(nb.pay-dv);put('bills',nb);}
+      renderData();renderAll();say('Discount '+money(dv)+' laga diya');doneView();
     }
     else if(k==='cr'){var nc=JSON.parse(JSON.stringify(r));nc.hid=true;nc.cr=1;put('bills',nc);renderData();renderAll();say('Credit me gaya — balance customer ke account me');sendView('Credit me daal diya (baaki '+money(Math.max(billDue(r),0))+'). Thank you message bhejein?',null);}
     else if(k==='go'){var f=d._go;if(f)f();}
