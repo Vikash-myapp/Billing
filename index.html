@@ -1,7 +1,7 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <script>
 /* Self-update stub: BUILD is this file's version. A newer downloaded copy (Settings > App update) runs instead. */
-var BUILD=384;
+var BUILD=385;
 (function(){
   if(window.__ovr){try{localStorage.removeItem('hr12-ovr-boot');}catch(e){}return;}
   try{
@@ -2969,7 +2969,7 @@ $('#a-clear').addEventListener('click',function(){A.q='';A.from='';A.to='';$('#a
 function billMode(b){var m=b.mode==='online'?'online':'cash';if(!(b.rcv>0)){D.pays.filter(function(p){return p.bid===b.id;}).sort(function(x,y){return x.ts-y.ts;}).forEach(function(p){m=p.mode==='online'?'online':'cash';});}return m;}
 function billIn(b){var t=b.rcv>0?b.rcv:0;D.pays.forEach(function(p){if(p.bid===b.id)t+=p.amt;});return r2(t);}
 function shortDate(ts){var d=new Date(ts);return pad(d.getDate())+'/'+pad(d.getMonth()+1)+'/'+String(d.getFullYear()).slice(2);}
-var HF={d:'',ot:'all',m:''};
+var HF={d:'',ot:'all',m:'',sub:'all'};
 function billOt(b){return b.ot||((b.cust||b.addr)?'delivery':'walk');}
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#h-month [data-hm]');if(!b)return;e.stopPropagation();var n=+b.getAttribute('data-hm'),cur=HF.m||(HF.d||dateKey()).slice(0,7);HF.m=n===0?'':mShift(cur,n);if(HF.m===dateKey().slice(0,7))HF.m='';renderHome();});
 (function(){
@@ -2983,7 +2983,9 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
   $('#h-day').addEventListener('click',function(){var dk=HF.d||dateKey();shareImage(function(){return drawDay(dk);},'Day-summary-'+dk+'.jpg','','','Day summary');});
   $('#h-prev').addEventListener('click',function(){hShift(-1);});
   $('#h-next').addEventListener('click',function(){hShift(1);});
-  $('#h-chips').addEventListener('click',function(e){var b=e.target.closest('button[data-ot]');if(!b)return;HF.ot=b.getAttribute('data-ot');renderHome();});
+  $('#h-chips').addEventListener('click',function(e){var b=e.target.closest('button[data-ot]');if(!b)return;HF.ot=b.getAttribute('data-ot');if(HF.ot!=='hid')HF.sub='all';renderHome();});
+  var c2=document.createElement('div');c2.id='h-chips2';c2.style.cssText='display:flex;gap:6px;flex-wrap:wrap;margin:6px 0';c2.hidden=true;$('#h-chips').parentNode.insertBefore(c2,$('#h-chips').nextSibling);
+  c2.addEventListener('click',function(e){var b=e.target.closest('button[data-sub]');if(!b)return;HF.sub=b.getAttribute('data-sub');renderHome();});
 })();
 function renderHome(){
   var realToday=dateKey(),today=HF.d||realToday,isToday=today===realToday,tb=D.bills.filter(function(b){return b.d===today;}),sale=0,cash=0,online=0;
@@ -3013,13 +3015,17 @@ function renderHome(){
   var hidl=full.filter(isHid),all=full.filter(function(b){return !isHid(b);});
   var tl=D.bills.filter(function(b){return b.d===realToday&&b.ot==='table';});
   var cn={hid:hidl.length,all:all.length,table:0,delivery:0,walk:0,kot:0,est:EST.list.length};all.forEach(function(b){cn[billOt(b)]++;if(KOTS[b.id])cn.kot++;});
-  var list=HF.ot==='hid'?hidl:HF.ot==='all'?all:(HF.ot==='kot'?all.filter(function(b){return !!KOTS[b.id];}):(HF.ot==='est'?[]:all.filter(function(b){return billOt(b)===HF.ot;})));
+  var hs={all:hidl.length,table:0,delivery:0,walk:0};hidl.forEach(function(b){var k=billOt(b);if(hs[k]!=null)hs[k]++;});
+  var hidv=HF.sub==='all'?hidl:hidl.filter(function(b){return billOt(b)===HF.sub;});
+  var list=HF.ot==='hid'?hidv:HF.ot==='all'?all:(HF.ot==='kot'?all.filter(function(b){return !!KOTS[b.id];}):(HF.ot==='est'?[]:all.filter(function(b){return billOt(b)===HF.ot;})));
   var hd=$('#h-date');if(hd&&document.activeElement!==hd)hd.value=today;
   $('#h-today').hidden=isToday;$('#h-next').disabled=isToday;
   $('#h-chips').innerHTML=[['all','All'],['table','Table'],['delivery','Delivery'],['walk','Walk-in'],['kot','KOT'],['est','Estimate'],['hid','Completed']].map(function(c){return '<button type="button" class="btn small'+(HF.ot===c[0]?' primary':'')+'" data-ot="'+c[0]+'" aria-pressed="'+(HF.ot===c[0])+'">'+c[1]+' ('+cn[c[0]]+')</button>';}).join('');
+  (function(){var c2=$('#h-chips2');if(!c2)return;c2.hidden=HF.ot!=='hid';if(HF.ot!=='hid')return;
+    c2.innerHTML=[['all','All'],['table','Table'],['delivery','Delivery'],['walk','Walk-in']].map(function(c){return '<button type="button" class="btn small'+(HF.sub===c[0]?' primary':'')+'" data-sub="'+c[0]+'" aria-pressed="'+(HF.sub===c[0])+'">'+c[1]+' ('+hs[c[0]]+')</button>';}).join('');})();
   $('#h-list').classList.toggle('cmp',HM.min);$('#h-min').textContent=HM.min?'Expand':'Minimize';$('#h-min').setAttribute('aria-pressed',String(HM.min));$('#h-min').hidden=HM.hide;$('#h-list').hidden=HM.hide;$('#h-hide').textContent=HM.hide?'Show':'Hide';
   if(HF.ot==='est'){$('#h-list').innerHTML=EST.list.length?EST.list.map(estRowHtml).join(''):'<li class="hbill"><span class="empty">No estimates yet. Create one with the Estimate button in Billing.</span></li>';}
-  else $('#h-list').innerHTML=list.length?list.map(homeRow).join(''):'<li class="hbill"><span class="empty">'+(HF.ot==='hid'?'No completed bills.':!all.length?(isToday?'No bills yet today. Tap "+ Sale invoice" to create one.':'No bills on this date.'):(HF.ot==='kot'?'No KOT sent on this date.':'No bills in this section on this date.'))+'</span></li>';
+  else $('#h-list').innerHTML=list.length?list.map(homeRow).join(''):'<li class="hbill"><span class="empty">'+(HF.ot==='hid'?(HF.sub==='all'?'No completed bills.':'Is section me koi completed bill nahi.'):!all.length?(isToday?'No bills yet today. Tap "+ Sale invoice" to create one.':'No bills on this date.'):(HF.ot==='kot'?'No KOT sent on this date.':'No bills in this section on this date.'))+'</span></li>';
   $('#nav-tb').textContent=tl.length?tl.length:'';
   var dn=D.bills.filter(function(b){return b.d===today&&billOt(b)==='delivery';}).length;$('#nav-dv').textContent=dn?dn:'';
   if(!$('#view-table').hidden)renderTable();
