@@ -1,7 +1,7 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <script>
 /* Self-update stub: BUILD is this file's version. A newer downloaded copy (Settings > App update) runs instead. */
-var BUILD=391;
+var BUILD=392;
 (function(){
   if(window.__ovr){try{localStorage.removeItem('hr12-ovr-boot');}catch(e){}return;}
   try{
@@ -2555,7 +2555,7 @@ function bSheet(id){
     else if(k==='reg'){waMark(mob);t.textContent='✔ Registration bheja — '+t.textContent;}
     else if(k==='rdy'){d.remove();LASTBILL=r;READYTXT=readyText(r);var rn=JSON.parse(JSON.stringify(r));rn.rdy=Date.now();put('bills',rn);renderHome();shareImage(function(){return drawReceipt(r);},'Order-ready-'+r.no+'.jpg',r.name,mob,'Order ready');}
     else if(k==='late'){d.remove();latePop(r.id);}
-    else if(k==='done'){doneView();}
+    else if(k==='done'){if(!r.rdy){var rn2=JSON.parse(JSON.stringify(r));rn2.rdy=Date.now();put('bills',rn2);try{renderHome();}catch(e){}}doneView();}
     else if(k==='back'){v();}
     else if(k==='cash'||k==='onl'){
       var due=billDue(r),md=k==='onl'?'online':'cash';
