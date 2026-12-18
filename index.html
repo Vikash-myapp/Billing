@@ -1,7 +1,7 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <script>
 /* Self-update stub: BUILD is this file's version. A newer downloaded copy (Settings > App update) runs instead. */
-var BUILD=402;
+var BUILD=405;
 (function(){
   if(window.__ovr){try{localStorage.removeItem('hr12-ovr-boot');}catch(e){}return;}
   try{
@@ -2032,11 +2032,14 @@ async function drawReceipt(rec,pm){
   out.getContext('2d').drawImage(c,0,0,out.width,out.height,0,0,out.width,out.height);
   return out;
 }
-async function drawLedger(cid){
+async function drawLedger(cid,mode){
   await fontsReady();
   var cu=getRec('custs',cid)||{},SC=2,W=420,M=20;
   var es=entries(cid),bal=custBal(cid),shown=es,fwd=null;
-  if(es.length>30){shown=es.slice(es.length-30);fwd=es[es.length-31].run;}
+  if(mode==='zero'){
+    var zi=-1;for(var zk=es.length-2;zk>=0;zk--){if(es[zk].run<=0){zi=zk;break;}}
+    if(zi>=0){shown=es.slice(zi+1);fwd=es[zi].run!==0?es[zi].run:null;}
+  }else if(mode!=='all'&&es.length>30){shown=es.slice(es.length-30);fwd=es[es.length-31].run;}
   var bIds={},pmap={};
   shown.forEach(function(e){if(e.t==='b')bIds[e.r.id]=1;});
   shown.forEach(function(e){if(e.t!=='b'&&e.r.bid&&bIds[e.r.bid]){(pmap[e.r.bid]=pmap[e.r.bid]||[]).push(e.r);}});
@@ -2402,9 +2405,9 @@ async function drawPayRcpt(p){
   await fontsReady();
   var cu=getRec('custs',p.cid)||{},after=balAfterPay(p),before=r2(after+p.amt);
   var SC=2,W=420,M=20,c=document.createElement('canvas');
-  var PT=payParts(p);c.width=W*SC;c.height=(800+PT.length*30)*SC;
+  var PT=payParts(p),ptot=0;PT.forEach(function(x){ptot=r2(ptot+x.amt);});var extra=r2(p.amt-ptot);if(!PT.length||extra<=0)extra=0;var NR=PT.length+(extra>0?1:0);c.width=W*SC;c.height=(800+NR*30)*SC;
   var g=c.getContext('2d');g.scale(SC,SC);
-  g.fillStyle='#ffffff';g.fillRect(0,0,W,800+PT.length*30);
+  g.fillStyle='#ffffff';g.fillRect(0,0,W,800+NR*30);
   function hr(y){g.strokeStyle='#C5D6DF';g.lineWidth=1;g.beginPath();g.moveTo(M,y);g.lineTo(W-M,y);g.stroke();}
   function row(l,v,y,col){g.fillStyle='#12222C';g.textAlign='left';g.fillText(l,M,y);g.fillStyle=col||'#12222C';g.textAlign='right';g.fillText(v,W-M,y);g.textAlign='left';}
   g.fillStyle='#FFE81A';g.fillRect(0,0,W,80);
@@ -2429,12 +2432,13 @@ async function drawPayRcpt(p){
   row('Received now','- '+money(p.amt),y,'#1E7A3C');y+=14;hr(y);y+=34;
   if(PT.length){
     g.fillStyle='#4C6272';g.font=F(700,14);g.fillText('Ye payment in bills me lagi:',M,y);y+=26;
-    PT.forEach(function(x){g.font=F(700,15);g.fillStyle='#12222C';g.textAlign='left';g.fillText('Bill #'+x.no,M,y);
+    PT.forEach(function(x){g.font=F(700,15);g.fillStyle='#12222C';g.textAlign='left';g.fillText(x.old?'Purana baaki (old balance)':'Bill #'+x.no,M,y);
       g.textAlign='right';g.fillStyle=x.paid?'#1E7A3C':'#B26A00';g.fillText(money(x.amt)+(x.paid?'  \u2714 Paid':'  (baaki)'),W-M,y);g.textAlign='left';y+=28;});
+    if(extra>0){g.font=F(700,15);g.fillStyle='#0B5CAD';g.textAlign='left';g.fillText('Advance (kisi bill se nahi juda)',M,y);g.textAlign='right';g.fillText(money(extra),W-M,y);g.textAlign='left';y+=28;}
     y+=2;hr(y);y+=34;
   }
   var lab,col,bg,txt;
-  if(after>0){lab='Balance due';col='#B3261E';bg='#FDECEA';txt=money(after);}
+  if(after>0){lab='Pending balance';col='#B3261E';bg='#FDECEA';txt=money(after);}
   else if(after<0){lab='Advance (jama)';col='#0B5CAD';bg='#E7F1FB';txt=money(-after);}
   else{lab='Account clear';col='#1E7A3C';bg='#E8F5EC';txt='No balance';}
   g.fillStyle=bg;g.fillRect(M,y-24,W-2*M,64);
@@ -2449,11 +2453,11 @@ async function drawPayRcpt(p){
 }
 function payText(p){
   var b=balAfterPay(p);
-  return '*North Indian HR 12 Dhaba*\nPayment received: '+money(p.amt)+' ('+(p.mode==='online'?'Online':'Cash')+')\nDate: '+shortDate(p.ts)+'\n'+(b>0?'Due: '+money(b):(b<0?'Advance: '+money(-b):'Account clear'))+(function(){var t=payParts(p).map(function(x){return '\nBill #'+x.no+': '+money(x.amt)+(x.paid?' \u2714 Paid':' (baaki)');}).join('');return t?'\nBills:'+t:'';})()+'\nThank you! 9050071223';
+  return '*North Indian HR 12 Dhaba*\nPayment received: '+money(p.amt)+' ('+(p.mode==='online'?'Online':'Cash')+')\nDate: '+shortDate(p.ts)+'\n'+(b>0?'Pending balance: '+money(b):(b<0?'Advance: '+money(-b):'Account clear'))+(function(){var t=payParts(p).map(function(x){return (x.old?'\nPurana baaki: ':'\nBill #'+x.no+': ')+money(x.amt)+(x.paid?' \u2714 Paid':' (baaki)');}).join('');return t?'\nBills:'+t:'';})()+'\nThank you! 9050071223';
 }
 function sendPayRcpt(p){
   var cu=getRec('custs',p.cid)||{};if(!cu.mob||p.mode==='disc')return;
-  askSend('Payment '+money(p.amt)+' save ho gaya. Receipt customer ko bhejni hai?',function(){sendPayRcpt0(p);});
+  askSend('Payment '+money(p.amt)+' save ho gaya. Receipt customer ko bhejni hai?',function(){sendPayRcpt0(p);},(p.parts&&p.parts.length)||p.bid?function(){sendPayRcpt0(Object.assign({},p,{showBills:true}));}:null,'Send + "Ye payment in bills me lagi" list');
 }
 function sendPayRcpt0(p){
   var cu=getRec('custs',p.cid)||{};if(!cu.mob||p.mode==='disc')return;
@@ -2461,8 +2465,9 @@ function sendPayRcpt0(p){
   shareImage(function(){return drawPayRcpt(p);},'Payment-'+dateKey(new Date(p.ts))+'-'+cu.mob+'.jpg',cu.name,cu.mob,'Payment receipt');
 }
 function payParts(p){
+  if(!p.showBills)return [];
   var src=p.parts&&p.parts.length?p.parts:(p.bid?[{bid:p.bid,amt:p.amt}]:[]),out=[];
-  src.forEach(function(x){var b=getRec('bills',x.bid);if(!b)return;out.push({no:b.no,amt:x.amt,paid:billDue(b)<=0});});
+  src.forEach(function(x){var b=getRec('bills',x.bid);if(!b)return;out.push({no:b.d==='opening'?'':b.no,old:b.d==='opening',amt:x.amt,paid:billDue(b)<=0});});
   return out;
 }
 function grpPay(p){
@@ -2473,22 +2478,28 @@ function grpPay(p){
   var parts=L.filter(function(q){return q.bid;}).sort(function(a,b){return a.ts-b.ts||(a.id<b.id?-1:1);}).map(function(q){return {bid:q.bid,amt:q.amt};});
   return {p:Object.assign({},last,{amt:r2(tot),bid:'',note:'',parts:parts}),n:L.length};
 }
-function payRcptOpen(p){
+function payRcptOpen(p,wb){
   var cu=getRec('custs',p.cid)||{};
-  openViewer(function(){return drawPayRcpt(p);},'Payment receipt',function(){
-    WATEXT=payText(p);
-    shareImage(function(){return drawPayRcpt(p);},'Payment-'+dateKey(new Date(p.ts))+'-'+(cu.mob||'customer')+'.jpg',cu.name,cu.mob,'Payment receipt');
+  var pp=wb?Object.assign({},p,{showBills:true}):Object.assign({},p,{showBills:false});
+  openViewer(function(){return drawPayRcpt(pp);},'Payment receipt',function(){
+    WATEXT=payText(pp);
+    shareImage(function(){return drawPayRcpt(pp);},'Payment-'+dateKey(new Date(p.ts))+'-'+(cu.mob||'customer')+'.jpg',cu.name,cu.mob,'Payment receipt');
   });
+  if((p.parts&&p.parts.length)||p.bid){
+    var vk=$('#viewer-k');vk.hidden=false;$('#vk-2').hidden=true;$('#vk-p').hidden=true;
+    var b1=$('#vk-1');b1.textContent=wb?'Bills ki list hatao':'Bills ki list jodo';b1.onclick=function(){payRcptOpen(p,!wb);};
+  }
 }
 function sharePdf(rec){SHARE_OT=rec.ot||'delivery';LASTBILL=rec;bSheet(rec.id);return Promise.resolve(true);}
-function askSend(msg,fn){
+function askSend(msg,fn,fn2,lab2){
   var old=document.getElementById('asksend');if(old)old.remove();
   var d=document.createElement('div');d.id='asksend';
   d.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99998;background:var(--card,#fff);color:var(--text,#222);border-radius:16px 16px 0 0;padding:16px;box-shadow:0 -4px 24px rgba(0,0,0,.35)';
-  d.innerHTML='<p style="margin:0 0 12px;font-weight:600"></p><div style="display:flex;gap:8px"><button type="button" class="btn primary" id="as-y" style="flex:1">Send customer</button><button type="button" class="btn" id="as-n">Nahi</button></div>';
+  d.innerHTML='<p style="margin:0 0 12px;font-weight:600"></p><div style="display:flex;gap:8px"><button type="button" class="btn primary" id="as-y" style="flex:1">Send customer</button><button type="button" class="btn" id="as-n">Nahi</button></div>'+(fn2?'<button type="button" class="btn" id="as-2" style="display:block;width:100%;margin-top:8px;padding:12px;font-weight:700"></button>':'');
   d.querySelector('p').textContent=msg;document.body.appendChild(d);
   d.querySelector('#as-n').onclick=function(){d.remove();};
   d.querySelector('#as-y').onclick=function(){d.remove();fn();};
+  if(fn2){var b2=d.querySelector('#as-2');b2.textContent=lab2||'Send';b2.onclick=function(){d.remove();fn2();};}
 }
 function custPop(bid){
   var b=getRec('bills',bid);if(!b||!b.cust)return;var c=getRec('custs',b.cust);if(!c)return;
@@ -2803,7 +2814,18 @@ function dayBillPop(cid){
   d.querySelector('#db-j').onclick=function(){var dk=d.querySelector('#db-d').value;shareImage(function(){return drawDayBill(cid,dk);},'Bill-'+(c.mob||'customer')+'-'+dk+'.jpg',c.name,c.mob,'Day bill');d.remove();};
   d.querySelector('#db-t').onclick=function(){var dk=d.querySelector('#db-d').value,m=String(c.mob||'').replace(/\D/g,'').slice(-10),a=document.createElement('a');a.href='https://wa.me/'+(m.length===10?'91'+m:'')+'?text='+encodeURIComponent(dayText(cid,dk));a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove();d.remove();};
 }
-function shareLedger(c){return shareImage(function(){return drawLedger(c.id);},'Ledger-'+(c.mob||'customer')+'.jpg',c.name,c.mob,'Ledger image');}
+function ledAsk(cb){
+  var old=document.getElementById('ledask');if(old)old.remove();
+  var d=document.createElement('div');d.id='ledask';
+  d.style.cssText='position:fixed;inset:0;z-index:99998;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center';
+  d.innerHTML='<div style="background:var(--card,#fff);color:var(--text,#222);border-radius:16px 16px 0 0;padding:16px;width:100%;max-width:480px"><p style="margin:0 0 12px;font-weight:700">Ledger me kya dikhana hai?</p>'+
+  '<button type="button" class="btn primary" data-m="zero" style="display:block;width:100%;padding:13px;margin-bottom:8px;font-weight:700">Zero se aage (jahan se baaki shuru hua)</button>'+
+  '<button type="button" class="btn" data-m="all" style="display:block;width:100%;padding:13px;margin-bottom:8px;font-weight:700">All \u2014 poora ledger</button>'+
+  '<button type="button" class="btn" data-m="x" style="display:block;width:100%;padding:11px">Cancel</button></div>';
+  document.body.appendChild(d);
+  d.addEventListener('click',function(e){var b=e.target.closest('[data-m]');if(!b){if(e.target===d)d.remove();return;}var m=b.getAttribute('data-m');d.remove();if(m!=='x')cb(m);});
+}
+function shareLedger(c,mode){return shareImage(function(){return drawLedger(c.id,mode);},'Ledger-'+(c.mob||'customer')+'.jpg',c.name,c.mob,'Ledger image');}
 
 /* ---------- save, history ---------- */
 function showSaveErr(m,id){
@@ -3628,7 +3650,7 @@ $('#save').addEventListener('click',saveBill);
 var VW={url:'',save:null,seq:0};
 function closeViewer(){$('#viewer').hidden=true;$('#viewer-img').hidden=true;$('#viewer-img').removeAttribute('src');if(VW.url){try{URL.revokeObjectURL(VW.url);}catch(e){}VW.url='';}VW.seq++;}
 async function openViewer(make,title,save){
-  var my=++VW.seq;$('#viewer-k').hidden=true;
+  var my=++VW.seq;$('#viewer-k').hidden=true;$('#vk-2').hidden=false;$('#vk-p').hidden=false;
   if(VW.url){try{URL.revokeObjectURL(VW.url);}catch(e){}VW.url='';}
   VW.save=save;$('#viewer-t').textContent=title;$('#viewer-img').hidden=true;$('#viewer-w').hidden=false;$('#viewer-w').textContent='Making image…';
   $('#viewer-save').hidden=false;$('#viewer').hidden=false;
@@ -3653,7 +3675,7 @@ function currentRec(){
 function openBill(rec){openViewer(function(){return drawReceipt(rec);},'Bill #'+rec.no,function(){sharePdf(rec);});}
 $('#openbill').addEventListener('click',function(){var r=currentRec();if(r)openBill(r);});
 $('#menuopen').addEventListener('click',function(){openViewer(drawMenu,'Menu',shareMenu);});
-$('#l-open').addEventListener('click',function(){var c=getRec('custs',L.sel);if(c)openViewer(function(){return drawLedger(c.id);},'Ledger - '+(c.name||c.mob),function(){shareLedger(c);});});
+$('#l-open').addEventListener('click',function(){var c=getRec('custs',L.sel);if(c)ledAsk(function(m){openViewer(function(){return drawLedger(c.id,m);},'Ledger - '+(c.name||c.mob),function(){shareLedger(c,m);});});});
 function shareCurrent(fmt){
   if(!S.items.length){say('Add items to the bill first');return;}
   var cu=readCust();
@@ -3712,7 +3734,7 @@ $('#l-due').addEventListener('change',function(e){L.due=e.target.checked;renderL
 $('#l-back').addEventListener('click',function(){L.sel=null;go('cust');refreshView('cust');window.scrollTo(0,0);});
 $('#menujpg').addEventListener('click',function(){shareMenu();});
 $('#l-day').addEventListener('click',function(){if(L.sel)dayBillPop(L.sel);});
-$('#l-jpg').addEventListener('click',function(){var c=getRec('custs',L.sel);if(c)shareLedger(c);});
+$('#l-jpg').addEventListener('click',function(){var c=getRec('custs',L.sel);if(c)ledAsk(function(m){shareLedger(c,m);});});
 $('#l-mode').addEventListener('click',function(e){
   var b=e.target.closest('button');if(!b)return;L.mode=b.getAttribute('data-m');setSeg('#l-mode','m',L.mode);
 });
@@ -3789,7 +3811,7 @@ function onAct(e){
     if(S.id===id)resetBill();
     say('Bill deleted');renderData();
   });
-  else if(act==='rcpt'){var pr=getRec('pays',id);if(pr)payRcptOpen(grpPay(pr).p);}
+  else if(act==='rcpt'){var pr=getRec('pays',id);if(pr)payRcptOpen(grpPay(pr).p,false);}
   else if(act==='delpay')armTap(b,'Tap again to delete',function(){removeRec('pays',id);say('Payment deleted');renderData();});
 }
 $('#l-stmt').addEventListener('click',onAct);
@@ -3866,7 +3888,7 @@ $('#c-items').addEventListener('click',function(e){
   var id=b.getAttribute('data-id'),c=getRec('custs',id);if(!c)return;
   if(b.getAttribute('data-cact')==='call')custCallPop(c);
   else if(b.getAttribute('data-cact')==='pay')custPayPop(c);
-  else if(b.getAttribute('data-cact')==='jpg')shareLedger(c);
+  else if(b.getAttribute('data-cact')==='jpg')ledAsk(function(m){shareLedger(c,m);});
   else if(b.getAttribute('data-cact')==='day')dayBillPop(id);
   else if(b.getAttribute('data-cact')==='edit')custFormShow(true,id);
   else{
