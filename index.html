@@ -1,7 +1,7 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <script>
 /* Self-update stub: BUILD is this file's version. A newer downloaded copy (Settings > App update) runs instead. */
-var BUILD=405;
+var BUILD=408;
 (function(){
   if(window.__ovr){try{localStorage.removeItem('hr12-ovr-boot');}catch(e){}return;}
   try{
@@ -1191,7 +1191,7 @@ header.brand .zoomctl{justify-content:center}
     </section>
 
     <section class="card ldetail" id="l-detail" hidden aria-label="Customer statement">
-      <div><button type="button" class="btn small" id="l-back">← Customers</button></div>
+      <div style="display:flex;gap:8px;align-items:center"><button type="button" class="btn small" id="l-back">← Customers</button><span style="flex:1"></span><button type="button" class="btn small" id="l-prev" aria-label="Pichla customer">&#9664;</button><button type="button" class="btn small" id="l-next" aria-label="Agla customer">&#9654;</button></div>
       <div><h2 id="ld-name"></h2><p id="ld-sub"></p></div>
       <div class="balbig" id="ld-bal"></div>
       <div class="pay-grid">
@@ -3400,7 +3400,7 @@ try{ANL=localStorage.getItem(ANL)||'';}catch(e){}
   },{passive:true});
   document.addEventListener('touchmove',function(e){
     if(!ok)return;var c=e.touches[0],dx=c.clientX-sx,dy=c.clientY-sy;
-    if(!drag){if(Math.abs(dx)>14&&Math.abs(dx)>Math.abs(dy)*1.6){var cur=CURV==='pur'?'demand':CURV,i=ORD.indexOf(cur),j=dx<0?i+1:i-1;if(i<0||j<0||j>=ORD.length){ok=false;return;}drag=true;dEl=curEl();}else return;}
+    if(!drag){if(Math.abs(dx)>14&&Math.abs(dx)>Math.abs(dy)*1.6){if((CURV==='ledger'||CURV==='cust')&&L.sel&&!$('#l-detail').hidden){if(custOrder().length<2){ok=false;return;}drag=true;dEl=curEl();}else{var cur=CURV==='pur'?'demand':CURV,i=ORD.indexOf(cur),j=dx<0?i+1:i-1;if(i<0||j<0||j>=ORD.length){ok=false;return;}drag=true;dEl=curEl();}}else return;}
     if(dEl){var m=Math.max(-160,Math.min(160,dx*.45));dEl.style.transition='none';dEl.style.transform='translateX('+m+'px)';dEl.style.opacity=String(1-Math.min(.35,Math.abs(dx)/700));}
   },{passive:true});
   document.addEventListener('touchcancel',function(){ok=false;drag=false;reset(true);},{passive:true});
@@ -3409,6 +3409,7 @@ try{ANL=localStorage.getItem(ANL)||'';}catch(e){}
     if(!ok){reset(true);return;}ok=false;
     var c=e.changedTouches[0],dx=c.clientX-sx,dy=c.clientY-sy,fast=Date.now()-st<350&&Math.abs(dx)>45;
     if((Math.abs(dx)<70&&!fast)||Math.abs(dx)<Math.abs(dy)*1.6||Date.now()-st>1200){reset(true);return;}
+    if((CURV==='ledger'||CURV==='cust')&&L.sel&&!$('#l-detail').hidden){reset(false);custStep(dx<0?1:-1);return;}
     var cur=CURV==='pur'?'demand':CURV,i=ORD.indexOf(cur);if(i<0){reset(true);return;}
     var j=dx<0?i+1:i-1;if(j<0||j>=ORD.length){reset(true);return;}
     reset(false);go(ORD[j]);refreshView(ORD[j]);window.scrollTo(0,0);
@@ -3731,6 +3732,20 @@ $('#ac-save').addEventListener('click',function(){
 });
 $('#l-search').addEventListener('input',function(e){L.q=e.target.value;renderLedger();});
 $('#l-due').addEventListener('change',function(e){L.due=e.target.checked;renderLedger();});
+function custOrder(){
+  var m=balances(),q=(L.q||'').trim().toLowerCase();
+  return Object.keys(m).map(function(id){return m[id];}).filter(function(o){
+    if(L.due&&o.bal===0&&o.c.id!==L.sel)return false;
+    if(q&&String(o.c.name||'').toLowerCase().indexOf(q)<0&&String(o.c.mob||'').indexOf(q)<0&&o.c.id!==L.sel)return false;
+    return true;
+  }).sort(function(a,b){return b.bal-a.bal||b.last-a.last;}).map(function(o){return o.c.id;});
+}
+function custStep(d){
+  if(!L.sel)return false;var l=custOrder(),i=l.indexOf(L.sel);if(i<0||l.length<2)return false;
+  i=(i+(d>0?1:l.length-1))%l.length;openCust(l[i]);window.scrollTo(0,0);return true;
+}
+$('#l-prev').addEventListener('click',function(){custStep(-1);});
+$('#l-next').addEventListener('click',function(){custStep(1);});
 $('#l-back').addEventListener('click',function(){L.sel=null;go('cust');refreshView('cust');window.scrollTo(0,0);});
 $('#menujpg').addEventListener('click',function(){shareMenu();});
 $('#l-day').addEventListener('click',function(){if(L.sel)dayBillPop(L.sel);});
@@ -4157,28 +4172,42 @@ function dmFmt(n){return String(Math.round(n*100)/100);}
 function dmNeedCount(){return dmIV().filter(function(x){return DM.need[x.id]>0;}).length;}
 var DHK='hr12-dhaba-dmhist-v1',DH=[];try{DH=JSON.parse(localStorage.getItem(DHK)||'[]')||[];}catch(e){DH=[];}
 function dhSave(){try{localStorage.setItem(DHK,JSON.stringify(DH));}catch(e){}}
+var DHALL=false;
+function dhPid(x){
+  if(x.pid!==undefined)return x.pid;
+  var pt=(DM.parties||[]).filter(function(p){return x.sup&&p.name===x.sup;})[0];
+  x.pid=pt?pt.id:'';return x.pid;
+}
 function renderDH(){
-  var h='';
-  if(DH.length){h='<h3 style="margin:0 0 6px;font-size:1rem">Saved demands ('+DH.length+')</h3><ul class="plain">';
-    DH.slice().sort(function(a,b){return b.ts-a.ts;}).forEach(function(x){
-      var dt=new Date(x.ts),tm=('0'+dt.getHours()).slice(-2)+':'+('0'+dt.getMinutes()).slice(-2);
-      h+='<li class="dmr"><div class="dm-n"><b>'+(x.no?'#D'+x.no+' \u00b7 ':'')+esc(fmtDate(x.ts))+' \u00b7 '+tm+'</b><small>'+(x.sup?esc(x.sup)+' \u00b7 ':'')+x.items.length+(x.items.length===1?' item':' items')+'</small></div>'+
+  var cur=DM.supId||'',pcur=(DM.parties||[]).filter(function(p){return p.id===cur;})[0],nm=pcur?pcur.name:'Mera stock';
+  var all=DH.slice().sort(function(a,b){return b.ts-a.ts;}),mine=all.filter(function(x){return dhPid(x)===cur;});
+  var list=DHALL?all:mine,h='';
+  h='<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 6px"><h3 style="margin:0;font-size:1rem">Record \u00B7 '+(DHALL?'Sab parties':esc(nm))+' ('+list.length+')</h3><button type="button" class="btn small" data-dh="all">'+(DHALL?'Sirf '+esc(nm):'Sab parties dekho')+'</button></div>';
+  if(list.length){
+    if(!DHALL){var tot=0;list.forEach(function(x){tot+=x.items.length;});h+='<p class="hint" style="margin:0 0 6px">'+list.length+' demand \u00B7 kul '+tot+' item entries</p>';}
+    h+='<ul class="plain">';
+    list.forEach(function(x){
+      var dt=new Date(x.ts),tm=('0'+dt.getHours()).slice(-2)+':'+('0'+dt.getMinutes()).slice(-2),pn=(DM.parties||[]).filter(function(p){return p.id===dhPid(x);})[0];
+      h+='<li class="dmr"><div class="dm-n"><b>'+(x.no?'#D'+x.no+' \u00b7 ':'')+esc(fmtDate(x.ts))+' \u00b7 '+tm+'</b><small>'+esc((pn?pn.name:(x.sup||'Mera stock')))+' \u00b7 '+x.items.length+(x.items.length===1?' item':' items')+'</small></div>'+
         '<details><summary style="cursor:pointer;color:var(--accent);font-weight:600">Items dekho</summary>'+x.items.map(function(i,k){return '<div class="st-tx"><span>'+(k+1)+'. '+esc(i.n)+'</span><b>'+dmFmt(i.q)+(i.u?' '+esc(i.u):'')+'</b></div>';}).join('')+'</details>'+
         '<div class="dm-act"><button type="button" class="btn small" data-dh="wa" data-id="'+esc(x.id)+'">WhatsApp</button><button type="button" class="btn small" data-dh="load" data-id="'+esc(x.id)+'">Load</button><button type="button" class="btn small" data-dh="del" data-id="'+esc(x.id)+'">Delete</button></div></li>';});
-    h+='</ul>';}
+    h+='</ul>';
+  }else h+='<p class="hint">'+esc(nm)+' ka abhi koi saved demand nahi. "Save demand" dabane par yahan record banega.</p>';
   $('#dh-box').innerHTML=h;
 }
 $('#dm-savebtn').addEventListener('click',function(){
   var rows=dmSorted().filter(function(x){return DM.need[x.id]>0;});
   if(!rows.length){say('Select a quantity in the demand first');return;}
   var dno=0;DH.forEach(function(x){if(x.no>dno)dno=x.no;});
-  DH.push({id:'h'+Date.now().toString(36),ts:Date.now(),no:dno+1,sup:DM.supName||'',mob:DM.sup||'',items:rows.map(function(x){return {n:x.n,u:x.u||'',q:DM.need[x.id],c:dmCat(x)};})});
+  DH.push({id:'h'+Date.now().toString(36),ts:Date.now(),no:dno+1,pid:DM.supId||'',sup:DM.supName||'',mob:DM.sup||'',items:rows.map(function(x){return {n:x.n,u:x.u||'',q:DM.need[x.id],c:dmCat(x)};})});
   dhSave();renderDH();say('Demand saved');
   var mm=String(DM.sup||'9050071223').replace(/\D/g,''),aa=document.createElement('a');
   aa.href='https://wa.me/'+(mm.length===10?'91'+mm:'')+'?text='+encodeURIComponent(dmText());aa.target='_blank';aa.rel='noopener';document.body.appendChild(aa);aa.click();aa.remove();
 });
 $('#dh-box').addEventListener('click',function(e){
-  var b=e.target.closest('button[data-dh]');if(!b)return;var id=b.getAttribute('data-id'),r=DH.filter(function(x){return x.id===id;})[0];if(!r)return;
+  var b=e.target.closest('button[data-dh]');if(!b)return;
+  if(b.getAttribute('data-dh')==='all'){DHALL=!DHALL;renderDH();return;}
+  var id=b.getAttribute('data-id'),r=DH.filter(function(x){return x.id===id;})[0];if(!r)return;
   if(b.getAttribute('data-dh')==='wa'){
     var L2=['*Demand'+(r.no?' #D'+r.no:'')+' - '+SHOP_NAME+'*',(r.sup?'Supplier: '+r.sup+' \u00B7 ':'')+fmtDate(r.ts),''];
     r.items.forEach(function(i,k){L2.push((k+1)+'. '+i.n+' - '+dmFmt(i.q)+(i.u?' '+i.u:''));});
@@ -4188,7 +4217,8 @@ $('#dh-box').addEventListener('click',function(e){
   }
   if(b.getAttribute('data-dh')==='load'){
     armTap(b,'Tap again: this will replace the current demand',function(){
-      DM.need={};var miss=0;r.items.forEach(function(i){var it=DM.items.filter(function(x){return normName(x.n)===normName(i.n);})[0];if(it)DM.need[it.id]=i.q;else miss++;});
+      var rp=dhPid(r);if(rp!==(DM.supId||'')){var up=(DM.parties||[]).filter(function(p){return p.id===rp;})[0];DM.supId=up?up.id:'';DM.supName=up?up.name:'';if(up)DM.sup=String(up.mob||'');}
+      DM.need={};var miss=0;r.items.forEach(function(i){var it=DM.items.filter(function(x){return (x.pid||'')===rp&&normName(x.n)===normName(i.n);})[0];if(it)DM.need[it.id]=i.q;else miss++;});
       dmSave();renderDemand();say(miss?'Loaded ('+miss+' items not found in the list)':'Demand loaded');window.scrollTo(0,0);});
   }else armTap(b,'Tap again to delete',function(){DH=DH.filter(function(x){return x.id!==id;});dhSave();renderDH();});
 });
@@ -5350,10 +5380,12 @@ try{stCarry();}catch(e){}
 function stCalc(s,m){
   try{stCarry();}catch(e){}
   var nd=mDays(m),el=stElapsed(m),pr=0,ab=0,hf=0,abE=0,hfE=0,i,k,a;
-  for(i=1;i<=nd;i++){k=m+'-'+pad(i);a=(ST.att[k]||{})[s.id];if(a==='P')pr++;else if(a==='A'){ab++;if(i<=el)abE++;}else if(a==='H'){hf++;if(i<=el)hfE++;}}
-  var per=s.sal/nd,base=r2(per*el),ded=r2(per*(abE+hfE*0.5)),net=r2(base-ded),adv=0,ml=0,paid=0,ot=0;
+  var dj=s.doj||dateKey(new Date(s.ts||Date.now())),dm=dj.slice(0,7),st0=!s.doj?1:(m>dm?1:(m===dm?(+dj.slice(8)||1):nd+1));
+  for(i=1;i<=nd;i++){if(i<st0)continue;k=m+'-'+pad(i);a=(ST.att[k]||{})[s.id];if(a==='P')pr++;else if(a==='A'){ab++;if(i<=el)abE++;}else if(a==='H'){hf++;if(i<=el)hfE++;}}
+  var wd=Math.max(0,el-st0+1),ob=(m===dm&&s.ob)?r2(s.ob):0;
+  var per=s.sal/nd,base=r2(per*wd),ded=r2(per*(abE+hfE*0.5)),net=r2(base-ded),adv=0,ml=0,paid=0,ot=0;
   ST.tx.forEach(function(t){if(t.sid!==s.id||String(t.d).slice(0,7)!==m)return;if(t.type==='adv')adv+=t.amt;else if(t.type==='meal')ml+=t.amt;else if(t.type==='sal')paid+=t.amt;else if(t.type==='ot')ot+=t.amt;});
-  return {nd:nd,el:el,pr:pr,ab:ab,hf:hf,per:per,base:base,ded:ded,net:net,ot:r2(ot),adv:r2(adv),ml:r2(ml),paid:r2(paid),bal:r2(net+ot-adv-ml-paid)};
+  return {nd:nd,el:el,wd:wd,ob:ob,pr:pr,ab:ab,hf:hf,per:per,base:base,ded:ded,net:net,ot:r2(ot),adv:r2(adv),ml:r2(ml),paid:r2(paid),bal:r2(net+ot+ob-adv-ml-paid)};
 }
 async function drawStaff(s,m){
   await fontsReady();
@@ -5370,10 +5402,11 @@ async function drawStaff(s,m){
   g.textAlign='left';g.fillStyle='#12222C';g.font=F(800,20,1);g.fillText(s.name,M,170);
   g.font=F(600,15);var y=202;
   row('Monthly salary',money(s.sal),y);y+=26;
-  row('Days so far ('+c.el+'/'+c.nd+')',money(c.base),y);y+=26;
+  row('Days so far ('+c.wd+'/'+c.nd+')',money(c.base),y);y+=26;
   row('Present '+c.pr+' · Absent '+c.ab+(c.hf?' + '+c.hf+' half':''),'- '+money(c.ded),y,'#B3261E');y+=26;
   row('Net salary',money(c.net),y);y+=26;
   if(c.ot){row('Overtime','+ '+money(c.ot),y,'#1E7A3C');y+=26;}
+  if(c.ob){row('Opening balance',(c.ob>0?'+ ':'- ')+money(Math.abs(c.ob)),y);y+=26;}
   row('Advance taken','- '+money(c.adv),y);y+=26;
   row('Menu items taken','- '+money(c.ml),y);y+=26;
   row('Salary paid','- '+money(c.paid),y);y+=14;hr(y);y+=40;
@@ -5408,17 +5441,31 @@ function renderStaff(){
 }
 function stAddForm(){
   var s=SV.edit?stFind(SV.edit):null;
-  return '<div class="st-f"><b>'+(s?'Edit staff':'New staff')+'</b><label for="st-n">Name</label><input id="st-n" type="text" autocomplete="off" value="'+esc(s?s.name:'')+'"><label for="st-m">Mobile (optional)</label><input id="st-m" type="tel" inputmode="numeric" maxlength="10" value="'+esc(s?s.mob||'':'')+'"><label for="st-s">Monthly salary (₹)</label><input id="st-s" type="number" inputmode="decimal" min="0" value="'+(s?s.sal:'')+'"><div class="actions" style="margin:10px 0 0"><button type="button" class="btn primary" data-st="saveStaff">Save</button><button type="button" class="btn" data-st="canceladd">Cancel</button></div></div>';
+  var IS=' style="width:100%;box-sizing:border-box"';
+  return '<div class="st-f"><b>'+(s?'Edit staff':'New staff \u2014 joining details')+'</b>'+
+  '<label for="st-n">Name</label><input id="st-n" type="text" autocomplete="off" value="'+esc(s?s.name:'')+'">'+
+  '<label for="st-m">Mobile (optional)</label><input id="st-m" type="tel" inputmode="numeric" maxlength="10" value="'+esc(s?s.mob||'':'')+'">'+
+  '<label for="st-des">Kaam / Designation (jaise Cook, Waiter, Helper)</label><input id="st-des" type="text" autocomplete="off" value="'+esc(s?s.des||'':'')+'">'+
+  '<label for="st-doj">Date of joining (DOJ)</label><input id="st-doj" type="date" value="'+esc(s?(s.doj||dateKey(new Date(s.ts||Date.now()))):dateKey())+'">'+
+  '<label for="st-s">Monthly salary (\u20B9)</label><input id="st-s" type="number" inputmode="decimal" min="0" value="'+(s?s.sal:'')+'">'+
+  '<label for="st-ob">Opening balance (\u20B9) \u2014 joining ke time ka purana hisaab</label><input id="st-ob" type="number" inputmode="decimal" min="0" value="'+(s&&s.ob?Math.abs(s.ob):'')+'">'+
+  '<select id="st-obt"'+IS+'><option value="due"'+(s&&s.ob<0?'':' selected')+'>Staff ko dena baaki hai (+)</option><option value="adv"'+(s&&s.ob<0?' selected':'')+'>Staff ne advance liya hua hai (\u2212)</option></select>'+
+  '<label for="st-ad">Address (optional)</label><input id="st-ad" type="text" autocomplete="off" value="'+esc(s?s.ad||'':'')+'">'+
+  '<label for="st-nt">Note (optional)</label><input id="st-nt" type="text" autocomplete="off" value="'+esc(s?s.nt||'':'')+'">'+
+  '<div class="actions" style="margin:10px 0 0"><button type="button" class="btn primary" data-st="saveStaff">Save</button><button type="button" class="btn" data-st="canceladd">Cancel</button></div></div>';
 }
 function stDetailHtml(s){
   var c=stCalc(s,SV.m),m=SV.m,nd=c.nd,first=new Date(+m.split('-')[0],+m.split('-')[1]-1,1).getDay(),today=dateKey(),h='';
   h+='<div class="actions" style="margin:0 0 8px;align-items:center;flex-wrap:nowrap"><button type="button" class="btn small" data-st="back">&larr; Staff</button><button type="button" class="btn small" data-st="sprev" aria-label="Previous staff">&#9664;</button><b style="flex:1;font-size:1.1rem;text-align:center">'+esc(s.name)+'</b><button type="button" class="btn small" data-st="snext" aria-label="Next staff">&#9654;</button><button type="button" class="btn small" data-st="edit">Edit</button></div>';
   if(SV.add&&SV.edit===s.id)h+=stAddForm();
+  var info=[s.des,s.mob,s.doj?'DOJ '+fmtDate(new Date(s.doj+'T00:00:00').getTime()):'',s.ad].filter(Boolean).join(' \u00B7 ');
+  if(info)h+='<p class="hint" style="margin:0 0 8px">'+esc(info)+(s.nt?'<br>'+esc(s.nt):'')+'</p>';
   h+='<table class="st-sum"><tr><td>Monthly salary</td><td>'+money(s.sal)+'</td></tr>'+
-    '<tr><td>Days so far ('+c.el+'/'+c.nd+')</td><td>'+money(c.base)+'</td></tr>'+
+    '<tr><td>Days so far ('+c.wd+'/'+c.nd+')</td><td>'+money(c.base)+'</td></tr>'+
     '<tr><td>Absence deduction ('+c.ab+(c.hf?' + '+c.hf+' half':'')+' days)</td><td>- '+money(c.ded)+'</td></tr>'+
     '<tr><td>Net salary (so far)</td><td>'+money(c.net)+'</td></tr>'+
     (c.ot?'<tr><td>Overtime</td><td>+ '+money(c.ot)+'</td></tr>':'')+
+    (c.ob?'<tr><td>Opening balance</td><td>'+(c.ob>0?'+ ':'- ')+money(Math.abs(c.ob))+'</td></tr>':'')+
     '<tr><td>Advance taken</td><td>- '+money(c.adv)+'</td></tr>'+
     '<tr><td>Menu items taken</td><td>- '+money(c.ml)+'</td></tr>'+
     '<tr><td>Salary paid</td><td>- '+money(c.paid)+'</td></tr>'+
@@ -5498,7 +5545,8 @@ $('#view-staff').addEventListener('click',function(e){
     if(!nm){say('Enter the staff name.');return;}
     if(mb&&mb.length!==10){say('Mobile must be 10 digits.');return;}
     if(!(sal>0)){say('Enter the monthly salary.');return;}
-    if(SV.edit){var o=stFind(SV.edit);if(o){o.name=nm;o.mob=mb;o.sal=sal;}}else ST.list.push({id:stId(),name:nm,mob:mb,sal:sal,ts:Date.now()});
+    var des=$('#st-des').value.trim(),doj=$('#st-doj').value||dateKey(),obv=num($('#st-ob').value)||0,obs=$('#st-obt').value==='adv'?-obv:obv,ad=$('#st-ad').value.trim(),nt=$('#st-nt').value.trim();
+    if(SV.edit){var o=stFind(SV.edit);if(o){o.name=nm;o.mob=mb;o.sal=sal;o.des=des;o.doj=doj;o.ob=obs;o.ad=ad;o.nt=nt;}}else ST.list.push({id:stId(),name:nm,mob:mb,sal:sal,des:des,doj:doj,ob:obs,ad:ad,nt:nt,ts:Date.now()});
     stSave();SV.add=false;SV.edit='';renderStaff();say('Staff saved');
   }
   else if(a==='open'){SV.sid=id;SV.form='';SV.add=false;renderStaff();window.scrollTo(0,0);}
