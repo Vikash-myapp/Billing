@@ -1,7 +1,7 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <script>
 /* Self-update stub: BUILD is this file's version. A newer downloaded copy (Settings > App update) runs instead. */
-var BUILD=401;
+var BUILD=402;
 (function(){
   if(window.__ovr){try{localStorage.removeItem('hr12-ovr-boot');}catch(e){}return;}
   try{
@@ -2076,15 +2076,15 @@ async function drawLedger(cid){
     var title,sub='',billAmt='',paidAmt='',leftAmt=null,plines=[];
     if(e.t==='b'){
       var b=e.r;
-      if(b.d==='opening'){title='Old balance';billAmt=fmtN(b.pay);leftAmt=b.pay;}
-      else{
-        title='Bill #'+b.no;billAmt=fmtN(b.pay);
-        var tp=b.rcv>0?b.rcv:0;
-        if(b.rcv>0)plines.push('Mila '+fmtN(b.rcv)+' ('+modeName(b.mode)+')');
+      {
+        var op=(b.d==='opening');
+        title=op?'Old balance':'Bill #'+b.no;billAmt=fmtN(b.pay);
+        var tp=(!op&&b.rcv>0)?b.rcv:0;
+        if(!op&&b.rcv>0)plines.push('Mila '+fmtN(b.rcv)+' ('+modeName(b.mode)+')');
         (pmap[b.id]||[]).forEach(function(q){tp=r2(tp+q.amt);plines.push(new Date(q.ts).toLocaleDateString('en-IN',{day:'2-digit',month:'short'})+' '+fmtN(q.amt)+' ('+modeName(q.mode)+')');});
         if(tp>0)paidAmt=fmtN(tp);
         leftAmt=r2(b.pay-tp);
-        sub=b.items.map(function(it){return it.name+(it.portion?' ('+it.portion+')':'')+(it.qty>1?' x'+it.qty:'');}).join(', ');
+        sub=op?'':(b.items||[]).map(function(it){return it.name+(it.portion?' ('+it.portion+')':'')+(it.qty>1?' x'+it.qty:'');}).join(', ');
       }
     }else{
       var p=e.r;title='Payment ('+modeName(p.mode)+')';sub=p.note||'';paidAmt=fmtN(p.amt);
