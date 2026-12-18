@@ -1,7 +1,7 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <script>
 /* Self-update stub: BUILD is this file's version. A newer downloaded copy (Settings > App update) runs instead. */
-var BUILD=399;
+var BUILD=400;
 (function(){
   if(window.__ovr){try{localStorage.removeItem('hr12-ovr-boot');}catch(e){}return;}
   try{
@@ -7819,7 +7819,7 @@ window.__goHome=function(){if(OM)return;CURV='home';try{showView('home');}catch(
 <script>
 /* App update box (Settings, bottom) */
 (function(){
-  var K='hr12-ovr-html',KB='hr12-ovr-b',KF='hr12-ovr-boot',KU='hr12-ovr-url';
+  var K='hr12-ovr-html',KB='hr12-ovr-b',KF='hr12-ovr-boot',KU='hr12-ovr-url',KA='hr12-ovr-auto',DEFU='https://raw.githubusercontent.com/Vikash-myapp/Billing/main/index.html';
   try{localStorage.removeItem(KF);}catch(e){}
   function g(k){try{return localStorage.getItem(k)||'';}catch(e){return '';}}
   var box=document.createElement('div');box.id='upd-box';box.style.cssText='padding:12px;border:1px solid var(--line);border-radius:14px;margin-bottom:14px';
@@ -7827,8 +7827,10 @@ window.__goHome=function(){if(OM)return;CURV='home';try{showView('home');}catch(
   function draw(){
     box.innerHTML='<b>App update</b><div style="color:var(--muted);font-size:.85rem;margin:4px 0 8px">Version <b>v'+cur()+'</b>'+(g(K)&&parseInt(g(KB)||'0',10)>(window.BUILD||0)?' (downloaded update)':' (built-in)')+'. Naya index.html ka link daalo (GitHub raw link), phir Update dabao. Data safe rehta hai.</div>'+
     '<input id="upd-url" type="url" inputmode="url" placeholder="https://raw.githubusercontent.com/.../index.html" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid var(--line);border-radius:10px;font:inherit" value="">'+
+    '<label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="upd-auto"> App kholte hi apne aap update ho</label>'+
     '<div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button type="button" class="btn primary" id="upd-go">Update now</button><button type="button" class="btn" id="upd-reset">Built-in version par wapas</button></div><div id="upd-msg" style="margin-top:8px;font-size:.88rem"></div>';
     box.querySelector('#upd-url').value=g(KU);
+    var ac=box.querySelector('#upd-auto');ac.checked=g(KA)!=='0';ac.onchange=function(){try{localStorage.setItem(KA,ac.checked?'1':'0');}catch(e){}};
     var msg=box.querySelector('#upd-msg');function m(t,bad){msg.textContent=t;msg.style.color=bad?'#c0392b':'inherit';}
     box.querySelector('#upd-go').onclick=function(){
       var u=box.querySelector('#upd-url').value.trim();
@@ -7849,6 +7851,20 @@ window.__goHome=function(){if(OM)return;CURV='home';try{showView('home');}catch(
   draw();
   function put(){var sb=document.getElementById('set-body');if(sb)sb.appendChild(box);}
   put();setTimeout(put,800);setTimeout(put,2800);
+  /* Auto update: every time the app opens, quietly check for a newer index.html */
+  setTimeout(function(){
+    if(g(KA)==='0'||navigator.onLine===false)return;
+    var u=g(KU)||DEFU,ctl=(typeof AbortController!=='undefined')?new AbortController():null,tm=setTimeout(function(){if(ctl)ctl.abort();},9000);
+    fetch(u+(u.indexOf('?')<0?'?':'&')+'t='+Date.now(),{cache:'no-store',signal:ctl?ctl.signal:undefined}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.text();}).then(function(t){
+      clearTimeout(tm);
+      var mm=t.match(/var BUILD=(\d+)/);if(!mm||t.indexOf('</html>')<0||t.length<100000)return;
+      var nb=parseInt(mm[1],10);if(nb<=cur())return;
+      try{if(sessionStorage.getItem('hr12-auto-try')===String(nb))return;sessionStorage.setItem('hr12-auto-try',String(nb));}catch(e){}
+      localStorage.setItem(K,t);localStorage.setItem(KB,String(nb));
+      try{say('Naya version v'+nb+' mila \u2014 update ho raha hai...');}catch(e){}
+      setTimeout(function(){location.reload();},1200);
+    }).catch(function(){clearTimeout(tm);});
+  },2500);
 })();
 /* New items notice (Settings) */
 (function(){
