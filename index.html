@@ -1,7 +1,7 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <script>
 /* Self-update stub: BUILD is this file's version. A newer downloaded copy (Settings > App update) runs instead. */
-var BUILD=395;
+var BUILD=399;
 (function(){
   if(window.__ovr){try{localStorage.removeItem('hr12-ovr-boot');}catch(e){}return;}
   try{
@@ -2392,9 +2392,9 @@ async function drawPayRcpt(p){
   await fontsReady();
   var cu=getRec('custs',p.cid)||{},after=balAfterPay(p),before=r2(after+p.amt);
   var SC=2,W=420,M=20,c=document.createElement('canvas');
-  c.width=W*SC;c.height=760*SC;
+  var PT=payParts(p);c.width=W*SC;c.height=(800+PT.length*30)*SC;
   var g=c.getContext('2d');g.scale(SC,SC);
-  g.fillStyle='#ffffff';g.fillRect(0,0,W,760);
+  g.fillStyle='#ffffff';g.fillRect(0,0,W,800+PT.length*30);
   function hr(y){g.strokeStyle='#C5D6DF';g.lineWidth=1;g.beginPath();g.moveTo(M,y);g.lineTo(W-M,y);g.stroke();}
   function row(l,v,y,col){g.fillStyle='#12222C';g.textAlign='left';g.fillText(l,M,y);g.fillStyle=col||'#12222C';g.textAlign='right';g.fillText(v,W-M,y);g.textAlign='left';}
   g.fillStyle='#FFE81A';g.fillRect(0,0,W,80);
@@ -2417,6 +2417,12 @@ async function drawPayRcpt(p){
   g.font=F(600,16);
   row('Balance before payment',(before<0?'Advance ':'')+money(Math.abs(before)),y);y+=28;
   row('Received now','- '+money(p.amt),y,'#1E7A3C');y+=14;hr(y);y+=34;
+  if(PT.length){
+    g.fillStyle='#4C6272';g.font=F(700,14);g.fillText('Ye payment in bills me lagi:',M,y);y+=26;
+    PT.forEach(function(x){g.font=F(700,15);g.fillStyle='#12222C';g.textAlign='left';g.fillText('Bill #'+x.no,M,y);
+      g.textAlign='right';g.fillStyle=x.paid?'#1E7A3C':'#B26A00';g.fillText(money(x.amt)+(x.paid?'  \u2714 Paid':'  (baaki)'),W-M,y);g.textAlign='left';y+=28;});
+    y+=2;hr(y);y+=34;
+  }
   var lab,col,bg,txt;
   if(after>0){lab='Balance due';col='#B3261E';bg='#FDECEA';txt=money(after);}
   else if(after<0){lab='Advance (jama)';col='#0B5CAD';bg='#E7F1FB';txt=money(-after);}
@@ -2433,7 +2439,7 @@ async function drawPayRcpt(p){
 }
 function payText(p){
   var b=balAfterPay(p);
-  return '*North Indian HR 12 Dhaba*\nPayment received: '+money(p.amt)+' ('+(p.mode==='online'?'Online':'Cash')+')\nDate: '+shortDate(p.ts)+'\n'+(b>0?'Due: '+money(b):(b<0?'Advance: '+money(-b):'Account clear'))+'\nThank you! 9050071223';
+  return '*North Indian HR 12 Dhaba*\nPayment received: '+money(p.amt)+' ('+(p.mode==='online'?'Online':'Cash')+')\nDate: '+shortDate(p.ts)+'\n'+(b>0?'Due: '+money(b):(b<0?'Advance: '+money(-b):'Account clear'))+(function(){var t=payParts(p).map(function(x){return '\nBill #'+x.no+': '+money(x.amt)+(x.paid?' \u2714 Paid':' (baaki)');}).join('');return t?'\nBills:'+t:'';})()+'\nThank you! 9050071223';
 }
 function sendPayRcpt(p){
   var cu=getRec('custs',p.cid)||{};if(!cu.mob||p.mode==='disc')return;
@@ -2443,6 +2449,19 @@ function sendPayRcpt0(p){
   var cu=getRec('custs',p.cid)||{};if(!cu.mob||p.mode==='disc')return;
   WATEXT=payText(p);
   shareImage(function(){return drawPayRcpt(p);},'Payment-'+dateKey(new Date(p.ts))+'-'+cu.mob+'.jpg',cu.name,cu.mob,'Payment receipt');
+}
+function payParts(p){
+  var src=p.parts&&p.parts.length?p.parts:(p.bid?[{bid:p.bid,amt:p.amt}]:[]),out=[];
+  src.forEach(function(x){var b=getRec('bills',x.bid);if(!b)return;out.push({no:b.no,amt:x.amt,paid:billDue(b)<=0});});
+  return out;
+}
+function grpPay(p){
+  if(!p||p.mode==='disc')return {p:p,n:1};
+  var L=D.pays.filter(function(q){return q.cid===p.cid&&q.ts===p.ts&&q.mode===p.mode&&q.mode!=='disc';});
+  if(L.length<2)return {p:p,n:1};
+  var last=L.slice().sort(function(a,b){return a.id<b.id?-1:1;})[L.length-1],tot=0;L.forEach(function(q){tot+=q.amt;});
+  var parts=L.filter(function(q){return q.bid;}).sort(function(a,b){return a.ts-b.ts||(a.id<b.id?-1:1);}).map(function(q){return {bid:q.bid,amt:q.amt};});
+  return {p:Object.assign({},last,{amt:r2(tot),bid:'',note:'',parts:parts}),n:L.length};
 }
 function payRcptOpen(p){
   var cu=getRec('custs',p.cid)||{};
@@ -2875,6 +2894,39 @@ function entries(cid){
   e.forEach(function(x){run+=x.t==='b'?x.r.pay-x.r.rcv:-x.r.amt;x.run=r2(run);});
   return e;
 }
+function adjInfo(cid){
+  var cp=D.pays.filter(function(q){return q.cid===cid&&!q.bid&&q.amt>0;}).sort(function(a,b){return a.ts-b.ts;}),cr=0;
+  cp.forEach(function(q){cr+=q.amt;});
+  var db=D.bills.filter(function(b){return b.cust===cid&&!b.canc&&billDue(b)>0;}).sort(function(a,b){return (a.ts||0)-(b.ts||0);});
+  return {cp:cp,credit:r2(cr),db:db};
+}
+function adjUpdate(){
+  var bt=$('#l-adj');if(!bt)return;
+  if(!L.sel){bt.hidden=true;return;}
+  var a=adjInfo(L.sel);
+  if(a.credit>0&&a.db.length){var t=0;a.db.forEach(function(b){t+=billDue(b);});bt.hidden=false;bt.textContent='\u2705 Purane bill adjust karo \u2014 ek click me ('+money(Math.min(a.credit,r2(t)))+')';}
+  else bt.hidden=true;
+}
+function adjDo(){
+  if(!L.sel)return;
+  var a=adjInfo(L.sel),n=0,used=0,billsDone=0;
+  var due={};a.db.forEach(function(b){due[b.id]=billDue(b);});
+  var qi=0;
+  a.db.forEach(function(b){
+    while(due[b.id]>0&&qi<a.cp.length){
+      var q=a.cp[qi],av=q.amt,take=r2(Math.min(av,due[b.id]));
+      var nq=JSON.parse(JSON.stringify(q));nq.bid=b.id;nq.amt=take;nq.note=(q.note?q.note+' \u00B7 ':'')+'Bill #'+b.no+' me adjust';
+      put('pays',nq);
+      var rem=r2(av-take);
+      due[b.id]=r2(due[b.id]-take);used=r2(used+take);n++;
+      if(rem>0){var rq=JSON.parse(JSON.stringify(q));rq.id=q.id+'r'+n;rq.amt=rem;a.cp[qi]=rq;put('pays',rq);}
+      else qi++;
+    }
+    if(due[b.id]<=0)billsDone++;
+  });
+  say(money(used)+' purane bills me adjust ho gaya ('+billsDone+(billsDone===1?' bill':' bills')+' paid)');
+  renderData();
+}
 function renderDetail(m){
   var c=getRec('custs',L.sel);
   if(!c){L.sel=null;renderLedger();return;}
@@ -2891,6 +2943,7 @@ function renderDetail(m){
     var url=upiUrl(bal,'Balance '+(c.name||c.mob));
     if(url!==ldUrl){ldUrl=url;try{ldQr=makeQr($('#ld-qr'),url,176);}catch(e){qc.hidden=true;}}
   }else{qc.hidden=true;ldUrl='';}
+  adjUpdate();
   var es=entries(c.id).reverse();
   $('#l-stmt').innerHTML=es.length?es.map(function(x){
     var cls=x.run>0?'due':'ok',balTxt='Balance '+money(x.run);
@@ -2914,7 +2967,7 @@ function renderDetail(m){
     }
     var p=x.r;
     return '<li class="ent"><div class="pl"><span class="e-l"><b>'+(p.mode==='disc'?'Discount':(p.amt<0?'Advance returned':'Payment received'))+'</b><small>'+fmtDate(p.ts)+' · '+modeName(p.mode)+(p.note?' · '+esc(p.note):'')+'</small></span>'+
-      '<span class="e-r"><b style="color:var(--good)">-'+money(p.amt)+'</b><small class="bal '+cls+'">'+balTxt+'</small><span style="display:flex;gap:6px"><button type="button" class="btn small" data-act="rcpt" data-id="'+esc(p.id)+'">Receipt JPG</button><button type="button" class="btn small" data-act="delpay" data-id="'+esc(p.id)+'">Delete</button></span></span></div></li>';
+      '<span class="e-r"><b style="color:var(--good)">-'+money(p.amt)+'</b><small class="bal '+cls+'">'+balTxt+'</small><span style="display:flex;gap:6px"><button type="button" class="btn small" data-act="rcpt" data-id="'+esc(p.id)+'">'+(function(){var g_=grpPay(p);return g_.n>1?'Poori receipt '+money(g_.p.amt):'Receipt JPG';})()+'</button><button type="button" class="btn small" data-act="delpay" data-id="'+esc(p.id)+'">Delete</button></span></span></div></li>';
   }).join(''):'<li><span class="empty">No bills or payments yet.</span></li>';
 }
 function openCust(id){
@@ -3653,6 +3706,7 @@ $('#l-jpg').addEventListener('click',function(){var c=getRec('custs',L.sel);if(c
 $('#l-mode').addEventListener('click',function(e){
   var b=e.target.closest('button');if(!b)return;L.mode=b.getAttribute('data-m');setSeg('#l-mode','m',L.mode);
 });
+(function(){var sv=$('#l-save');if(!sv||$('#l-adj'))return;var b=document.createElement('button');b.type='button';b.className='btn';b.id='l-adj';b.hidden=true;b.style.cssText='border-color:#17703A;color:#17703A;font-weight:700';sv.parentNode.insertBefore(b,sv.nextSibling);b.addEventListener('click',adjDo);})();
 $('#l-save').addEventListener('click',function(){
   var amt=r2(num($('#l-amt').value)),er=$('#l-err');
   if(!L.sel)return;
@@ -3665,7 +3719,7 @@ $('#l-save').addEventListener('click',function(){
     function addP(a,bid,bno){var q={id:base+String.fromCharCode(97+k),cid:L.sel,ts:ts,d:dateKey(new Date(ts)),amt:a,mode:L.mode,note:(bno?'Bill #'+bno+(unote?' · '+unote:''):unote)};if(bid)q.bid=bid;k++;put('pays',q);np=q;}
     mine.forEach(function(x){if(left<=0)return;var a=r2(Math.min(left,billDue(x)));if(a>0){addP(a,x.id,x.no);left=r2(left-a);}});
     if(left>0)addP(left,'','');
-    if(k>1)np=Object.assign({},np,{amt:amt});
+    if(k>1)np=Object.assign({},np,{amt:amt,bid:'',note:'',parts:D.pays.filter(function(q){return q.ts===ts&&q.cid===L.sel&&q.bid;}).map(function(q){return {bid:q.bid,amt:q.amt};})});
   } else {np={id:base,cid:L.sel,ts:ts,d:dateKey(new Date(ts)),amt:amt,mode:L.mode,note:unote};put('pays',np);}
   $('#l-note').value='';
   if(S.fmt!=='none')sendPayRcpt(np);
@@ -3725,7 +3779,7 @@ function onAct(e){
     if(S.id===id)resetBill();
     say('Bill deleted');renderData();
   });
-  else if(act==='rcpt'){var pr=getRec('pays',id);if(pr)payRcptOpen(pr);}
+  else if(act==='rcpt'){var pr=getRec('pays',id);if(pr)payRcptOpen(grpPay(pr).p);}
   else if(act==='delpay')armTap(b,'Tap again to delete',function(){removeRec('pays',id);say('Payment deleted');renderData();});
 }
 $('#l-stmt').addEventListener('click',onAct);
@@ -4499,7 +4553,7 @@ $('#pb-save').addEventListener('click',function(){
 async function drawKot(rec){
   await fontsReady();
   var SC=2,W=420,M=20,c=document.createElement('canvas');
-  c.width=W*SC;c.height=(400+rec.items.length*110)*SC;
+  c.width=W*SC;c.height=(600+rec.items.length*190)*SC;
   var g=c.getContext('2d');g.scale(SC,SC);
   g.fillStyle='#ffffff';g.fillRect(0,0,W,c.height/SC);
   function wrap(t,max){
@@ -4508,36 +4562,36 @@ async function drawKot(rec){
     if(cur)lines.push(cur);return lines;
   }
   function hr(y){g.strokeStyle='#12222C';g.lineWidth=1.5;g.setLineDash([6,4]);g.beginPath();g.moveTo(M,y);g.lineTo(W-M,y);g.stroke();g.setLineDash([]);}
-  g.fillStyle='#12222C';g.fillRect(0,0,W,64);
-  g.fillStyle='#FFE81A';g.textAlign='center';g.font=F(800,30,1);g.fillText(rec.kotNew?'KOT - UPDATED':'KOT',W/2,42);
-  g.fillStyle='#12222C';g.textAlign='left';g.font=F(700,16);
-  var y=94;g.fillText('Bill no: '+rec.no,M,y);
-  g.textAlign='right';g.fillText(fmtStamp(rec.ts),W-M,y);g.textAlign='left';
+  g.fillStyle='#12222C';g.fillRect(0,0,W,84);
+  g.fillStyle='#FFE81A';g.textAlign='center';g.font=F(800,44,1);g.fillText(rec.kotNew?'KOT - UPDATED':'KOT',W/2,58);
+  g.fillStyle='#12222C';g.textAlign='left';g.font=F(700,22);
+  var y=122;g.fillText('Bill no: '+rec.no,M,y);
+  y+=26;g.font=F(600,18);g.fillText(fmtStamp(rec.ts),M,y);g.font=F(700,22);
   var who=rec.name||rec.mob||'';
-  if(rec.ot==='table'&&rec.tbl){y+=36;g.font=F(800,30,1);g.fillText('TABLE '+rec.tbl,M,y);}
-  else if(rec.ot==='walk'&&!who){y+=26;g.font=F(800,17);g.fillText('WALK-IN',M,y);}
-  else if(who){y+=26;g.font=F(700,17);g.fillText(wrap('Customer: '+who,W-2*M)[0],M,y);}
+  if(rec.ot==='table'&&rec.tbl){y+=48;g.font=F(800,44,1);g.fillText('TABLE '+rec.tbl,M,y);}
+  else if(rec.ot==='walk'&&!who){y+=34;g.font=F(800,24);g.fillText('WALK-IN',M,y);}
+  else if(who){y+=34;g.font=F(700,24);g.fillText(wrap('Customer: '+who,W-2*M)[0],M,y);}
   if(rec.ot==='table'){}
-  else if(!(rec.dl>0||rec.addr)&&rec.pk>0){y+=26;g.font=F(800,16);g.fillText('PARCEL',M,y);}
-  if(rec.ot!=='table'&&(rec.dl>0||rec.addr)){y+=26;g.font=F(800,16);g.fillText('DELIVERY',M,y);
-    if(rec.addr){g.font=F(600,14);wrap(rec.addr,W-2*M).forEach(function(l){y+=21;g.fillText(l,M,y);});}}
-  y+=18;hr(y);y+=30;
+  else if(!(rec.dl>0||rec.addr)&&rec.pk>0){y+=34;g.font=F(800,24);g.fillText('PARCEL',M,y);}
+  if(rec.ot!=='table'&&(rec.dl>0||rec.addr)){y+=34;g.font=F(800,24);g.fillText('DELIVERY',M,y);
+    if(rec.addr){g.font=F(600,19);wrap(rec.addr,W-2*M).forEach(function(l){y+=27;g.fillText(l,M,y);});}}
+  y+=22;hr(y);y+=44;
   var tot=0;
   rec.items.forEach(function(x){
     tot+=x.qty;
     var nm=x.name+(x.portion?' ('+x.portion+')':'');
-    g.font=F(700,20);
-    var lines=wrap(nm,W-2*M-70);
-    if(x.nw>0){g.fillStyle='#FFE81A';g.fillRect(M-8,y-30,W-2*M+16,(lines.length-1)*26+42);}
-    g.font=F(800,26,1);g.fillStyle='#12222C';g.textAlign='left';g.fillText(x.qty+' x',M,y);
-    g.font=F(700,20);
-    if(x.nw>0){g.save();g.font=F(800,13);g.textAlign='right';g.fillStyle='#12222C';g.fillText('NEW +'+x.nw,W-M-2,y-10);g.restore();}
-    lines.forEach(function(l,i){g.fillText(l,M+70,y);if(i<lines.length-1)y+=26;});
-    y+=38;
+    g.font=F(800,32);
+    var lines=wrap(nm,W-2*M-92);
+    if(x.nw>0){g.fillStyle='#FFE81A';g.fillRect(M-8,y-38,W-2*M+16,(lines.length-1)*38+56);}
+    g.font=F(800,38,1);g.fillStyle='#12222C';g.textAlign='left';g.fillText(x.qty+' x',M,y);
+    g.font=F(800,32);
+    if(x.nw>0){g.save();g.font=F(800,17);g.textAlign='right';g.fillStyle='#12222C';g.fillText('NEW +'+x.nw,W-M-2,y-24);g.restore();}
+    lines.forEach(function(l,i){g.fillText(l,M+92,y);if(i<lines.length-1)y+=38;});
+    y+=56;
   });
-  hr(y-14);y+=12;
-  g.font=F(700,16);g.fillText('Total items: '+tot,M,y);
-  y+=26;
+  hr(y-22);y+=16;
+  g.font=F(800,26);g.fillText('Total items: '+tot,M,y);
+  y+=36;
   var out=document.createElement('canvas');out.width=W*SC;out.height=y*SC;
   out.getContext('2d').drawImage(c,0,0);
   return out;
@@ -7145,7 +7199,73 @@ function prTestCanvas(){
   g.font='bold 30px sans-serif';g.fillText('North Indian HR 12 Dhaba',W/2,50);g.font='22px sans-serif';g.fillText('Printer test OK',W/2,95);g.fillText(PR.w===576?'80 mm paper':'58 mm paper',W/2,130);
   g.lineWidth=3;g.strokeRect(4,160,W-8,100);g.font='bold 26px sans-serif';g.fillText('Width '+W+' dots',W/2,220);return c;
 }
-function printBill(rec,quiet){return prPrint(function(){return drawReceipt(rec,true);},'Bill',quiet);}
+
+var PHK='hr12-prhead-v1',PHD={tag:'A Step to Provide the Best Services',addr:'Oppo Piller No. 1, Near Rohtak Resident, Azad Garh, HARYANA',ph:'8708577565',em:'8708577565vb@gmail.com'};
+function prHead(){var o=Object.assign({},PHD);try{var j=JSON.parse(localStorage.getItem(PHK)||'null');if(j&&typeof j==='object')Object.keys(PHD).forEach(function(k){if(typeof j[k]==='string')o[k]=j[k];});}catch(e){}return o;}
+async function drawPrintBill(rec){
+  await fontsReady();
+  var H=prHead(),SC=2,W=320,M=8,CQ=186,CR=246,CT=W-M,prev=rec.prev||0,bal=r2(prev+rec.pay-rec.rcv);
+  var later=D.pays.filter(function(p){return p.bid===rec.id;}).sort(function(a,b){return a.ts-b.ts;});
+  later.forEach(function(p){bal=r2(bal-p.amt);});
+  if(rec.est){prev=0;bal=0;}
+  var c=document.createElement('canvas');c.width=W*SC;c.height=(1400+rec.items.length*120+later.length*40)*SC;
+  var g=c.getContext('2d');g.scale(SC,SC);g.fillStyle='#fff';g.fillRect(0,0,W,c.height/SC);g.fillStyle='#000';
+  function wrap(t,max){var words=String(t).split(/\s+/),lines=[],cur='';words.forEach(function(w){var test=cur?cur+' '+w:w;if(g.measureText(test).width>max&&cur){lines.push(cur);cur=w;}else cur=test;});if(cur)lines.push(cur);return lines;}
+  function ctr(t,fnt,lh){g.font=fnt;g.textAlign='center';wrap(t,W-2*M).forEach(function(l){g.fillText(l,W/2,y);y+=lh;});g.textAlign='left';}
+  function row(l,v,bold){g.font=F(bold?800:600,17);g.textAlign='left';g.fillText(l,M,y);g.textAlign='right';g.fillText(v,W-M,y);g.textAlign='left';y+=25;}
+  function hr(){g.strokeStyle='#000';g.lineWidth=1.2;g.beginPath();g.moveTo(M,y);g.lineTo(W-M,y);g.stroke();}
+  var y=32;
+  ctr(SHOP_NAME,F(800,25,1),30);
+  if(H.tag)ctr(H.tag,F(600,16),21);
+  if(H.addr)ctr(H.addr,F(600,15),20);
+  ctr('Phone: '+(H.ph||SHOP_MOB),F(700,17),24);
+  if(H.em)ctr('@: '+H.em,F(600,15),20);
+  if(!rec.ot||rec.ot==='delivery'){var dv_=dlvOf(rec);ctr('Delivery Boy: '+(dv_.m||SHOP_MOB),F(700,16),22);}
+  y+=10;g.fillStyle='#000';
+  g.font=F(700,17);g.fillText((rec.est?'Estimate No: ':'Bill No: ')+rec.no,M,y);y+=24;
+  g.font=F(600,15);g.fillText('Created On: '+fmtStamp(rec.ts),M,y);y+=24;
+  if(rec.ot==='table'&&rec.tbl){g.font=F(800,19);g.fillText('Table No: '+rec.tbl,M,y);y+=26;}
+  var bt=[rec.name,rec.mob].filter(Boolean).join(' | ');
+  if(bt){g.font=F(700,16);wrap('Bill To: '+bt,W-2*M).forEach(function(l){g.fillText(l,M,y);y+=22;});}
+  if(rec.addr&&rec.ot!=='table'){g.font=F(600,15);wrap('Address: '+rec.addr,W-2*M).forEach(function(l){g.fillText(l,M,y);y+=20;});}
+  y+=6;hr();y+=22;
+  g.font=F(800,16);g.fillText('Item Name',M,y);g.textAlign='right';g.fillText('Qty',CQ,y);g.fillText('Rate',CR,y);g.fillText('Total',CT,y);g.textAlign='left';
+  y+=8;hr();y+=24;
+  var tq=0;
+  rec.items.forEach(function(x){
+    tq+=x.qty;g.font=F(700,17);
+    var ls=wrap(x.name+(x.portion?' ('+x.portion+')':''),CQ-M-34);
+    ls.forEach(function(l,k){g.fillText(l,M,y+k*21);});
+    g.textAlign='right';g.font=F(700,17);g.fillText(String(x.qty),CQ,y);g.fillText(fmtN(x.rate),CR,y);g.fillText(fmtN(x.rate*x.qty),CT,y);g.textAlign='left';
+    y+=ls.length*21+7;
+  });
+  y+=2;hr();y+=24;
+  g.font=F(800,17);g.fillText('Total Items: '+rec.items.length,M,y);y+=24;
+  g.fillText('Total Quantity: '+tq,M,y);y+=28;
+  row('Sub Total','\u20B9'+fmtN(rec.sub));
+  if(rec.dl)row('Delivery charge','\u20B9'+fmtN(rec.dl));
+  if(rec.pk)row('Packing charge','\u20B9'+fmtN(rec.pk));
+  if(rec.rp)row('Rapido charge','\u20B9'+fmtN(rec.rp));
+  if(rec.sv)row('Service charge','\u20B9'+fmtN(rec.sv));
+  if(rec.disc)row('Discount','-\u20B9'+fmtN(rec.disc));
+  y+=2;hr();y+=34;
+  g.font=F(800,28,1);g.textAlign='center';g.fillText('Total \u20B9'+fmtN(rec.pay),W/2,y);g.textAlign='left';y+=26;
+  if(prev>0){row('Previous balance','\u20B9'+fmtN(prev));row('Total with previous','\u20B9'+fmtN(prev+rec.pay),true);}
+  else if(prev<0)row('Advance paid earlier','\u20B9'+fmtN(-prev));
+  if(rec.rcv>0)row('Received ('+modeName(rec.mode)+')','\u20B9'+fmtN(rec.rcv));
+  later.forEach(function(p){row('Received '+fmtDate(p.ts)+' ('+modeName(p.mode)+')','\u20B9'+fmtN(p.amt));});
+  if(bal>0){
+    y+=2;row(rec.cr?'Credit - Balance due':'Balance due','\u20B9'+fmtN(bal),true);
+    if(!rec.cr){
+      try{var holder=document.createElement('div');makeQr(holder,upiUrl(bal,billNote(rec.no,rec.name)),360);var qc=holder.querySelector('canvas');
+        if(qc&&qc.width>0){y+=6;g.font=F(600,14);g.textAlign='center';g.fillText('Scan to pay \u20B9'+fmtN(bal)+' by UPI',W/2,y);y+=8;g.imageSmoothingEnabled=false;g.drawImage(qc,(W-170)/2,y,170,170);g.imageSmoothingEnabled=true;y+=170+20;g.fillText(UPI_ID,W/2,y);g.textAlign='left';y+=14;}}catch(e){}
+    }
+  }else if(bal<0)row('Advance balance','\u20B9'+fmtN(-bal),true);
+  y+=10;g.font=F(700,16);g.textAlign='center';g.fillText('Thank you! Visit again.',W/2,y);y+=26;
+  var out=document.createElement('canvas');out.width=W*SC;out.height=Math.ceil(y*SC);out.getContext('2d').drawImage(c,0,0);
+  return out;
+}
+function printBill(rec,quiet){return prPrint(function(){return drawPrintBill(rec);},'Bill',quiet);}
 function prUi(){
   var st=$('#pr-st');if(!st)return;
   var ok=!!(PRC&&PRD&&PRD.gatt&&PRD.gatt.connected);
@@ -7327,6 +7447,29 @@ function rbBtn(){var b=$('#rb-open');if(b)b.textContent='Recycle bin ('+RB.list.
     else if(id==='ud-xs'){var xn=c.querySelector('#ud-xn').value.trim(),xm=c.querySelector('#ud-xm').value.trim(),xi=parseInt(c.querySelector('#ud-xi').value,10);if(!xn){er('#ud-xe','Naam likho');return;}if(!/^\d{10}$/.test(xm)){er('#ud-xe','Mobile 10 digit ka hona chahiye');return;}if(xi>=0&&DBX[xi]){DBX[xi]={n:xn,m:xm};}else DBX.push({n:xn,m:xm});dbSaveX();say('Delivery boy save ho gaya');draw();}
     else if(u==='ed'){var i=+t.getAttribute('data-i'),x=DBX[i];if(!x)return;c.querySelector('#ud-xn').value=x.n;c.querySelector('#ud-xm').value=x.m;c.querySelector('#ud-xi').value=i;c.querySelector('#ud-xn').focus();}
     else if(u==='dl'){var j=+t.getAttribute('data-i');if(!DBX[j])return;if(t.dataset.arm){DBX.splice(j,1);dbSaveX();say('Delivery boy hata diya');draw();}else{t.dataset.arm='1';t.textContent='Pakka hatao?';}}
+  });
+  draw();sb.appendChild(c);
+})();
+
+
+/* ---------- Settings: Print header ---------- */
+(function(){
+  var sb=$('#set-body');if(!sb)return;
+  var c=document.createElement('section');c.id='ph-box';c.className='card';c.style.cssText='margin:0;box-shadow:none';
+  var IS='width:100%;box-sizing:border-box;padding:10px;margin-top:6px';
+  function draw(){var H=prHead();
+    c.innerHTML='<h2 style="font-size:1rem"><span class="mark">Print bill header</span></h2>'+
+    '<div class="hint" style="margin-bottom:6px">Ye lines printer wale bill ke upar chhapengi.</div>'+
+    '<input id="ph-tag" type="text" placeholder="Tagline" style="'+IS+'" value="'+esc(H.tag)+'">'+
+    '<input id="ph-addr" type="text" placeholder="Address" style="'+IS+'" value="'+esc(H.addr)+'">'+
+    '<input id="ph-ph" type="tel" placeholder="Phone" style="'+IS+'" value="'+esc(H.ph)+'">'+
+    '<input id="ph-em" type="text" autocapitalize="none" placeholder="Email" style="'+IS+'" value="'+esc(H.em)+'">'+
+    '<button type="button" class="btn small primary" id="ph-s" style="margin-top:8px">Save</button>';
+  }
+  c.addEventListener('click',function(e){
+    if(e.target.id!=='ph-s')return;
+    var o={tag:c.querySelector('#ph-tag').value.trim(),addr:c.querySelector('#ph-addr').value.trim(),ph:c.querySelector('#ph-ph').value.trim(),em:c.querySelector('#ph-em').value.trim()};
+    try{localStorage.setItem(PHK,JSON.stringify(o));}catch(x){}say('Print header save ho gaya');
   });
   draw();sb.appendChild(c);
 })();
