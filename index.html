@@ -1,7 +1,7 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <script>
 /* Self-update stub: BUILD is this file's version. A newer downloaded copy (Settings > App update) runs instead. */
-var BUILD=400;
+var BUILD=401;
 (function(){
   if(window.__ovr){try{localStorage.removeItem('hr12-ovr-boot');}catch(e){}return;}
   try{
@@ -2037,7 +2037,11 @@ async function drawLedger(cid){
   var cu=getRec('custs',cid)||{},SC=2,W=420,M=20;
   var es=entries(cid),bal=custBal(cid),shown=es,fwd=null;
   if(es.length>30){shown=es.slice(es.length-30);fwd=es[es.length-31].run;}
-  var c=document.createElement('canvas');c.width=W*SC;c.height=(760+shown.length*80)*SC;
+  var bIds={},pmap={};
+  shown.forEach(function(e){if(e.t==='b')bIds[e.r.id]=1;});
+  shown.forEach(function(e){if(e.t!=='b'&&e.r.bid&&bIds[e.r.bid]){(pmap[e.r.bid]=pmap[e.r.bid]||[]).push(e.r);}});
+  shown=shown.filter(function(e){return !(e.t!=='b'&&e.r.bid&&bIds[e.r.bid]);});
+  var c=document.createElement('canvas');c.width=W*SC;c.height=(760+shown.length*130)*SC;
   var g=c.getContext('2d');g.scale(SC,SC);
   g.fillStyle='#ffffff';g.fillRect(0,0,W,c.height/SC);
   function wrap(t,max,n){
@@ -2061,7 +2065,7 @@ async function drawLedger(cid){
   y+=18;hr(y);y+=22;
   g.fillStyle='#4F646E';g.font=F(700,12);
   g.fillText('Date',M,y);g.fillText('Details',90,y);
-  g.textAlign='right';g.fillText('Bill',262,y);g.fillText('Paid',326,y);g.fillText('Balance',W-M,y);g.textAlign='left';
+  g.textAlign='right';g.fillText('Bill',262,y);g.fillText('Payment',326,y);g.fillText('Baaki',W-M,y);g.textAlign='left';
   y+=10;hr(y);y+=22;
   if(fwd!==null){
     g.fillStyle='#4F646E';g.font=F(500,12);g.fillText('Brought forward (earlier entries)',M,y);
@@ -2069,28 +2073,34 @@ async function drawLedger(cid){
     y+=12;hr(y);y+=20;
   }
   shown.forEach(function(e){
-    var title,sub='',billAmt='',paidAmt='';
+    var title,sub='',billAmt='',paidAmt='',leftAmt=null,plines=[];
     if(e.t==='b'){
       var b=e.r;
-      if(b.d==='opening'){title='Old balance';billAmt=fmtN(b.pay);}
+      if(b.d==='opening'){title='Old balance';billAmt=fmtN(b.pay);leftAmt=b.pay;}
       else{
-        title='Bill #'+b.no;billAmt=fmtN(b.pay);if(b.rcv>0)paidAmt=fmtN(b.rcv);
+        title='Bill #'+b.no;billAmt=fmtN(b.pay);
+        var tp=b.rcv>0?b.rcv:0;
+        if(b.rcv>0)plines.push('Mila '+fmtN(b.rcv)+' ('+modeName(b.mode)+')');
+        (pmap[b.id]||[]).forEach(function(q){tp=r2(tp+q.amt);plines.push(new Date(q.ts).toLocaleDateString('en-IN',{day:'2-digit',month:'short'})+' '+fmtN(q.amt)+' ('+modeName(q.mode)+')');});
+        if(tp>0)paidAmt=fmtN(tp);
+        leftAmt=r2(b.pay-tp);
         sub=b.items.map(function(it){return it.name+(it.portion?' ('+it.portion+')':'')+(it.qty>1?' x'+it.qty:'');}).join(', ');
       }
     }else{
       var p=e.r;title='Payment ('+modeName(p.mode)+')';sub=p.note||'';paidAmt=fmtN(p.amt);
     }
     g.font=F(500,11);var sl=sub?wrap(sub,122,2):[];
+    var nsl=sl.length;plines.forEach(function(l){sl.push(l);});
     var rh=sl.length?(14+sl.length*13):16;
     g.fillStyle='#12222C';g.font=F(500,12);
     g.fillText(new Date(e.ts).toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'2-digit'}),M,y);
     g.font=F(600,13);g.fillText(title,90,y);
     g.fillStyle='#4F646E';g.font=F(500,11);
-    sl.forEach(function(l,k){g.fillText(l,90,y+14+k*13);});
+    sl.forEach(function(l,k){g.fillStyle=k>=nsl?'#17703A':'#4F646E';g.fillText(l,90,y+14+k*13);});
     g.textAlign='right';g.font=F(500,12);
     if(billAmt){g.fillStyle='#12222C';g.fillText(billAmt,262,y);}
     if(paidAmt){g.fillStyle='#17703A';g.fillText(paidAmt,326,y);}
-    g.fillStyle=e.run>0?'#B3261E':'#17703A';g.font=F(700,12);g.fillText(fmtN(e.run),W-M,y);
+    if(leftAmt!==null){g.fillStyle=leftAmt>0?'#B3261E':'#17703A';g.font=F(700,12);g.fillText(leftAmt>0?fmtN(leftAmt):'Paid \u2714',W-M,y);}
     g.textAlign='left';
     y+=rh+6;hr(y);y+=18;
   });
