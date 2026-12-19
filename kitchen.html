@@ -1,0 +1,167 @@
+<!doctype html><html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#14202A"><title>HR 12 Kitchen</title>
+<script>
+/* Firebase sync shim: gives the app a 'db' like the Claude viewer does, when running as a normal web page / Android WebView */
+(function(){
+  if(window.claude)return;
+  var KEY='hr12-dhaba-fbcfg',cfg=null;
+  try{cfg=JSON.parse(localStorage.getItem(KEY)||'null');}catch(e){}
+  if(cfg&&!(cfg.apiKey&&cfg.projectId))cfg=null;
+  var V='10.12.2',P=null;
+  function load(u){return new Promise(function(res,rej){var el=document.createElement('script');el.src=u;el.onload=res;el.onerror=function(){rej(new Error('load '+u));};document.head.appendChild(el);});}
+  function san(d){return d===undefined?d:JSON.parse(JSON.stringify(d));}
+  function wrapDoc(ref){return {
+    set:function(d,o){return ref.set(san(d),o);},
+    update:function(d){return ref.update(san(d));},
+    delete:function(){return ref.delete();},
+    get:function(){return ref.get();},
+    onSnapshot:function(a,b){return ref.onSnapshot({includeMetadataChanges:true},a,b);}
+  };}
+  function boot(){
+    if(P)return P;
+    P=(window.firebase&&window.firebase.firestore?Promise.resolve():load('https://www.gstatic.com/firebasejs/'+V+'/firebase-app-compat.js').then(function(){return load('https://www.gstatic.com/firebasejs/'+V+'/firebase-auth-compat.js');}).then(function(){return load('https://www.gstatic.com/firebasejs/'+V+'/firebase-firestore-compat.js');}))
+    .then(function(){
+      var fb=window.firebase;
+      if(!fb.apps.length)fb.initializeApp(cfg);
+      var fs=fb.firestore();
+      try{fs.enablePersistence({synchronizeTabs:true}).catch(function(){});}catch(e){}
+      return new Promise(function(res){
+        var done=false,fin=function(){if(!done){done=true;res();}};
+        var a=fb.auth();
+        a.onAuthStateChanged(function(u){
+          if(u){fin();}
+          else{a.signInAnonymously().then(fin,fin);}
+        });
+        setTimeout(fin,6000);
+      }).then(function(){
+        window.__fbStatus='on';
+        return {doc:function(p){return wrapDoc(fs.doc(p));},collection:function(p){var c=fs.collection(p);return {onSnapshot:function(a,b){return c.onSnapshot({includeMetadataChanges:true},a,b);}};}};
+      });
+    }).catch(function(e){window.__fbStatus='err';return null;});
+    return P;
+  }
+  window.claude={__shim:true,__cfg:!!cfg,use:function(n){return n==='db'&&cfg?boot():Promise.resolve(null);}};
+})();
+</script>
+<style>
+:root{--bg:#10181F;--card:#1B2832;--ink:#F2F6F8;--mut:#9FB2BD;--line:#2D3E4A;--new:#F5B700;--acc:#2E9E5B;--rdy:#2D7FF9;--bad:#E5484D}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 "Hind","Noto Sans Devanagari",system-ui,sans-serif;padding-bottom:40px}
+header{position:sticky;top:0;z-index:5;background:#0B1116;padding:10px 12px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line)}
+header h1{font-size:1.15rem;margin:0;flex:1}
+.dot{width:10px;height:10px;border-radius:50%;background:#777;display:inline-block;margin-right:6px}
+.dot.on{background:var(--acc)}
+.hb{background:#22323D;color:var(--ink);border:0;border-radius:10px;padding:8px 12px;font:inherit;font-weight:700}
+.tabs{display:flex;gap:8px;padding:10px 12px;overflow:auto}
+.tab{flex:1;min-width:84px;background:var(--card);color:var(--ink);border:2px solid transparent;border-radius:12px;padding:10px 6px;font:inherit;font-weight:800;text-align:center}
+.tab small{display:block;font-weight:600;color:var(--mut)}
+.tab[aria-pressed=true]{border-color:var(--new)}
+.tab b{font-size:1.25rem}
+#list{padding:0 12px;display:grid;gap:12px}
+.card{background:var(--card);border-radius:16px;padding:14px;border-left:8px solid var(--new)}
+.card.accepted{border-left-color:var(--acc)}.card.ready{border-left-color:var(--rdy)}.card.cancelled,.card.rejected{border-left-color:var(--bad)}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.no{font-size:1.5rem;font-weight:800}
+.tag{display:inline-block;background:#2A3D4A;border-radius:999px;padding:3px 10px;font-weight:800;font-size:.95rem;margin-top:2px}
+.ago{color:var(--mut);font-weight:700;white-space:nowrap}.ago.late{color:var(--bad)}
+.items{margin:10px 0;display:grid;gap:6px}
+.it{display:flex;gap:10px;font-size:1.35rem;font-weight:800;line-height:1.25}
+.it .q{min-width:2.6em;color:var(--new)}
+.badge{display:inline-block;border-radius:8px;padding:3px 9px;font-weight:800;margin:0 6px 6px 0}
+.b-ed{background:#5A3B00;color:#FFD27A}.b-bad{background:#4B1A1C;color:#FF9EA1}.b-ok{background:#16422A;color:#8EE3B0}
+.acts{display:flex;gap:8px;margin-top:6px}
+.btn{flex:1;border:0;border-radius:14px;padding:16px 8px;font:inherit;font-size:1.15rem;font-weight:800;color:#fff}
+.btn.ok{background:var(--acc)}.btn.rdy{background:var(--rdy)}.btn.no{background:#4B2A2C;flex:.55}.btn.gr{background:#3A4C58}
+.empty{text-align:center;color:var(--mut);padding:40px 10px;font-size:1.1rem}
+.setup{margin:12px;background:var(--card);border-radius:16px;padding:14px}
+.setup textarea{width:100%;min-height:120px;border-radius:10px;border:1px solid var(--line);background:#0B1116;color:var(--ink);padding:10px;font:13px monospace}
+.setup .err{color:#FF9EA1;margin-top:6px}
+</style></head><body>
+<header><h1><span class="dot" id="dot"></span>HR 12 Kitchen</h1><button class="hb" id="snd" type="button">🔔 Awaaz ON</button><button class="hb" id="cfgb" type="button">⚙️</button></header>
+<div id="setup" class="setup" hidden></div>
+<div class="tabs" id="tabs"></div>
+<div id="list"></div>
+<script>
+(function(){
+  var TABS=[['new','Naye','OK dabao'],['acc','Ban rahe','Ready karo'],['rdy','Ready','Nikal gaya'],['all','Sab','aaj']];
+  var ORD={},TAB='new',REF=null,SEEN={},FIRST=true,SOUND=true,AC=null,STAT='';
+  try{SOUND=localStorage.getItem('hr12-k-snd')!=='0';}catch(e){}
+  function $(s){return document.querySelector(s);}
+  function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  function beep(){
+    if(!SOUND)return;
+    try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();
+      [0,0.28,0.56].forEach(function(t){var o=AC.createOscillator(),g=AC.createGain();o.type='square';o.frequency.value=t===0.56?1046:880;g.gain.value=0.25;o.connect(g);g.connect(AC.destination);o.start(AC.currentTime+t);o.stop(AC.currentTime+t+0.2);});}catch(e){}
+    try{if(navigator.vibrate)navigator.vibrate([300,120,300]);}catch(e){}
+  }
+  document.addEventListener('click',function(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();}catch(e){}},{once:true});
+  function otLabel(o){return o.ot==='table'?'🍽 Table '+(o.tbl||''):o.ot==='walk'?'🚶 Walk-in / Parcel':'🛵 Delivery';}
+  function ago(ts){var m=Math.max(0,Math.round((Date.now()-ts)/60000));return m<1?'abhi':m<60?m+' min':Math.floor(m/60)+' ghanta '+(m%60)+' min';}
+  function list(){
+    var now=Date.now();
+    return Object.keys(ORD).map(function(k){return ORD[k];}).filter(function(o){return o&&o.id&&o.st!=='done'&&now-(o.ts||0)<20*3600*1000;});
+  }
+  function bucket(o){return o.st==='accepted'?'acc':o.st==='ready'?'rdy':(o.st==='new'?'new':'new');}
+  function render(){
+    var L=list(),cnt={new:0,acc:0,rdy:0,all:L.length};
+    L.forEach(function(o){var b=bucket(o);if(o.st==='cancelled'||o.st==='rejected')b='new';cnt[b]++;});
+    $('#tabs').innerHTML=TABS.map(function(t){return '<button type="button" class="tab" data-tab="'+t[0]+'" aria-pressed="'+(TAB===t[0])+'"><b>'+cnt[t[0]]+'</b><small>'+t[1]+'</small></button>';}).join('');
+    var rows=L.filter(function(o){if(TAB==='all')return true;if(o.st==='cancelled'||o.st==='rejected')return TAB==='new';return bucket(o)===TAB;});
+    rows.sort(function(a,b){return TAB==='rdy'||TAB==='all'?(b.ts-a.ts):(a.ts-b.ts);});
+    $('#list').innerHTML=rows.length?rows.map(card).join(''):'<div class="empty">'+(TAB==='new'?'Koi naya order nahi 👍':'Kuch nahi hai')+'</div>';
+  }
+  function card(o){
+    var late=(Date.now()-o.ts)>15*60000&&(o.st==='new'||o.st==='accepted');
+    var b='';
+    if(o.ed&&(o.st==='new'))b+='<span class="badge b-ed">✏️ Order badla gaya</span>';
+    if(o.st==='cancelled')b+='<span class="badge b-bad">❌ Order CANCEL ho gaya</span>';
+    if(o.st==='rejected')b+='<span class="badge b-bad">Aapne reject kiya</span>';
+    if(o.st==='accepted')b+='<span class="badge b-ok">✅ OK — ban raha hai</span>';
+    if(o.st==='ready')b+='<span class="badge b-ok">🍽 Ready</span>';
+    var acts='';
+    if(o.st==='new')acts='<button class="btn ok" data-a="accepted" data-id="'+esc(o.id)+'">✅ OK</button><button class="btn no" data-a="rejected" data-id="'+esc(o.id)+'">Reject</button>';
+    else if(o.st==='accepted')acts='<button class="btn rdy" data-a="ready" data-id="'+esc(o.id)+'">🍽 Ready</button>';
+    else if(o.st==='ready')acts='<button class="btn gr" data-a="done" data-id="'+esc(o.id)+'">Nikal gaya — hatao</button>';
+    else acts='<button class="btn gr" data-a="done" data-id="'+esc(o.id)+'">Hatao</button>';
+    return '<div class="card '+esc(o.st)+'"><div class="top"><div><div class="no">#'+esc(o.no)+'</div><span class="tag">'+esc(otLabel(o))+'</span>'+(o.name?' <span style="color:var(--mut)">'+esc(o.name)+'</span>':'')+'</div><div class="ago'+(late?' late':'')+'">'+esc(ago(o.ts))+'</div></div>'+
+      '<div class="items">'+(o.items||[]).map(function(i){return '<div class="it"><span class="q">'+esc(i.q)+' x</span><span>'+esc(i.n)+'</span></div>';}).join('')+'</div>'+b+'<div class="acts">'+acts+'</div></div>';
+  }
+  function act(id,st){
+    var o=ORD[id];if(!o)return;o.st=st;var f=st==='accepted'?'at':st==='ready'?'rt':st==='rejected'?'xt':'dt',m={};m[id]={st:st};m[id][f]=Date.now();o[f]=m[id][f];
+    render();
+    if(REF)REF.set({orders:m},{merge:true}).then(null,function(){setStat('err');});
+  }
+  function setStat(s){STAT=s;$('#dot').className='dot'+(s==='on'?' on':'');$('#dot').title=s;}
+  function onSnap(s){
+    var d=s&&s.exists?(s.data()||{}):{},nx=d.orders||{},fresh=false;
+    Object.keys(nx).forEach(function(k){var o=nx[k];if(!SEEN[k]){SEEN[k]=1;if(o.st==='new'&&!FIRST&&Date.now()-o.ts<10*60000)fresh=true;}
+      else if(o.st==='new'&&ORD[k]&&ORD[k].st!=='new'&&ORD[k].ts!==o.ts)fresh=true;
+      if(ORD[k]&&o.st==='cancelled'&&ORD[k].st!=='cancelled')fresh=true;});
+    ORD=nx;FIRST=false;setStat('on');render();if(fresh)beep();
+  }
+  function connect(){
+    if(!(window.claude&&window.claude.use)){showSetup();return;}
+    window.claude.use('db').then(function(db){
+      if(!db){showSetup();return;}
+      $('#setup').hidden=true;REF=db.doc('config/kitchen');
+      REF.onSnapshot(onSnap,function(){setStat('err');});
+      setTimeout(function(){if(STAT!=='on')setStat('err');},8000);
+    },function(){showSetup();});
+  }
+  function showSetup(){
+    var el=$('#setup');el.hidden=false;
+    el.innerHTML='<b>Sync jodo (ek baar)</b><p style="color:var(--mut);margin:6px 0 8px">Billing app ke Settings me jo Firebase config daala hai, wahi yahan paste karo.</p><textarea id="cfg" placeholder="const firebaseConfig = {\n  apiKey: &quot;...&quot;,\n  ...\n};"></textarea><div class="err" id="cerr" hidden></div><div class="acts"><button class="btn ok" id="cok" type="button">Jodo</button></div>';
+  }
+  function parse(t){var o={};t=String(t||'');['apiKey','authDomain','projectId','storageBucket','messagingSenderId','appId'].forEach(function(k){var m=new RegExp('["\']?'+k+'["\']?\\s*:\\s*["\']([^"\']+)["\']').exec(t);if(m)o[k]=m[1];});return (o.apiKey&&o.projectId&&o.appId)?o:null;}
+  document.addEventListener('click',function(e){
+    var t=e.target.closest('[data-tab]');if(t){TAB=t.getAttribute('data-tab');render();return;}
+    var a=e.target.closest('[data-a]');if(a){act(a.getAttribute('data-id'),a.getAttribute('data-a'));return;}
+    if(e.target.id==='snd'){SOUND=!SOUND;try{localStorage.setItem('hr12-k-snd',SOUND?'1':'0');}catch(x){}e.target.textContent=SOUND?'🔔 Awaaz ON':'🔕 Awaaz OFF';if(SOUND)beep();return;}
+    if(e.target.id==='cfgb'){var s=$('#setup');if(s.hidden){showSetup();var c=null;try{c=localStorage.getItem('hr12-dhaba-fbcfg');}catch(x){}if(c)$('#cfg').value=c;var er=$('#cerr');}else s.hidden=true;return;}
+    if(e.target.id==='cok'){var c2=parse($('#cfg').value);if(!c2){var er2=$('#cerr');er2.hidden=false;er2.textContent='Config samajh nahi aaya. Poora firebaseConfig paste karo.';return;}try{localStorage.setItem('hr12-dhaba-fbcfg',JSON.stringify(c2));}catch(x){}location.reload();}
+  });
+  $('#snd').textContent=SOUND?'🔔 Awaaz ON':'🔕 Awaaz OFF';
+  setInterval(render,30000);
+  render();connect();
+  window.__k={ORD:function(){return ORD;},render:render};
+})();
+</script></body></html>
