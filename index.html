@@ -1,7 +1,7 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <script>
 /* Self-update stub: BUILD is this file's version. A newer downloaded copy (Settings > App update) runs instead. */
-var BUILD=409;
+var BUILD=410;
 (function(){
   if(window.__ovr){try{localStorage.removeItem('hr12-ovr-boot');}catch(e){}return;}
   try{
@@ -2847,12 +2847,13 @@ function kPush(o){
 function kSend(rec,force){
   if(!KC.on||!rec||rec.canc||rec.d==='opening'||!rec.items||!rec.items.length)return;
   var ex=KO[rec.id],sig=kSig(rec);
-  if(ex&&ex.sig===sig&&ex.st!=='cancelled'&&!force)return;
-  kPush({id:rec.id,no:rec.no,ot:billOt(rec),tbl:rec.tbl||0,name:rec.name||'',items:rec.items.map(function(x){return {n:x.name+(x.portion?' ('+x.portion+')':''),q:x.qty};}),ts:Date.now(),bts:rec.ts,st:'new',at:0,rt:0,sig:sig,ed:(ex&&ex.st!=='cancelled')?1:0});
+  var KNOWN={'new':1,accepted:1,ready:1,rejected:1,done:1};
+  if(ex&&ex.sig===sig&&KNOWN[ex.st]&&!force)return;
+  kPush({id:rec.id,no:rec.no,ot:billOt(rec),tbl:rec.tbl||0,name:rec.name||'',items:rec.items.map(function(x){return {n:x.name+(x.portion?' ('+x.portion+')':''),q:x.qty};}),ts:Date.now(),bts:rec.ts,st:'new',at:0,rt:0,sig:sig,ed:(ex&&KNOWN[ex.st])?1:0});
 }
 function kCancel(id){var ex=KO[id];if(ex&&ex.st!=='cancelled'&&ex.st!=='done')kPush({id:id,st:'cancelled',ct:Date.now()});}
 function kChip(b){
-  if(!KC.on)return '';var o=KO[b.id];if(!o||o.st==='done'||o.st==='cancelled')return '';
+  if(!KC.on)return '';var o=KO[b.id];if(!o||!o.sig||o.st==='done'||o.st==='cancelled')return '';
   var t=o.st==='new'?'\uD83D\uDC68\u200D\uD83C\uDF73 Kitchen: wait':o.st==='accepted'?'\u2705 Kitchen OK':o.st==='ready'?'\uD83C\uDF7D Kitchen: ready':o.st==='rejected'?'\u274C Kitchen: reject':'';
   return t?' <span class="rdytag" style="'+(o.st==='new'?'background:#FFF1D6;color:#7A4A00':o.st==='rejected'?'background:#FDECEA;color:#B3261E':'')+'">'+t+'</span>':'';
 }
@@ -2865,7 +2866,7 @@ function kBlock(r){
   if(!KC.on)return '';
   var o=KO[r.id],mob=String(r.mob||'').replace(/\D/g,'').slice(-10),h='';
   var box=function(bg,fg,t){return '<div style="padding:10px 12px;border-radius:12px;background:'+bg+';color:'+fg+';font-weight:700;margin:0 0 8px">'+t+'</div>';};
-  if(!o||o.st==='cancelled')return '<button type="button" class="btn" style="'+KBS+'" data-b="ksend">\uD83D\uDC68\u200D\uD83C\uDF73 Kitchen ko order bhejo</button>';
+  if(!o||!o.sig||o.st==='cancelled'||!{'new':1,accepted:1,ready:1,rejected:1,done:1}[o.st])return '<button type="button" class="btn" style="'+KBS+'" data-b="ksend">\uD83D\uDC68\u200D\uD83C\uDF73 Kitchen ko order bhejo</button>';
   var tm=function(x){return x?new Date(x).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}):'';};
   if(o.st==='new')return box('#FFF1D6','#7A4A00','\u23F3 Kitchen ke OK ka intezaar...')+'<button type="button" class="btn small" style="margin:0 0 8px" data-b="ksend">Dobara bhejo</button>';
   if(o.st==='rejected')return box('#FDECEA','#B3261E','\u274C Kitchen ne order reject kiya')+'<button type="button" class="btn small" style="margin:0 0 8px" data-b="ksend">Dobara bhejo</button>';

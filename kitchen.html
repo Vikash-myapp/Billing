@@ -136,6 +136,7 @@ header h1{font-size:1.15rem;margin:0;flex:1}
     Object.keys(nx).forEach(function(k){var o=nx[k];if(!SEEN[k]){SEEN[k]=1;if(o.st==='new'&&!FIRST&&Date.now()-o.ts<10*60000)fresh=true;}
       else if(o.st==='new'&&ORD[k]&&ORD[k].st!=='new'&&ORD[k].ts!==o.ts)fresh=true;
       if(ORD[k]&&o.st==='cancelled'&&ORD[k].st!=='cancelled')fresh=true;});
+    Object.keys(nx).forEach(function(k){var q=nx[k];if(q&&typeof q==='object'){if(!q.id)q.id=k;if(!q.st)q.st='new';}});
     ORD=nx;FIRST=false;setStat('on');render();if(fresh)beep();
   }
   function connect(){
