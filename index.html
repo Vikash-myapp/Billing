@@ -1,7 +1,7 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <script>
 /* Self-update stub: BUILD is this file's version. A newer downloaded copy (Settings > App update) runs instead. */
-var BUILD=418;
+var BUILD=419;
 (function(){
   if(window.__ovr){try{localStorage.removeItem('hr12-ovr-boot');}catch(e){}return;}
   try{
@@ -4926,7 +4926,7 @@ function syncParty(){
   if(m!=='table')$('#sp-form').hidden=$('#sp-form').hidden||m==='walk';
 }
 $('#sp-ot').addEventListener('click',function(e){var b=e.target.closest('button[data-o]');if(!b)return;var o=b.getAttribute('data-o');
-  if(o==='walk'){setOt('walk');saleItems();return;}
+  if(o==='walk'){setOt('walk');['#cname','#cmob','#caddr'].forEach(function(x){$(x).value='';});S.once=false;touch();renderTotals();saleItems();return;} /* Walk-in = no party: never keep a party picked earlier */
   SALE.po=o;if(o==='delivery'&&S.ot!=='delivery')setOt('delivery');syncParty();});
 $('#sp-rndsel').addEventListener('change',function(e){SALE.rnd=e.target.value;rndOpts();});
 $('#si-rndsel').addEventListener('change',function(e){SALE.rnd=e.target.value;rndOpts();});
