@@ -1,7 +1,7 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <script>
 /* Self-update stub: BUILD is this file's version. A newer downloaded copy (Settings > App update) runs instead. */
-var BUILD=411;
+var BUILD=412;
 (function(){
   if(window.__ovr){try{localStorage.removeItem('hr12-ovr-boot');}catch(e){}return;}
   try{
@@ -2601,6 +2601,7 @@ function bSheet(id){
     else if(k==='back'){v();}
     else if(k==='cash'||k==='onl'){
       var due=billDue(r),md=k==='onl'?'online':'cash';
+      if(due>0&&r.cust&&t.getAttribute('data-arm')!=='1'){t.setAttribute('data-arm','1');t.setAttribute('data-keep',t.textContent);t.textContent=money(due)+' '+(k==='onl'?'Online':'Cash')+' mila? Dobara dabao';setTimeout(function(){try{if(t.getAttribute('data-arm')==='1'){t.removeAttribute('data-arm');t.textContent=t.getAttribute('data-keep');}}catch(e){}},5000);return;}
       if(due>0&&r.cust){var ts=Date.now(),rp={id:'p'+ts.toString(36)+Math.floor(Math.random()*1296).toString(36),cid:r.cust,bid:r.id,ts:ts,d:dateKey(new Date(ts)),amt:due,mode:md,note:'Bill #'+r.no};put('pays',rp);renderData();renderAll();say('Payment '+money(due)+' ('+(md==='online'?'Online':'Cash')+') save hua');sendView(money(due)+' ('+(md==='online'?'Online':'Cash')+') mil gaya — receipt customer ko bhejein?',function(){d.remove();sendPayRcpt0(rp);});var ub=document.createElement('button');ub.type='button';ub.className='btn';ub.setAttribute('data-b','undo');ub.setAttribute('data-pid',rp.id);ub.style.cssText=BS+';margin-top:8px';ub.textContent='↩ Galti se ho gaya — payment hatao';d.firstElementChild.appendChild(ub);}
       else sendView('Payment pehle se clear hai. Thank you message bhejein?',null);
     }

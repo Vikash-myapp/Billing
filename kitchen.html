@@ -76,7 +76,7 @@ header h1{font-size:1.15rem;margin:0;flex:1}
 .setup textarea{width:100%;min-height:120px;border-radius:10px;border:1px solid var(--line);background:#0B1116;color:var(--ink);padding:10px;font:13px monospace}
 .setup .err{color:#FF9EA1;margin-top:6px}
 </style></head><body>
-<header><h1><span class="dot" id="dot"></span>HR 12 Kitchen</h1><button class="hb" id="snd" type="button">🔔 Awaaz ON</button><button class="hb" id="tnb" type="button">🎵</button><button class="hb" id="cfgb" type="button">⚙️</button><div id="tones" hidden></div></header>
+<header><h1><span class="dot" id="dot"></span>HR 12 Kitchen</h1><button class="hb" id="snd" type="button">🔔 Awaaz ON</button><button class="hb" id="tnb" type="button">🎵</button><button class="hb" id="cfgb" type="button">⚙️</button><div id="tones" hidden></div></header><div id="lock" hidden style="background:#B3261E;color:#fff;padding:10px 12px;font-weight:700;text-align:center">🔇 Awaaz abhi band hai — screen par kahin ek baar dabao (phir order aate hi bajegi)</div>
 <div id="setup" class="setup" hidden></div>
 <div class="tabs" id="tabs"></div>
 <div id="list"></div>
@@ -123,7 +123,10 @@ header h1{font-size:1.15rem;margin:0;flex:1}
     TONES.forEach(function(t){h+='<button type="button" class="tn'+(t.id===TONE?' on':'')+'" data-tone="'+t.id+'">'+(t.id===TONE?'✔ ':'')+t.n+'</button>';});
     $('#tones').innerHTML=h;
   }
-  document.addEventListener('click',function(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();}catch(e){}},{once:true});
+  function unlock(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state!=='running')AC.resume();}catch(e){}}
+  ['click','touchstart','keydown'].forEach(function(ev){document.addEventListener(ev,unlock,true);});
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)unlock();});
+  setInterval(function(){var l=$('#lock');if(!l)return;l.hidden=!SOUND||(AC&&AC.state==='running');},1200);
   function otLabel(o){return o.ot==='table'?'🍽 Table '+(o.tbl||''):o.ot==='walk'?'🚶 Walk-in / Parcel':'🛵 Delivery';}
   function ago(ts){var m=Math.max(0,Math.round((Date.now()-ts)/60000));return m<1?'abhi':m<60?m+' min':Math.floor(m/60)+' ghanta '+(m%60)+' min';}
   function list(){
