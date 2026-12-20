@@ -47,18 +47,50 @@
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 "Hind","Noto Sans Devanagari",system-ui,sans-serif;padding-bottom:40px}
 header{position:sticky;top:0;z-index:5;background:#0B1116;padding:10px 12px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line)}
-header h1{font-size:1.15rem;margin:0;flex:1}
+header h1{font-size:1rem;margin:0;flex:1;white-space:nowrap}
 .dot{width:10px;height:10px;border-radius:50%;background:#777;display:inline-block;margin-right:6px}
 .dot.on{background:var(--acc)}
 .tn{display:block;width:100%;text-align:left;margin-top:8px;padding:12px;border:0;border-radius:10px;background:#22323D;color:var(--ink);font:inherit;font-weight:600}.tn.on{background:#1E8E3E}#tones{position:absolute;left:8px;right:8px;top:56px;z-index:20;background:#16222B;border-radius:14px;padding:12px;box-shadow:0 8px 30px #000}header{position:relative}.cu{margin:6px 0;padding:8px 10px;border-radius:10px;background:#1C2A34;font-size:.95rem}.cu a{color:#7fd1ff;font-weight:700}a.btn.fw{display:block;text-align:center;text-decoration:none;margin:8px 0;padding:14px;border-radius:12px;background:#25D366;color:#06210f;font-weight:800}.sub{color:var(--mut);font-size:.8rem;text-align:center}.hb{background:#22323D;color:var(--ink);border:0;border-radius:10px;padding:8px 12px;font:inherit;font-weight:700}
-.tabs{display:flex;gap:8px;padding:10px 12px;overflow:auto}
-.tab{flex:1;min-width:84px;background:var(--card);color:var(--ink);border:2px solid transparent;border-radius:12px;padding:10px 6px;font:inherit;font-weight:800;text-align:center}
-.tab small{display:block;font-weight:600;color:var(--mut)}
-.tab[aria-pressed=true]{border-color:var(--new)}
-.tab b{font-size:1.25rem}
-#list{padding:0 12px;display:grid;gap:12px}
-.card{background:var(--card);border-radius:16px;padding:14px;border-left:8px solid var(--new)}
-.card.accepted{border-left-color:var(--acc)}.card.ready{border-left-color:var(--rdy)}.card.cancelled,.card.rejected{border-left-color:var(--bad)}
+.tabs{position:sticky;top:57px;z-index:4;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:8px 10px;background:linear-gradient(#0B1116 70%,transparent)}
+.tab{position:relative;background:linear-gradient(160deg,#22323D,#192630);color:var(--ink);border:0;border-radius:16px;padding:9px 2px 8px;font:inherit;font-weight:800;text-align:center;box-shadow:0 3px 0 #0B1116;transition:transform .15s,background .25s,box-shadow .25s;overflow:hidden}
+.tab .ic{display:block;font-size:1.35rem;line-height:1.1}
+.tab small{display:block;font-weight:700;color:var(--mut);font-size:.72rem;margin-top:1px}
+.tab b{position:absolute;top:4px;right:6px;min-width:22px;height:22px;line-height:22px;border-radius:11px;background:#33495A;color:#fff;font-size:.8rem;padding:0 5px}
+.tab[aria-pressed=true]{transform:translateY(-2px);box-shadow:0 5px 14px rgba(0,0,0,.5)}
+.tab[data-tab=new][aria-pressed=true]{background:linear-gradient(160deg,#F5B700,#C98A00);color:#1B1300}
+.tab[data-tab=acc][aria-pressed=true]{background:linear-gradient(160deg,#35B56A,#217A45)}
+.tab[data-tab=rdy][aria-pressed=true]{background:linear-gradient(160deg,#3D8BFF,#1D5FD0)}
+.tab[data-tab=all][aria-pressed=true]{background:linear-gradient(160deg,#8A6CFF,#5B3FD0)}
+.tab[aria-pressed=true] small{color:#fff;opacity:.9}.tab[data-tab=new][aria-pressed=true] small{color:#3a2a00}
+.tab[aria-pressed=true] b{background:#fff;color:#111}
+.tab.pulse b{animation:bump .6s ease 3}
+@keyframes bump{0%,100%{transform:scale(1)}50%{transform:scale(1.5);background:#E5484D}}
+#list{padding:4px 12px 20px;display:grid;gap:12px;min-height:60vh;touch-action:pan-y}
+#list.sl-l{animation:inL .28s ease}#list.sl-r{animation:inR .28s ease}
+@keyframes inL{from{opacity:0;transform:translateX(60px)}to{opacity:1;transform:none}}
+@keyframes inR{from{opacity:0;transform:translateX(-60px)}to{opacity:1;transform:none}}
+.card{background:linear-gradient(160deg,#20303B,#18242D);border-radius:18px;padding:14px;border-left:8px solid var(--new);box-shadow:0 6px 18px rgba(0,0,0,.35);animation:pop .35s ease}
+@keyframes pop{from{opacity:0;transform:scale(.96) translateY(10px)}to{opacity:1;transform:none}}
+.card.new{animation:pop .35s ease,glow 1.1s ease-in-out infinite}
+@keyframes glow{0%,100%{box-shadow:0 6px 18px rgba(0,0,0,.35),0 0 0 0 rgba(245,183,0,.0)}50%{box-shadow:0 6px 18px rgba(0,0,0,.35),0 0 0 4px rgba(245,183,0,.75),0 0 26px rgba(245,183,0,.55)}}
+.card.accepted{border-left-color:var(--acc)}.card.ready{border-left-color:var(--rdy)}.card.cancelled,.card.rejected{border-left-color:var(--bad)}.card.done{border-left-color:#6C7B86;opacity:.8}
+.card.cancelled{background:linear-gradient(160deg,#3A1F22,#2A1618)}
+.stl{display:inline-block;border-radius:999px;padding:3px 10px;font-weight:800;font-size:.8rem;background:#2A3D4A;margin-left:6px}
+#toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,40px);z-index:60;background:#0B1116;border:2px solid #3D8BFF;color:#fff;padding:14px 18px;border-radius:16px;font-weight:800;font-size:1.05rem;text-align:center;opacity:0;pointer-events:none;transition:all .3s;max-width:90vw}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+#rjm{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.7);display:flex;align-items:flex-end;justify-content:center}
+#rjm[hidden]{display:none}
+#rjm .bx{background:#16222B;border-radius:20px 20px 0 0;padding:16px;width:100%;max-width:520px}
+#rjm .rs{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+#rjm .rs button{border:0;border-radius:999px;padding:11px 14px;background:#2A3D4A;color:#fff;font:inherit;font-weight:700}
+#rjm .rs button.on{background:#E5484D}
+#rjm input{width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:#0B1116;color:#fff;font:inherit}
+.rsn{display:inline-block;margin:0 6px 6px 0;color:#FF9EA1;font-weight:700}
+.tm{background:#12304F;color:#9FD0FF}
+#tones{max-height:82vh;overflow:auto}.sr{margin-top:8px;padding:10px;border-radius:12px;background:#1C2A34}.sr2{display:flex;gap:8px;margin-top:6px}.sr2 select{flex:1;padding:10px;border-radius:10px;border:0;background:#0B1116;color:#fff;font:inherit}
+#flash{position:fixed;inset:0;z-index:50;pointer-events:none;background:#F5B700;opacity:0}
+#flash.go{animation:fl .5s ease 4}
+@keyframes fl{0%,100%{opacity:0}40%{opacity:.55}}
 .top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
 .no{font-size:1.5rem;font-weight:800}
 .tag{display:inline-block;background:#2A3D4A;border-radius:999px;padding:3px 10px;font-weight:800;font-size:.95rem;margin-top:2px}
@@ -78,11 +110,11 @@ header h1{font-size:1.15rem;margin:0;flex:1}
 </style></head><body>
 <header><h1><span class="dot" id="dot"></span>HR 12 Kitchen</h1><button class="hb" id="snd" type="button">🔔 Awaaz ON</button><button class="hb" id="tnb" type="button">🎵 / 👥</button><button class="hb" id="cfgb" type="button">⚙️</button><div id="tones" hidden></div></header><div id="depbar" hidden style="padding:6px 12px;background:#1C2A34;color:#9fd8ff;font-weight:700;font-size:.85rem"></div><div id="lock" hidden style="background:#B3261E;color:#fff;padding:10px 12px;font-weight:700;text-align:center">🔇 Awaaz abhi band hai — screen par kahin ek baar dabao (phir order aate hi bajegi)</div>
 <div id="setup" class="setup" hidden></div>
-<div class="tabs" id="tabs"></div>
+<div id="flash"></div><div id="toast"></div><div id="rjm" hidden><div class="bx"><b style="font-size:1.1rem">❌ Reject ka karan batao</b><div class="rs" id="rjs"></div><input id="rjt" type="text" placeholder="Ya apna karan likho..." maxlength="80"><div style="display:flex;gap:8px;margin-top:12px"><button type="button" class="btn gr" id="rjx">Wapas</button><button type="button" class="btn no" id="rjok" style="flex:1;background:#E5484D">Reject karo</button></div></div></div><div class="tabs" id="tabs"></div>
 <div id="list"></div>
 <script>
 (function(){
-  var TABS=[['new','Naye','OK dabao'],['acc','Ban rahe','Ready karo'],['rdy','Ready','Nikal gaya'],['all','Sab','aaj']];
+  var TABS=[['new','🆕','Naye','OK dabao'],['acc','🔥','Ban rahe','Ready karo'],['rdy','✅','Ready','Hide karo'],['all','📋','Sab KOT','sab orders']],PREVCNT={},PREVTAB='new';
   var ORD={},TAB='new',REF=null,SEEN={},FIRST=true,SOUND=true,AC=null,STAT='';
   try{SOUND=localStorage.getItem('hr12-k-snd')!=='0';}catch(e){}
   var SEL=[],DEPS=[];try{SEL=JSON.parse(localStorage.getItem('hr12-k-dep')||'[]')||[];}catch(e){}
@@ -98,7 +130,15 @@ header h1{font-size:1.15rem;margin:0;flex:1}
     {id:'t7',n:'🎵 Chime (upar chadhta)',d:function(T){[523,659,784,1047,1319].forEach(function(f,k){nt(T+k*0.22,f,0.5,'triangle',1,1);});}},
     {id:'t8',n:'📣 Horn (lamba)',d:function(T){nt(T,330,1.2,'sawtooth');nt(T,333,1.2,'sawtooth');nt(T+1.5,330,1.2,'sawtooth');nt(T+1.5,333,1.2,'sawtooth');}}
   ],TONE='t3';
+  var QUICK=[{id:'ok',n:'✅ Ting-ting (OK)'},{id:'rdy',n:'🍽 Teen ting (Ready)'},{id:'hide',n:'🗑 Halki girti awaaz'},{id:'rej',n:'⛔ Bhaari awaaz'},{id:'tab',n:'· Halki tik'}];
+  var EVS=[['new','🆕 Naya order aane par','t3'],['cancel','❌ Order cancel hone par','t4'],['ok','✅ OK dabane par','ok'],['rdy','🍽 Ready dabane par','rdy'],['hide','🗑 Hide dabane par','hide'],['rej','⛔ Reject dabane par','rej'],['tab','↔ Tab badalne par','tab']];
+  var SND={};EVS.forEach(function(e){SND[e[0]]=e[2];});
+  try{var _sn=JSON.parse(localStorage.getItem('hr12-k-snds')||'{}');for(var _k in _sn)if(_sn[_k])SND[_k]=_sn[_k];}catch(e){}
+  var VOICE={on:true,rep:1};try{var _v=JSON.parse(localStorage.getItem('hr12-k-voice')||'null');if(_v)VOICE={on:_v.on!==false,rep:_v.rep||1};}catch(e){}
+  function saveSnd(){try{localStorage.setItem('hr12-k-snds',JSON.stringify(SND));localStorage.setItem('hr12-k-tone',SND['new']&&SND['new']!=='off'?SND['new']:'t3');localStorage.setItem('hr12-k-voice',JSON.stringify(VOICE));}catch(e){}}
   try{TONE=localStorage.getItem('hr12-k-tone')||'t3';}catch(e){}
+  /* speaking (Hindi) */
+  var SPK=[];
   function nt(at,f,dur,type,gain,decay,f2){
     var o=AC.createOscillator(),g=AC.createGain(),t0=AC.currentTime+at;
     o.type=type;o.frequency.setValueAtTime(f,t0);if(f2)o.frequency.linearRampToValueAtTime(f2,t0+dur);
@@ -111,12 +151,41 @@ header h1{font-size:1.15rem;margin:0;flex:1}
       try{if(window.AndroidKitchen&&AndroidKitchen.maxVolume)AndroidKitchen.maxVolume();}catch(e){}
       AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();
       if(!MG){var cp=AC.createDynamicsCompressor();cp.threshold.value=-8;cp.ratio.value=12;MG=AC.createGain();MG.gain.value=1;MG.connect(cp);cp.connect(AC.destination);}
+      if(id==='ok'){nt(0,660,.12,'triangle',1,1);nt(.12,880,.28,'triangle',1,1);return;}
+      if(id==='rdy'){nt(0,784,.15,'sine',1,1);nt(.14,988,.15,'sine',1,1);nt(.28,1319,.5,'sine',1,1);return;}
+      if(id==='hide'){nt(0,700,.18,'sine',.8,1,420);return;}
+      if(id==='rej'){nt(0,300,.3,'square',.7,1);return;}
+      if(id==='tab'){nt(0,1000,.05,'sine',.5,1);return;}
       var t=TONES.filter(function(x){return x.id===id;})[0]||TONES[0];t.d(0);
     }catch(e){}
   }
-  function beep(){
-    if(!SOUND)return;
-    play(TONE);
+  function sfx(k){if(!SOUND)return;var id=SND[k==='ok'?'ok':k==='rdy'?'rdy':k==='hide'?'hide':k==='rej'?'rej':'tab'];if(!id||id==='off')return;play(id);}
+  function say(text){
+    if(!VOICE.on||!text)return;
+    try{if(window.AndroidKitchen&&AndroidKitchen.speak){AndroidKitchen.speak(text);return;}}catch(e){}
+    try{if(window.speechSynthesis){var u=new SpeechSynthesisUtterance(text);u.lang='hi-IN';u.rate=.95;u.volume=1;var vs=speechSynthesis.getVoices().filter(function(v){return /hi/i.test(v.lang);});if(vs[0])u.voice=vs[0];speechSynthesis.speak(u);}}catch(e){}
+  }
+  function speechOf(o){
+    var v=view(o),its=(v.items||[]).map(function(i){return i.q+' '+i.n.replace(/\s*\((Full|Half)\)/i,function(m,a){return a.toLowerCase()==='half'?' हाफ':' फुल';});});
+    var who=o.name?o.name+' जी, आपका नया ऑर्डर है।':'नया ऑर्डर आया है।';
+    return who+' '+its.join(', ')+'।';
+  }
+  function announce(list){
+    if(!VOICE.on||!list.length)return;
+    var txt=list.slice(0,3).map(speechOf).join(' ');
+    setTimeout(function(){for(var r=0;r<(VOICE.rep||1);r++)say(txt);},SND['new']&&SND['new']!=='off'&&SOUND?1900:200);
+  }
+  function fmtDur(ms){var s=Math.max(0,Math.round(ms/1000)),m=Math.floor(s/60);s=s%60;return m>0?m+' min '+(s?s+' sec':''):s+' sec';}
+  function toast(t){var el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(function(){el.classList.remove('on');},5000);}
+  function readyAt(o){if(o._my&&o.ds){var m=0;o._my.forEach(function(d){var x=o.ds[d];if(x&&x.t>m)m=x.t;});if(m)return m;}return o.rt||0;}
+  var RJ=null,RJR=['Item khatam ho gaya','Gas / bhatti ka masla','Bahut rush hai','Samay lagega','Customer se baat karo'];
+  function rejOpen(id){RJ=id;$('#rjt').value='';$('#rjs').innerHTML=RJR.map(function(r){return '<button type="button" data-rr="'+esc(r)+'">'+esc(r)+'</button>';}).join('');$('#rjm').hidden=false;}
+  function flash(){var f=$('#flash');if(!f)return;f.classList.remove('go');void f.offsetWidth;f.classList.add('go');setTimeout(function(){f.classList.remove('go');},2300);}
+  function beep(kind){
+    var id=SND[kind==='cancel'?'cancel':'new'];
+    flash();
+    if(!SOUND||!id||id==='off'){try{if(navigator.vibrate)navigator.vibrate([400,150,400]);}catch(e){}return;}
+    play(id);
     try{if(navigator.vibrate)navigator.vibrate([400,150,400,150,400]);}catch(e){}
   }
   function drawTones(){
@@ -124,8 +193,11 @@ header h1{font-size:1.15rem;margin:0;flex:1}
     var h='';
     if(all.length){h+='<b>Mera department</b> (kai chun sakte ho)<button type="button" class="tn'+(SEL.length?'':' on')+'" data-dep="*">'+(SEL.length?'':'✔ ')+'Sab (poora order)</button>';
       all.forEach(function(d){var on=SEL.indexOf(d)>=0;h+='<button type="button" class="tn'+(on?' on':'')+'" data-dep="'+esc(d)+'">'+(on?'✔ ':'')+esc(d)+'</button>';});h+='<div style="height:14px"></div>';}
-    h+='<b>Awaaz chuno</b> (dabane par bajegi)';
-    TONES.forEach(function(t){h+='<button type="button" class="tn'+(t.id===TONE?' on':'')+'" data-tone="'+t.id+'">'+(t.id===TONE?'✔ ':'')+t.n+'</button>';});
+    h+='<b>Awaaz settings</b><div class="sub" style="text-align:left;margin:4px 0 8px">Har awaaz alag chuno ya band (mute) karo. ▶ dabakar sun lo.</div>';
+    var opts=function(cur){return '<option value="off"'+(cur==='off'?' selected':'')+'>🔇 Band (mute)</option>'+TONES.map(function(t){return '<option value="'+t.id+'"'+(t.id===cur?' selected':'')+'>'+t.n+'</option>';}).join('')+QUICK.map(function(t){return '<option value="'+t.id+'"'+(t.id===cur?' selected':'')+'>'+t.n+'</option>';}).join('');};
+    EVS.forEach(function(e){h+='<div class="sr"><div>'+e[1]+'</div><div class="sr2"><select data-ev="'+e[0]+'">'+opts(SND[e[0]])+'</select><button type="button" class="hb" data-pl="'+e[0]+'">▶</button></div></div>';});
+    h+='<div style="height:10px"></div><b>🗣 Bolkar batao (Hindi)</b><label class="sr" style="display:flex;gap:10px;align-items:center"><input type="checkbox" id="vc-on"'+(VOICE.on?' checked':'')+'><span>Naya order aane par naam aur items bolo</span></label>'+
+      '<div class="sr"><div>Kitni baar bolna hai</div><div class="sr2"><select id="vc-rep"><option value="1"'+(VOICE.rep==1?' selected':'')+'>1 baar</option><option value="2"'+(VOICE.rep==2?' selected':'')+'>2 baar</option><option value="3"'+(VOICE.rep==3?' selected':'')+'>3 baar</option></select><button type="button" class="hb" id="vc-test">▶ Sunao</button></div></div>';
     $('#tones').innerHTML=h;
   }
   function unlock(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state!=='running')AC.resume();}catch(e){}}
@@ -148,26 +220,36 @@ header h1{font-size:1.15rem;margin:0;flex:1}
     }
     return v;
   }
-  function list(){
+  function list(all){
     var now=Date.now();
-    return Object.keys(ORD).map(function(k){return view(ORD[k]);}).filter(function(o){return o&&o.id&&!o.hide&&o.st!=='done'&&now-(o.ts||0)<20*3600*1000;});
+    return Object.keys(ORD).map(function(k){return view(ORD[k]);}).filter(function(o){return o&&o.id&&!o.hide&&(all||o.st!=='done')&&now-(o.ts||0)<(all?36:20)*3600*1000;});
   }
   function bucket(o){return o.st==='accepted'?'acc':o.st==='ready'?'rdy':(o.st==='new'?'new':'new');}
-  function render(){
-    var L=list(),cnt={new:0,acc:0,rdy:0,all:L.length};
+  function render(dir){
+    var A=list(true),L=A.filter(function(o){return o.st!=='done';}),cnt={new:0,acc:0,rdy:0,all:A.length};
     L.forEach(function(o){var b=bucket(o);if(o.st==='cancelled'||o.st==='rejected')b='new';cnt[b]++;});
     var db=$('#depbar');if(db){var tx=SEL.length?'👥 Department: '+SEL.join(', '):'';db.textContent=tx;db.hidden=!tx;}
-    $('#tabs').innerHTML=TABS.map(function(t){return '<button type="button" class="tab" data-tab="'+t[0]+'" aria-pressed="'+(TAB===t[0])+'"><b>'+cnt[t[0]]+'</b><small>'+t[1]+'</small></button>';}).join('');
-    var rows=L.filter(function(o){if(TAB==='all')return true;if(o.st==='cancelled'||o.st==='rejected')return TAB==='new';return bucket(o)===TAB;});
+    $('#tabs').innerHTML=TABS.map(function(t){return '<button type="button" class="tab'+((PREVCNT[t[0]]!=null&&cnt[t[0]]>PREVCNT[t[0]]&&t[0]!=='all')?' pulse':'')+'" data-tab="'+t[0]+'" aria-pressed="'+(TAB===t[0])+'"><span class="ic">'+t[1]+'</span><small>'+t[2]+'</small><b>'+cnt[t[0]]+'</b></button>';}).join('');
+    PREVCNT=cnt;
+    var rows=A.filter(function(o){if(TAB==='all')return true;if(o.st==='done')return false;if(o.st==='cancelled'||o.st==='rejected')return TAB==='new';return bucket(o)===TAB;});
     rows.sort(function(a,b){return TAB==='rdy'||TAB==='all'?(b.ts-a.ts):(a.ts-b.ts);});
-    $('#list').innerHTML=rows.length?rows.map(card).join(''):'<div class="empty">'+(TAB==='new'?'Koi naya order nahi 👍':'Kuch nahi hai')+'</div>';
+    var hint={new:'Koi naya order nahi 👍',acc:'Abhi kuch ban nahi raha',rdy:'Koi ready order nahi',all:'Aaj koi KOT nahi'}[TAB];
+    var ln=$('#list');ln.innerHTML=rows.length?rows.map(card).join(''):'<div class="empty">'+hint+'</div>';
+    if(dir){ln.className=dir>0?'sl-l':'sl-r';}
   }
+  function goTab(d){var ix=TABS.map(function(t){return t[0];}).indexOf(TAB),nx=ix+d;if(nx<0||nx>=TABS.length)return;TAB=TABS[nx][0];sfx('tab');render(d);}
+  /* swipe left / right to move between tabs */
+  (function(){var x0=0,y0=0,t0=0,on=false;
+    document.addEventListener('touchstart',function(e){if(e.touches.length!==1||e.target.closest('#tones,textarea,input,a'))return;on=true;x0=e.touches[0].clientX;y0=e.touches[0].clientY;t0=Date.now();},{passive:true});
+    document.addEventListener('touchend',function(e){if(!on)return;on=false;var t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.6&&Date.now()-t0<700)goTab(dx<0?1:-1);},{passive:true});
+  })();
   function card(o){
     var late=(Date.now()-o.ts)>15*60000&&(o.st==='new'||o.st==='accepted');
     var b='';
     if(o.ed&&(o.st==='new'))b+='<span class="badge b-ed">✏️ Order badla gaya</span>';
     if(o.st==='cancelled')b+='<span class="badge b-bad">❌ Order CANCEL ho gaya</span>';
-    if(o.st==='rejected')b+='<span class="badge b-bad">Aapne reject kiya</span>';
+    if(o.st==='rejected')b+='<span class="badge b-bad">⛔ Reject kiya</span>'+(o.rr?'<span class="rsn">Karan: '+esc(o.rr)+'</span>':'');
+    if((o.st==='ready'||o.st==='done')&&readyAt(o)>0)b+='<span class="badge tm">⏱ '+fmtDur(readyAt(o)-(o.ts||0))+' lage</span>';
     if(o.st==='accepted')b+='<span class="badge b-ok">✅ OK — ban raha hai</span>';
     if(o.st==='ready')b+='<span class="badge b-ok">🍽 Ready</span>';
     var cu='';
@@ -180,29 +262,34 @@ header h1{font-size:1.15rem;margin:0;flex:1}
     var acts='';
     if(o.st==='new')acts='<button class="btn ok" data-a="accepted" data-id="'+esc(o.id)+'">✅ OK</button><button class="btn no" data-a="rejected" data-id="'+esc(o.id)+'">Reject</button>';
     else if(o.st==='accepted')acts='<button class="btn rdy" data-a="ready" data-id="'+esc(o.id)+'">🍽 Ready</button>';
-    else if(o.st==='ready')acts='<button class="btn gr" data-a="done" data-id="'+esc(o.id)+'">Nikal gaya — hatao</button>';
+    else if(o.st==='ready')acts='<button class="btn gr" data-a="done" data-id="'+esc(o.id)+'">🗑 Hide karo (nikal gaya)</button>';
     else acts='<button class="btn gr" data-a="done" data-id="'+esc(o.id)+'">Hatao</button>';
-    return '<div class="card '+esc(o.st)+'"><div class="top"><div><div class="no">#'+esc(o.no)+'</div><span class="tag">'+esc(otLabel(o))+'</span>'+(o.name?' <span style="color:var(--mut)">'+esc(o.name)+'</span>':'')+'</div><div class="ago'+(late?' late':'')+'">'+esc(ago(o.ts))+'</div></div>'+
+    var SL={new:'🆕 Naya',accepted:'🔥 Ban raha',ready:'✅ Ready',done:'🗑 Hide kiya',cancelled:'❌ CANCEL',rejected:'⛔ Reject'};
+    if(TAB==='all')acts='';
+    return '<div class="card '+esc(o.st)+'"><div class="top"><div><div class="no">#'+esc(o.no)+(TAB==='all'?'<span class="stl">'+SL[o.st]+'</span>':'')+'</div><span class="tag">'+esc(otLabel(o))+'</span>'+(o.name?' <span style="color:var(--mut)">'+esc(o.name)+'</span>':'')+'</div><div class="ago'+(late?' late':'')+'">'+esc(ago(o.ts))+'</div></div>'+
       cu+(o.others&&o.others.length?'<div class="sub" style="text-align:left">Dusre department: '+esc(o.others.join(', '))+'</div>':'')+'<div class="items">'+(o.items||[]).map(function(i){return '<div class="it"><span class="q">'+esc(i.q)+' x</span><span>'+esc(i.n)+'</span></div>';}).join('')+'</div>'+b+fw+'<div class="acts">'+acts+'</div></div>';
   }
-  function act(id,st){
+  function act(id,st,reason){
     var o=ORD[id];if(!o)return;var now=Date.now(),f=st==='accepted'?'at':st==='ready'?'rt':st==='rejected'?'xt':'dt',m={},vw=view(o);m[id]={};
     if(vw._my&&(st==='accepted'||st==='ready'||st==='done')){
       o.ds=o.ds||{};var ds={};vw._my.forEach(function(d){o.ds[d]={st:st,t:now};ds[d]={st:st,t:now};});m[id].ds=ds;
       var mn=3;involved(o).forEach(function(d){mn=Math.min(mn,RANK[(o.ds[d]&&o.ds[d].st)||'new']);});
       var all=RN[mn];if(all!==o.st&&all!=='new'){o.st=all;m[id].st=all;m[id][all==='accepted'?'at':all==='ready'?'rt':'dt']=now;o[all==='accepted'?'at':all==='ready'?'rt':'dt']=now;}
-    }else{o.st=st;m[id].st=st;m[id][f]=now;o[f]=now;}
+    }else{o.st=st;m[id].st=st;m[id][f]=now;o[f]=now;if(st==='rejected'){o.rr=reason||'';m[id].rr=o.rr;o.rby=SEL.join(', ');m[id].rby=o.rby;}}
+    if(st==='ready')toast('⏱ Order #'+o.no+' — '+fmtDur(now-(o.ts||now))+' lage');
+    sfx(st==='accepted'?'ok':st==='ready'?'rdy':st==='done'?'hide':'rej');
     render();
     if(REF)REF.set({orders:m},{merge:true}).then(null,function(){setStat('err');});
   }
   function setStat(s){STAT=s;$('#dot').className='dot'+(s==='on'?' on':'');$('#dot').title=s;}
   function onSnap(s){
-    var d=s&&s.exists?(s.data()||{}):{},nx=d.orders||{},fresh=false;DEPS=d.deps||[];
-    Object.keys(nx).forEach(function(k){var o=nx[k];if(!SEEN[k]){SEEN[k]=1;if(o.st==='new'&&!FIRST&&Date.now()-o.ts<10*60000&&!view(o).hide)fresh=true;}
-      else if(o.st==='new'&&ORD[k]&&ORD[k].st!=='new'&&ORD[k].ts!==o.ts&&!view(o).hide)fresh=true;
-      if(ORD[k]&&o.st==='cancelled'&&ORD[k].st!=='cancelled')fresh=true;});
+    var d=s&&s.exists?(s.data()||{}):{},nx=d.orders||{},fresh=[],canc=false;DEPS=d.deps||[];
     Object.keys(nx).forEach(function(k){var q=nx[k];if(q&&typeof q==='object'){if(!q.id)q.id=k;if(!q.st)q.st='new';}});
-    ORD=nx;FIRST=false;setStat('on');render();if(fresh)beep();
+    Object.keys(nx).forEach(function(k){var o=nx[k];if(!SEEN[k]){SEEN[k]=1;if(o.st==='new'&&!FIRST&&Date.now()-o.ts<10*60000&&!view(o).hide)fresh.push(o);}
+      else if(o.st==='new'&&ORD[k]&&ORD[k].st!=='new'&&ORD[k].ts!==o.ts&&!view(o).hide)fresh.push(o);
+      if(ORD[k]&&o.st==='cancelled'&&ORD[k].st!=='cancelled'&&!view(o).hide)canc=true;});
+    ORD=nx;FIRST=false;setStat('on');render();
+    if(fresh.length){beep('new');announce(fresh);}else if(canc)beep('cancel');
   }
   function connect(){
     if(!(window.claude&&window.claude.use)){showSetup();return;}
@@ -218,11 +305,21 @@ header h1{font-size:1.15rem;margin:0;flex:1}
     el.innerHTML='<b>Sync jodo (ek baar)</b><p style="color:var(--mut);margin:6px 0 8px">Billing app ke Settings me jo Firebase config daala hai, wahi yahan paste karo.</p><textarea id="cfg" placeholder="const firebaseConfig = {\n  apiKey: &quot;...&quot;,\n  ...\n};"></textarea><div class="err" id="cerr" hidden></div><div class="acts"><button class="btn ok" id="cok" type="button">Jodo</button></div>';
   }
   function parse(t){var o={};t=String(t||'');['apiKey','authDomain','projectId','storageBucket','messagingSenderId','appId'].forEach(function(k){var m=new RegExp('["\']?'+k+'["\']?\\s*:\\s*["\']([^"\']+)["\']').exec(t);if(m)o[k]=m[1];});return (o.apiKey&&o.projectId&&o.appId)?o:null;}
+  document.addEventListener('change',function(e){var t=e.target;
+    if(t.getAttribute&&t.getAttribute('data-ev')){SND[t.getAttribute('data-ev')]=t.value;saveSnd();if(t.value!=='off')play(t.value);return;}
+    if(t.id==='vc-on'){VOICE.on=t.checked;saveSnd();if(t.checked)say('आवाज़ चालू है।');return;}
+    if(t.id==='vc-rep'){VOICE.rep=+t.value;saveSnd();}
+  });
   document.addEventListener('click',function(e){
-    var t=e.target.closest('[data-tab]');if(t){TAB=t.getAttribute('data-tab');render();return;}
-    var a=e.target.closest('[data-a]');if(a){act(a.getAttribute('data-id'),a.getAttribute('data-a'));return;}
+    var t=e.target.closest('[data-tab]');if(t){var nt2=t.getAttribute('data-tab'),ids=TABS.map(function(x){return x[0];}),dd=ids.indexOf(nt2)-ids.indexOf(TAB);TAB=nt2;sfx('tab');render(dd===0?0:(dd>0?1:-1));return;}
+    var a=e.target.closest('[data-a]');if(a){if(a.getAttribute('data-a')==='rejected'){rejOpen(a.getAttribute('data-id'));return;}act(a.getAttribute('data-id'),a.getAttribute('data-a'));return;}
+    var rr=e.target.closest('[data-rr]');if(rr){$('#rjt').value=rr.getAttribute('data-rr');[].forEach.call($('#rjs').children,function(x){x.classList.toggle('on',x===rr);});return;}
+    if(e.target.id==='rjx'){$('#rjm').hidden=true;return;}
+    if(e.target.id==='rjok'){var rs=$('#rjt').value.trim();if(!rs){$('#rjt').focus();$('#rjt').placeholder='Karan zaroor likho / chuno';return;}$('#rjm').hidden=true;act(RJ,'rejected',rs);return;}
     var fwb=e.target.closest('[data-fw]');if(fwb){var fid=fwb.getAttribute('data-fw');if(ORD[fid]){ORD[fid].fwt=Date.now();var fm={};fm[fid]={fwt:ORD[fid].fwt};if(REF)REF.set({orders:fm},{merge:true}).then(null,function(){});}return;}
     var dp=e.target.closest('[data-dep]');if(dp){var dv=dp.getAttribute('data-dep');if(dv==='*')SEL=[];else{var ix=SEL.indexOf(dv);if(ix>=0)SEL.splice(ix,1);else SEL.push(dv);}try{localStorage.setItem('hr12-k-dep',JSON.stringify(SEL));}catch(x){}drawTones();render();return;}
+    var pl=e.target.closest('[data-pl]');if(pl){var pid=SND[pl.getAttribute('data-pl')];if(pid&&pid!=='off')play(pid);return;}
+    if(e.target.id==='vc-test'){say('Arvind जी, आपका नया ऑर्डर है। 1 मटर पनीर, 2 तंदूरी रोटी।');return;}
     var tn=e.target.closest('[data-tone]');if(tn){TONE=tn.getAttribute('data-tone');try{localStorage.setItem('hr12-k-tone',TONE);}catch(x){}drawTones();play(TONE);return;}
     if(e.target.id==='tnb'){var tp=$('#tones');tp.hidden=!tp.hidden;if(!tp.hidden)drawTones();return;}
     if(e.target.id==='snd'){SOUND=!SOUND;try{localStorage.setItem('hr12-k-snd',SOUND?'1':'0');}catch(x){}e.target.textContent=SOUND?'🔔 Awaaz ON':'🔕 Awaaz OFF';if(SOUND)beep();return;}
