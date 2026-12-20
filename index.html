@@ -1,7 +1,7 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <script>
 /* Self-update stub: BUILD is this file's version. A newer downloaded copy (Settings > App update) runs instead. */
-var BUILD=415;
+var BUILD=416;
 (function(){
   if(window.__ovr){try{localStorage.removeItem('hr12-ovr-boot');}catch(e){}return;}
   try{
@@ -1285,6 +1285,7 @@ header.brand .zoomctl{justify-content:center}
     <div class="si-extra" id="si-pk" hidden style="display:grid;gap:8px"><input id="si-pm" type="tel" inputmode="numeric" maxlength="10" placeholder="Mobile no." autocomplete="off" aria-label="Mobile" hidden><input id="si-pn" type="text" placeholder="Customer name" autocomplete="off" aria-label="Customer name" hidden><input id="si-pa" type="text" placeholder="Address (saved in this bill only)" autocomplete="off" aria-label="Address"><button type="button" class="btn small primary" id="si-pkok">Set</button></div>
     <div class="si-body"><nav class="si-cats" id="si-cats" aria-label="Sections"></nav><div class="si-grid" id="si-grid"></div></div>
     <div class="si-pay" id="si-old" hidden><label class="si-chk"><input type="checkbox" id="si-ochk" checked><span id="si-ot">Old balance bill me jodein</span></label></div>
+    <div class="si-pay" id="si-kit"><label class="si-chk"><input type="checkbox" id="si-kchk" checked><span>\uD83D\uDC68\u200D\uD83C\uDF73 Order kitchen ko bhejo</span></label></div>
     <div class="si-pay" id="si-pay"><label class="si-chk"><input type="checkbox" id="si-rchk"><span>Received</span></label><div class="amt si-amt"><span>&#8377;</span><input id="si-rcv" type="number" inputmode="decimal" min="0" step="1" aria-label="Amount received"></div><button type="button" class="si-m" data-sm="cash" aria-pressed="false">Cash</button><button type="button" class="si-m" data-sm="online" aria-pressed="false">Online</button><button type="button" class="si-m" data-sm="credit" aria-pressed="false">Credit</button></div>
     <div class="si-bar"><div class="tot">Total<b id="si-tot">&#8377;0</b></div><button type="button" class="btn" id="si-det">Details</button><button type="button" class="btn" id="si-kot">KOT</button><button type="button" class="btn primary" id="si-save">Save</button></div>
   </div>
@@ -1863,7 +1864,7 @@ function snapshot(cid){
   var c=calc(),cu=readCust(),ts=S.ts||Date.now();
   return {id:S.id,no:S.no,d:dateKey(new Date(ts)),ts:ts,cust:cid||'',name:cu.nm,mob:cu.mob,addr:cu.ad,
     items:S.items.map(function(x){return {name:x.name,portion:x.portion||'',rate:x.rate,qty:x.qty};}),
-    sub:c.sub,dl:c.dl,pk:c.pk,rp:c.rp,sv:c.sv,disc:c.disc,pay:c.pay,rcv:c.rcv,prev:c.prev,mode:c.rcv>0?S.mode:'',cr:(S.credit&&!(c.rcv>0))?1:0,ot:S.ot,tbl:S.tbl};
+    sub:c.sub,dl:c.dl,pk:c.pk,rp:c.rp,sv:c.sv,disc:c.disc,pay:c.pay,rcv:c.rcv,prev:c.prev,mode:c.rcv>0?S.mode:'',cr:(S.credit&&!(c.rcv>0))?1:0,ot:S.ot,tbl:S.tbl,kk:S.kit===false?0:1};
 }
 var modeName=function(m){return m==='online'?'Online':(m==='disc'?'Discount':'Cash');};
 function recText(rec){
@@ -2863,6 +2864,7 @@ function kDeptMap(){
   return function(name){var k=nm[name];return (k&&M.dp&&M.dp[k])||'';};
 }
 function kPublishDeps(){if(kRef)try{kRef.set({deps:(ST&&ST.list||[]).map(function(x){return x.name;}).filter(Boolean)},{merge:true}).then(null,function(){});}catch(e){}}
+document.addEventListener('change',function(e){if(e.target&&e.target.id==='si-kchk')S.kit=e.target.checked;});
 function kSend(rec,force){
   if(!KC.on||!rec||rec.canc||rec.d==='opening'||!rec.items||!rec.items.length)return;
   var ex=KO[rec.id],sig=kSig(rec);
@@ -2935,7 +2937,7 @@ function saveBill(){
   rec.ts=S.ts||Date.now();rec.d=dateKey(new Date(rec.ts));
   var wasNew=!S.editId;
   put('bills',rec);
-  try{kSend(rec);}catch(e){}
+  try{if(rec.kk===0){if(KO[rec.id])kCancel(rec.id);}else kSend(rec);}catch(e){}
   if(wasNew)try{rndAttach(rec);}catch(e){}
   if(S.estId){estDel(S.estId);S.estId='';}
   S.saved=true;S.editId=rec.id;S.ts=rec.ts;$('#dt').textContent=fmtStamp(rec.ts);
@@ -2950,7 +2952,7 @@ function saveBill(){
 }
 function resetBill(){
   $('#dateform').hidden=true;$('#unmatched').hidden=true;
-  S.addOld=true;S.once=false;S.editId='';S.items=[];S.estId='';S.ot='delivery';S.tbl=0;S.saved=false;S.ts=0;S.dtype='amt';S.mode='';S.credit=false;S.recvAuto=true;
+  S.kit=true;try{$('#si-kchk').checked=true;}catch(e){}S.addOld=true;S.once=false;S.editId='';S.items=[];S.estId='';S.ot='delivery';S.tbl=0;S.saved=false;S.ts=0;S.dtype='amt';S.mode='';S.credit=false;S.recvAuto=true;
   ['#cname','#cmob','#caddr','#delivery','#packing','#rapido','#service','#discount','#rcv'].forEach(function(s){$(s).value='';});
   setSeg('#dtype','t','amt');setSeg('#mode','m','');$('#dsym').textContent='₹';
   $('#saveerr').hidden=true;$('#copybox').hidden=true;
@@ -2966,7 +2968,7 @@ function editBill(id){
   S.mode=r.rcv>0?(r.mode||'cash'):'';S.credit=!!r.cr&&!(r.rcv>0);S.recvAuto=r.rcv===r.pay;S.addOld=!!r.prev||prevBalRaw()===0||(r.ot&&r.ot!=='delivery');
   $('#rcv').value=r.rcv>0?String(r.rcv):'';setSeg('#mode','m',S.credit?'credit':S.mode);
   S.ot=r.ot||'delivery';S.tbl=r.tbl||0;applyOt();
-  S.id=r.id;S.no=r.no;S.ts=r.ts;S.saved=true;S.editId=r.id;
+  S.id=r.id;S.no=r.no;S.ts=r.ts;S.saved=true;S.editId=r.id;S.kit=r.kk!==0;try{$('#si-kchk').checked=S.kit;}catch(e){}
   $('#dt').textContent=fmtStamp(r.ts);$('#saveerr').hidden=true;
   renderCart();openSaleEdit();
   say('Bill #'+r.no+' is being edited. Make your changes and tap Update.');
