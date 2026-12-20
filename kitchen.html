@@ -50,7 +50,7 @@ header{position:sticky;top:0;z-index:5;background:#0B1116;padding:10px 12px;disp
 header h1{font-size:1.15rem;margin:0;flex:1}
 .dot{width:10px;height:10px;border-radius:50%;background:#777;display:inline-block;margin-right:6px}
 .dot.on{background:var(--acc)}
-.hb{background:#22323D;color:var(--ink);border:0;border-radius:10px;padding:8px 12px;font:inherit;font-weight:700}
+.tn{display:block;width:100%;text-align:left;margin-top:8px;padding:12px;border:0;border-radius:10px;background:#22323D;color:var(--ink);font:inherit;font-weight:600}.tn.on{background:#1E8E3E}#tones{position:absolute;left:8px;right:8px;top:56px;z-index:20;background:#16222B;border-radius:14px;padding:12px;box-shadow:0 8px 30px #000}header{position:relative}.hb{background:#22323D;color:var(--ink);border:0;border-radius:10px;padding:8px 12px;font:inherit;font-weight:700}
 .tabs{display:flex;gap:8px;padding:10px 12px;overflow:auto}
 .tab{flex:1;min-width:84px;background:var(--card);color:var(--ink);border:2px solid transparent;border-radius:12px;padding:10px 6px;font:inherit;font-weight:800;text-align:center}
 .tab small{display:block;font-weight:600;color:var(--mut)}
@@ -76,7 +76,7 @@ header h1{font-size:1.15rem;margin:0;flex:1}
 .setup textarea{width:100%;min-height:120px;border-radius:10px;border:1px solid var(--line);background:#0B1116;color:var(--ink);padding:10px;font:13px monospace}
 .setup .err{color:#FF9EA1;margin-top:6px}
 </style></head><body>
-<header><h1><span class="dot" id="dot"></span>HR 12 Kitchen</h1><button class="hb" id="snd" type="button">🔔 Awaaz ON</button><button class="hb" id="cfgb" type="button">⚙️</button></header>
+<header><h1><span class="dot" id="dot"></span>HR 12 Kitchen</h1><button class="hb" id="snd" type="button">🔔 Awaaz ON</button><button class="hb" id="tnb" type="button">🎵</button><button class="hb" id="cfgb" type="button">⚙️</button><div id="tones" hidden></div></header>
 <div id="setup" class="setup" hidden></div>
 <div class="tabs" id="tabs"></div>
 <div id="list"></div>
@@ -87,11 +87,41 @@ header h1{font-size:1.15rem;margin:0;flex:1}
   try{SOUND=localStorage.getItem('hr12-k-snd')!=='0';}catch(e){}
   function $(s){return document.querySelector(s);}
   function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  var TONES=[
+    {id:'t1',n:'🔔 Teen beep',d:function(T){[0,0.28,0.56].forEach(function(t){nt(T+t,t===0.56?1046:880,0.2,'square');});}},
+    {id:'t2',n:'🛎 Ding-Dong bell',d:function(T){nt(T,784,0.9,'triangle',1,1);nt(T+0.7,587,1.3,'triangle',1,1);nt(T+1.6,784,0.9,'triangle',1,1);nt(T+2.3,587,1.3,'triangle',1,1);}},
+    {id:'t3',n:'🚨 Siren (bahut tez)',d:function(T){for(var k=0;k<3;k++){nt(T+k*0.9,600,0.9,'sawtooth',1,0,1300);}}},
+    {id:'t4',n:'⏰ Alarm',d:function(T){for(var k=0;k<10;k++){nt(T+k*0.22,1000,0.12,'square');}}},
+    {id:'t5',n:'📞 Phone ring',d:function(T){[0,0.5,1.4,1.9].forEach(function(t){nt(T+t,440,0.4,'square');nt(T+t,480,0.4,'square');});}},
+    {id:'t6',n:'🪔 Mandir ghanti',d:function(T){for(var k=0;k<5;k++){nt(T+k*0.55,1175,1.0,'triangle',1,1);nt(T+k*0.55,1760,0.6,'sine',0.6,1);}}},
+    {id:'t7',n:'🎵 Chime (upar chadhta)',d:function(T){[523,659,784,1047,1319].forEach(function(f,k){nt(T+k*0.22,f,0.5,'triangle',1,1);});}},
+    {id:'t8',n:'📣 Horn (lamba)',d:function(T){nt(T,330,1.2,'sawtooth');nt(T,333,1.2,'sawtooth');nt(T+1.5,330,1.2,'sawtooth');nt(T+1.5,333,1.2,'sawtooth');}}
+  ],TONE='t3';
+  try{TONE=localStorage.getItem('hr12-k-tone')||'t3';}catch(e){}
+  function nt(at,f,dur,type,gain,decay,f2){
+    var o=AC.createOscillator(),g=AC.createGain(),t0=AC.currentTime+at;
+    o.type=type;o.frequency.setValueAtTime(f,t0);if(f2)o.frequency.linearRampToValueAtTime(f2,t0+dur);
+    g.gain.setValueAtTime(gain||1,t0);if(decay)g.gain.exponentialRampToValueAtTime(0.01,t0+dur);else{g.gain.setValueAtTime(gain||1,t0+dur-0.03);g.gain.linearRampToValueAtTime(0,t0+dur);}
+    o.connect(g);g.connect(MG);o.start(t0);o.stop(t0+dur+0.02);
+  }
+  var MG=null;
+  function play(id){
+    try{
+      try{if(window.AndroidKitchen&&AndroidKitchen.maxVolume)AndroidKitchen.maxVolume();}catch(e){}
+      AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();
+      if(!MG){var cp=AC.createDynamicsCompressor();cp.threshold.value=-8;cp.ratio.value=12;MG=AC.createGain();MG.gain.value=1;MG.connect(cp);cp.connect(AC.destination);}
+      var t=TONES.filter(function(x){return x.id===id;})[0]||TONES[0];t.d(0);
+    }catch(e){}
+  }
   function beep(){
     if(!SOUND)return;
-    try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();
-      [0,0.28,0.56].forEach(function(t){var o=AC.createOscillator(),g=AC.createGain();o.type='square';o.frequency.value=t===0.56?1046:880;g.gain.value=0.25;o.connect(g);g.connect(AC.destination);o.start(AC.currentTime+t);o.stop(AC.currentTime+t+0.2);});}catch(e){}
-    try{if(navigator.vibrate)navigator.vibrate([300,120,300]);}catch(e){}
+    play(TONE);
+    try{if(navigator.vibrate)navigator.vibrate([400,150,400,150,400]);}catch(e){}
+  }
+  function drawTones(){
+    var h='<b>Awaaz chuno</b> (dabane par bajegi)';
+    TONES.forEach(function(t){h+='<button type="button" class="tn'+(t.id===TONE?' on':'')+'" data-tone="'+t.id+'">'+(t.id===TONE?'✔ ':'')+t.n+'</button>';});
+    $('#tones').innerHTML=h;
   }
   document.addEventListener('click',function(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();}catch(e){}},{once:true});
   function otLabel(o){return o.ot==='table'?'🍽 Table '+(o.tbl||''):o.ot==='walk'?'🚶 Walk-in / Parcel':'🛵 Delivery';}
@@ -156,6 +186,8 @@ header h1{font-size:1.15rem;margin:0;flex:1}
   document.addEventListener('click',function(e){
     var t=e.target.closest('[data-tab]');if(t){TAB=t.getAttribute('data-tab');render();return;}
     var a=e.target.closest('[data-a]');if(a){act(a.getAttribute('data-id'),a.getAttribute('data-a'));return;}
+    var tn=e.target.closest('[data-tone]');if(tn){TONE=tn.getAttribute('data-tone');try{localStorage.setItem('hr12-k-tone',TONE);}catch(x){}drawTones();play(TONE);return;}
+    if(e.target.id==='tnb'){var tp=$('#tones');tp.hidden=!tp.hidden;if(!tp.hidden)drawTones();return;}
     if(e.target.id==='snd'){SOUND=!SOUND;try{localStorage.setItem('hr12-k-snd',SOUND?'1':'0');}catch(x){}e.target.textContent=SOUND?'🔔 Awaaz ON':'🔕 Awaaz OFF';if(SOUND)beep();return;}
     if(e.target.id==='cfgb'){var s=$('#setup');if(s.hidden){showSetup();var c=null;try{c=localStorage.getItem('hr12-dhaba-fbcfg');}catch(x){}if(c)$('#cfg').value=c;var er=$('#cerr');}else s.hidden=true;return;}
     if(e.target.id==='cok'){var c2=parse($('#cfg').value);if(!c2){var er2=$('#cerr');er2.hidden=false;er2.textContent='Config samajh nahi aaya. Poora firebaseConfig paste karo.';return;}try{localStorage.setItem('hr12-dhaba-fbcfg',JSON.stringify(c2));}catch(x){}location.reload();}
