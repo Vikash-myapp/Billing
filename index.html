@@ -1,7 +1,7 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <script>
 /* Self-update stub: BUILD is this file's version. A newer downloaded copy (Settings > App update) runs instead. */
-var BUILD=417;
+var BUILD=418;
 (function(){
   if(window.__ovr){try{localStorage.removeItem('hr12-ovr-boot');}catch(e){}return;}
   try{
@@ -2878,9 +2878,18 @@ function kSend(rec,force){
   kPush({id:rec.id,no:rec.no,ot:billOt(rec),tbl:rec.tbl||0,name:rec.name||'',items:its.map(function(x){return {n:x.name+(x.portion?' ('+x.portion+')':''),q:x.qty,d:dm(x.name)};}),mob:String(rec.mob||'').replace(/\D/g,'').slice(-10),addr:rec.addr||'',tot:rec.pay||0,dvn:kDv(rec).n,dvm:kDv(rec).m,dvt:kDvText(rec),ts:Date.now(),bts:rec.ts,st:'new',at:0,rt:0,sig:sig,ed:(ex&&KNOWN[ex.st])?1:0});
 }
 function kCancel(id){var ex=KO[id];if(ex&&ex.st!=='cancelled'&&ex.st!=='done')kPush({id:id,st:'cancelled',ct:Date.now()});}
+function kTm(x){return x?new Date(x).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}):'';}
+function kWho(o,min){var ds=o&&o.ds;if(!ds)return '';var rk={accepted:1,ready:2,done:3},out=[];Object.keys(ds).forEach(function(d){var st=ds[d]&&ds[d].st;if(rk[st]>=(min||1))out.push(d);});return out.join(', ');}
+function kDeptLines(o){
+  if(!o||!o.ds)return '';var seen={},ds=o.ds,names=[];
+  (o.items||[]).forEach(function(i){if(i.d&&!seen[i.d]){seen[i.d]=1;names.push(i.d);}});Object.keys(ds).forEach(function(d){if(!seen[d]){seen[d]=1;names.push(d);}});
+  if(!names.length)return '';
+  return '<div style="margin:0 0 8px;font-size:.9rem;line-height:1.7">'+names.map(function(d){var x=ds[d]||{},st=x.st||'new';
+    return '<div><b>'+esc(d)+'</b>: '+(st==='ready'||st==='done'?'\uD83C\uDF7D Ready ('+kTm(x.t)+')':st==='accepted'?'\u2705 Accept kiya ('+kTm(x.t)+')':'\u23F3 abhi wait')+'</div>';}).join('')+'</div>';
+}
 function kChip(b){
   if(!KC.on)return '';var o=KO[b.id];if(!o||!o.sig||o.st==='done'||o.st==='cancelled')return '';
-  var t=o.st==='new'?'\uD83D\uDC68\u200D\uD83C\uDF73 Kitchen: wait':o.st==='accepted'?'\u2705 Kitchen OK':o.st==='ready'?'\uD83C\uDF7D Kitchen: ready':o.st==='rejected'?'\u274C Kitchen: reject':'';
+  var w=kWho(o),t=o.st==='new'?(w?'\u2705 '+w+' OK, baaki wait':'\uD83D\uDC68\u200D\uD83C\uDF73 Kitchen: wait'):o.st==='accepted'?'\u2705 Kitchen OK'+(w?' ('+w+')':''):o.st==='ready'?'\uD83C\uDF7D Kitchen: ready':o.st==='rejected'?'\u274C Kitchen: reject':'';
   return t?' <span class="rdytag" style="'+(o.st==='new'?'background:#FFF1D6;color:#7A4A00':o.st==='rejected'?'background:#FDECEA;color:#B3261E':'')+'">'+t+'</span>':'';
 }
 function kAccText(r){
@@ -2894,16 +2903,20 @@ function kBlock(r){
   var box=function(bg,fg,t){return '<div style="padding:10px 12px;border-radius:12px;background:'+bg+';color:'+fg+';font-weight:700;margin:0 0 8px">'+t+'</div>';};
   if(!o||!o.sig||o.st==='cancelled'||!{'new':1,accepted:1,ready:1,rejected:1,done:1}[o.st])return '<button type="button" class="btn" style="'+KBS+'" data-b="ksend">\uD83D\uDC68\u200D\uD83C\uDF73 Kitchen ko order bhejo</button>';
   var tm=function(x){return x?new Date(x).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}):'';};
-  if(o.st==='new')return box('#FFF1D6','#7A4A00','\u23F3 Kitchen ke OK ka intezaar...')+'<button type="button" class="btn small" style="margin:0 0 8px" data-b="ksend">Dobara bhejo</button>';
+  if(o.st==='new')return box('#FFF1D6','#7A4A00','\u23F3 Kitchen ke OK ka intezaar...')+kDeptLines(o)+'<button type="button" class="btn small" style="margin:0 0 8px" data-b="ksend">Dobara bhejo</button>';
   if(o.st==='rejected')return box('#FDECEA','#B3261E','\u274C Kitchen ne order reject kiya')+'<button type="button" class="btn small" style="margin:0 0 8px" data-b="ksend">Dobara bhejo</button>';
-  h=box('#E4F5EA','#17703A',o.st==='ready'?'\uD83C\uDF7D Kitchen: order ready ('+tm(o.rt)+')':'\u2705 Kitchen ne order accept kiya ('+tm(o.at)+')');
+  h=box('#E4F5EA','#17703A',o.st==='ready'?'\uD83C\uDF7D Kitchen: order ready ('+tm(o.rt)+')':'\u2705 Kitchen ne order accept kiya ('+tm(o.at)+')')+kDeptLines(o);
   if(mob.length===10)h+='<a class="btn primary" style="'+KBS+'" data-b="kacc" target="_blank" rel="noopener" href="'+chatHref(mob,kAccText(r)).replace(/"/g,'&quot;')+'">\u2705 Order Accepted \u2192 Send customer</a>';
   return h;
 }
 function kRefreshSheet(){var el=document.getElementById('bs-k');if(!el)return;var r=getRec('bills',el.getAttribute('data-id'));if(r)el.innerHTML=kBlock(r);}
 function kNotify(prev,nx){
   Object.keys(nx).forEach(function(id){
-    var o=nx[id],p=prev[id];if(!o||!p||o.st===p.st)return;
+    var o=nx[id],p=prev[id];if(!o||!p)return;
+    var b0=getRec('bills',id);
+    if(b0&&o.ds){var ch=0;Object.keys(o.ds).forEach(function(d){var a=o.ds[d]&&o.ds[d].st,z=p.ds&&p.ds[d]&&p.ds[d].st;if(a&&a!==z&&(a==='accepted'||a==='ready')){ch++;say((a==='ready'?'\uD83C\uDF7D ':'\u2705 ')+d+' ne Order #'+b0.no+(a==='ready'?' ready kiya':' accept kiya'));kBeep();}});
+      if(ch&&o.st===p.st)return;}
+    if(o.st===p.st)return;
     var b=getRec('bills',id);if(!b)return;
     if(o.st==='accepted'){say('\u2705 Kitchen ne Order #'+b.no+' accept kiya');kBeep();}
     else if(o.st==='ready'){if(!b.rdy){var nb=JSON.parse(JSON.stringify(b));nb.rdy=Date.now();put('bills',nb);}say('\uD83C\uDF7D Kitchen: Order #'+b.no+' ready');kBeep();}
