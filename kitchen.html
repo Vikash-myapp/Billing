@@ -50,7 +50,7 @@ header{position:sticky;top:0;z-index:5;background:#0B1116;padding:10px 12px;disp
 header h1{font-size:1.15rem;margin:0;flex:1}
 .dot{width:10px;height:10px;border-radius:50%;background:#777;display:inline-block;margin-right:6px}
 .dot.on{background:var(--acc)}
-.tn{display:block;width:100%;text-align:left;margin-top:8px;padding:12px;border:0;border-radius:10px;background:#22323D;color:var(--ink);font:inherit;font-weight:600}.tn.on{background:#1E8E3E}#tones{position:absolute;left:8px;right:8px;top:56px;z-index:20;background:#16222B;border-radius:14px;padding:12px;box-shadow:0 8px 30px #000}header{position:relative}.hb{background:#22323D;color:var(--ink);border:0;border-radius:10px;padding:8px 12px;font:inherit;font-weight:700}
+.tn{display:block;width:100%;text-align:left;margin-top:8px;padding:12px;border:0;border-radius:10px;background:#22323D;color:var(--ink);font:inherit;font-weight:600}.tn.on{background:#1E8E3E}#tones{position:absolute;left:8px;right:8px;top:56px;z-index:20;background:#16222B;border-radius:14px;padding:12px;box-shadow:0 8px 30px #000}header{position:relative}.cu{margin:6px 0;padding:8px 10px;border-radius:10px;background:#1C2A34;font-size:.95rem}.cu a{color:#7fd1ff;font-weight:700}a.btn.fw{display:block;text-align:center;text-decoration:none;margin:8px 0;padding:14px;border-radius:12px;background:#25D366;color:#06210f;font-weight:800}.sub{color:var(--mut);font-size:.8rem;text-align:center}.hb{background:#22323D;color:var(--ink);border:0;border-radius:10px;padding:8px 12px;font:inherit;font-weight:700}
 .tabs{display:flex;gap:8px;padding:10px 12px;overflow:auto}
 .tab{flex:1;min-width:84px;background:var(--card);color:var(--ink);border:2px solid transparent;border-radius:12px;padding:10px 6px;font:inherit;font-weight:800;text-align:center}
 .tab small{display:block;font-weight:600;color:var(--mut)}
@@ -147,13 +147,20 @@ header h1{font-size:1.15rem;margin:0;flex:1}
     if(o.st==='rejected')b+='<span class="badge b-bad">Aapne reject kiya</span>';
     if(o.st==='accepted')b+='<span class="badge b-ok">✅ OK — ban raha hai</span>';
     if(o.st==='ready')b+='<span class="badge b-ok">🍽 Ready</span>';
+    var cu='';
+    if(o.name||o.mob)cu='<div class="cu">👤 '+esc(o.name||'')+(o.mob?' · <a href="tel:'+esc(o.mob)+'">📞 '+esc(o.mob)+'</a>':'')+(o.addr?'<br>📍 '+esc(o.addr):'')+'</div>';
+    var fw='';
+    if(o.st==='ready'&&o.ot==='delivery'&&o.dvt){
+      var dm=o.dvm&&o.dvm.length===10?'91'+o.dvm:'';
+      fw='<a class="btn fw" data-fw="'+esc(o.id)+'" href="https://wa.me/'+dm+'?text='+encodeURIComponent(o.dvt)+'">🛵 Bill Delivery boy ko bhejo'+(o.dvn?' ('+esc(o.dvn)+')':'')+'</a>'+(o.fwt?'<div class="sub">✔ Pehle bheja gaya</div>':'');
+    }
     var acts='';
     if(o.st==='new')acts='<button class="btn ok" data-a="accepted" data-id="'+esc(o.id)+'">✅ OK</button><button class="btn no" data-a="rejected" data-id="'+esc(o.id)+'">Reject</button>';
     else if(o.st==='accepted')acts='<button class="btn rdy" data-a="ready" data-id="'+esc(o.id)+'">🍽 Ready</button>';
     else if(o.st==='ready')acts='<button class="btn gr" data-a="done" data-id="'+esc(o.id)+'">Nikal gaya — hatao</button>';
     else acts='<button class="btn gr" data-a="done" data-id="'+esc(o.id)+'">Hatao</button>';
     return '<div class="card '+esc(o.st)+'"><div class="top"><div><div class="no">#'+esc(o.no)+'</div><span class="tag">'+esc(otLabel(o))+'</span>'+(o.name?' <span style="color:var(--mut)">'+esc(o.name)+'</span>':'')+'</div><div class="ago'+(late?' late':'')+'">'+esc(ago(o.ts))+'</div></div>'+
-      '<div class="items">'+(o.items||[]).map(function(i){return '<div class="it"><span class="q">'+esc(i.q)+' x</span><span>'+esc(i.n)+'</span></div>';}).join('')+'</div>'+b+'<div class="acts">'+acts+'</div></div>';
+      cu+'<div class="items">'+(o.items||[]).map(function(i){return '<div class="it"><span class="q">'+esc(i.q)+' x</span><span>'+esc(i.n)+'</span></div>';}).join('')+'</div>'+b+fw+'<div class="acts">'+acts+'</div></div>';
   }
   function act(id,st){
     var o=ORD[id];if(!o)return;o.st=st;var f=st==='accepted'?'at':st==='ready'?'rt':st==='rejected'?'xt':'dt',m={};m[id]={st:st};m[id][f]=Date.now();o[f]=m[id][f];
@@ -186,6 +193,7 @@ header h1{font-size:1.15rem;margin:0;flex:1}
   document.addEventListener('click',function(e){
     var t=e.target.closest('[data-tab]');if(t){TAB=t.getAttribute('data-tab');render();return;}
     var a=e.target.closest('[data-a]');if(a){act(a.getAttribute('data-id'),a.getAttribute('data-a'));return;}
+    var fwb=e.target.closest('[data-fw]');if(fwb){var fid=fwb.getAttribute('data-fw');if(ORD[fid]){ORD[fid].fwt=Date.now();var fm={};fm[fid]={fwt:ORD[fid].fwt};if(REF)REF.set({orders:fm},{merge:true}).then(null,function(){});}return;}
     var tn=e.target.closest('[data-tone]');if(tn){TONE=tn.getAttribute('data-tone');try{localStorage.setItem('hr12-k-tone',TONE);}catch(x){}drawTones();play(TONE);return;}
     if(e.target.id==='tnb'){var tp=$('#tones');tp.hidden=!tp.hidden;if(!tp.hidden)drawTones();return;}
     if(e.target.id==='snd'){SOUND=!SOUND;try{localStorage.setItem('hr12-k-snd',SOUND?'1':'0');}catch(x){}e.target.textContent=SOUND?'🔔 Awaaz ON':'🔕 Awaaz OFF';if(SOUND)beep();return;}

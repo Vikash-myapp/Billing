@@ -1,7 +1,7 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <script>
 /* Self-update stub: BUILD is this file's version. A newer downloaded copy (Settings > App update) runs instead. */
-var BUILD=410;
+var BUILD=411;
 (function(){
   if(window.__ovr){try{localStorage.removeItem('hr12-ovr-boot');}catch(e){}return;}
   try{
@@ -2838,18 +2838,20 @@ function showSaveErr(m,id){
 /* ---------- Kitchen link (orders go to the Kitchen app; its OK comes back here) ---------- */
 var KCK='hr12-kitchen-v1',KC={on:true},kRef=null,KO={},kQ=[],kSeen=false,KBS='display:block;width:100%;box-sizing:border-box;text-align:center;margin:0 0 8px;padding:13px 10px;font-weight:700';
 try{var _kc=JSON.parse(localStorage.getItem(KCK)||'null');if(_kc&&typeof _kc==='object')KC.on=_kc.on!==false;}catch(e){}
-function kSig(r){return (r.items||[]).map(function(x){return x.name+'|'+(x.portion||'')+'|'+x.qty;}).join(';')+'#'+billOt(r)+'#'+(r.tbl||0);}
+function kSig(r){return (r.items||[]).map(function(x){return x.name+'|'+(x.portion||'')+'|'+x.qty;}).join(';')+'#'+billOt(r)+'#'+(r.tbl||0)+'#'+(r.mob||'')+'#'+(r.addr||'')+'#'+(r.pay||0)+'#'+(r.rcv||0);}
 function kPush(o){
   KO[o.id]=Object.assign({},KO[o.id]||{},o);
   if(!kRef){kQ.push(o);return;}
   var m={};m[o.id]=o;try{kRef.set({orders:m},{merge:true}).then(null,function(){});}catch(e){}
 }
+function kDv(rec){try{var d=dlvOf(rec);return {n:d.n==='Self'?'':String(d.n||''),m:String(d.m||'').replace(/\D/g,'').slice(-10)};}catch(e){return {n:'',m:''};}}
+function kDvText(rec){try{return '\uD83D\uDEF5 *Delivery ke liye bill*\n'+recText(rec);}catch(e){return '';}}
 function kSend(rec,force){
   if(!KC.on||!rec||rec.canc||rec.d==='opening'||!rec.items||!rec.items.length)return;
   var ex=KO[rec.id],sig=kSig(rec);
   var KNOWN={'new':1,accepted:1,ready:1,rejected:1,done:1};
   if(ex&&ex.sig===sig&&KNOWN[ex.st]&&!force)return;
-  kPush({id:rec.id,no:rec.no,ot:billOt(rec),tbl:rec.tbl||0,name:rec.name||'',items:rec.items.map(function(x){return {n:x.name+(x.portion?' ('+x.portion+')':''),q:x.qty};}),ts:Date.now(),bts:rec.ts,st:'new',at:0,rt:0,sig:sig,ed:(ex&&KNOWN[ex.st])?1:0});
+  kPush({id:rec.id,no:rec.no,ot:billOt(rec),tbl:rec.tbl||0,name:rec.name||'',items:rec.items.map(function(x){return {n:x.name+(x.portion?' ('+x.portion+')':''),q:x.qty};}),mob:String(rec.mob||'').replace(/\D/g,'').slice(-10),addr:rec.addr||'',tot:rec.pay||0,dvn:kDv(rec).n,dvm:kDv(rec).m,dvt:kDvText(rec),ts:Date.now(),bts:rec.ts,st:'new',at:0,rt:0,sig:sig,ed:(ex&&KNOWN[ex.st])?1:0});
 }
 function kCancel(id){var ex=KO[id];if(ex&&ex.st!=='cancelled'&&ex.st!=='done')kPush({id:id,st:'cancelled',ct:Date.now()});}
 function kChip(b){
