@@ -1,7 +1,7 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <script>
 /* Self-update stub: BUILD is this file's version. A newer downloaded copy (Settings > App update) runs instead. */
-var BUILD=412;
+var BUILD=413;
 (function(){
   if(window.__ovr){try{localStorage.removeItem('hr12-ovr-boot');}catch(e){}return;}
   try{
@@ -1396,7 +1396,9 @@ function put(k,rec){
   PEND[k][rec.id]=1;cache();dbSet(k,rec.id);
 }
 function removeRec(k,id){
-  if(k==='bills')try{kCancel(id);}catch(e){}
+  if(k==='bills'){try{kCancel(id);}catch(e){}
+    /* a deleted bill must not leave payments pointing at its id: keep the money, just unlink it */
+    D.pays.filter(function(p){return p.bid===id;}).forEach(function(p){var np=JSON.parse(JSON.stringify(p));np.bid='';put('pays',np);});}
   var ix=findIx(k,id);if(ix>=0)D[k].splice(ix,1);
   delete PEND[k][id];cache();
   if(dbh)dbh.doc(COL[k]+'/'+id).delete().then(null,warnOnce);
@@ -1663,9 +1665,11 @@ function nextNo(dd){
     if(b.d!==dk)return;
     var n=parseInt(String(b.no).split('-')[1],10);if(n>max)max=n;
   });
-  var seq=String(max+1).padStart(3,'0');
+  /* never reuse an id that old payments (of a deleted bill) still point to */
+  var idp=dk.replace(/-/g,'')+'-',seq=String(max+1).padStart(3,'0'),guard=0;
+  while(guard++<500&&D.pays.some(function(p){return p.bid===idp+seq;})){seq=String(parseInt(seq,10)+1).padStart(3,'0');}
   S.no=pad(d.getMonth()+1)+pad(d.getDate())+'-'+seq;
-  S.id=dk.replace(/-/g,'')+'-'+seq;
+  S.id=idp+seq;
 }
 function addItem(name,portion,rate,qty,base){
   var ex=null;
