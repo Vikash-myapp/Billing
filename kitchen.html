@@ -108,15 +108,28 @@ header h1{font-size:1rem;margin:0;flex:1;white-space:nowrap}
 .setup{margin:12px;background:var(--card);border-radius:16px;padding:14px}
 .setup textarea{width:100%;min-height:120px;border-radius:10px;border:1px solid var(--line);background:#0B1116;color:var(--ink);padding:10px;font:13px monospace}
 .setup .err{color:#FF9EA1;margin-top:6px}
+#lg{position:fixed;inset:0;z-index:95;background:#0B1116;display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto}#lg[hidden]{display:none}
+#lg .bx{background:#16222B;border-radius:20px;padding:18px;width:100%;max-width:400px}
+#lg input,#lg select,#adm input.t{width:100%;padding:14px;margin-top:8px;border-radius:12px;border:1px solid var(--line);background:#0B1116;color:#fff;font:inherit;font-size:1.1rem}
+#lg .err{color:#FF9EA1;margin-top:8px;font-weight:700}
+#adm{position:fixed;inset:0;z-index:85;background:rgba(0,0,0,.65);overflow:auto;padding:10px}#adm[hidden]{display:none}
+#adm .bx{background:#16222B;border-radius:18px;padding:14px;max-width:560px;margin:0 auto}
+#adm .ur{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px;border-radius:12px;background:#1C2A34;margin-top:8px}
+#adm .ur b{flex:1;min-width:90px}#adm .sm{border:0;border-radius:10px;padding:9px 12px;background:#2A3D4A;color:#fff;font:inherit;font-weight:700}
+#adm .sm.red{background:#5A2428}#adm .sm.on{background:#1E8E3E}
+body[data-role=staff] #snd,body[data-role=staff] #tnb,body[data-role=staff] #cfgb,body[data-role=staff] #adb{display:none}
+body:not([data-role]) #snd,body:not([data-role]) #tnb,body:not([data-role]) #adb,body:not([data-role]) #lgo,body[data-role=""] #adb,body[data-role=""] #lgo{display:none}
+body[data-role=admin] #adb,body[data-role=admin] #lgo,body[data-role=staff] #lgo{display:inline-block}
 </style></head><body>
-<header><h1><span class="dot" id="dot"></span>HR 12 Kitchen</h1><button class="hb" id="snd" type="button">🔔 Awaaz ON</button><button class="hb" id="tnb" type="button">🎵 / 👥</button><button class="hb" id="cfgb" type="button">⚙️</button><div id="tones" hidden></div></header><div id="depbar" hidden style="padding:6px 12px;background:#1C2A34;color:#9fd8ff;font-weight:700;font-size:.85rem"></div><div id="lock" hidden style="background:#B3261E;color:#fff;padding:10px 12px;font-weight:700;text-align:center">🔇 Awaaz abhi band hai — screen par kahin ek baar dabao (phir order aate hi bajegi)</div>
+<header><h1><span class="dot" id="dot"></span>HR 12 Kitchen</h1><button class="hb" id="snd" type="button">🔔 Awaaz ON</button><button class="hb" id="tnb" type="button">🎵 / 👥</button><button class="hb" id="adb" type="button">👤</button><button class="hb" id="cfgb" type="button">⚙️</button><button class="hb" id="lgo" type="button">🚪</button><div id="tones" hidden></div></header><div id="depbar" hidden style="padding:6px 12px;background:#1C2A34;color:#9fd8ff;font-weight:700;font-size:.85rem"></div><div id="lock" hidden style="background:#B3261E;color:#fff;padding:10px 12px;font-weight:700;text-align:center">🔇 Awaaz abhi band hai — screen par kahin ek baar dabao (phir order aate hi bajegi)</div>
 <div id="setup" class="setup" hidden></div>
-<div id="msgm" hidden></div><div id="flash"></div><div id="toast"></div><div id="rjm" hidden><div class="bx"><b style="font-size:1.1rem">❌ Reject ka karan batao</b><div class="rs" id="rjs"></div><input id="rjt" type="text" placeholder="Ya apna karan likho..." maxlength="80"><div style="display:flex;gap:8px;margin-top:12px"><button type="button" class="btn gr" id="rjx">Wapas</button><button type="button" class="btn no" id="rjok" style="flex:1;background:#E5484D">Reject karo</button></div></div></div><div class="tabs" id="tabs"></div>
+<div id="lg" hidden></div><div id="adm" hidden></div><div id="msgm" hidden></div><div id="flash"></div><div id="toast"></div><div id="rjm" hidden><div class="bx"><b style="font-size:1.1rem">❌ Reject ka karan batao</b><div class="rs" id="rjs"></div><input id="rjt" type="text" placeholder="Ya apna karan likho..." maxlength="80"><div style="display:flex;gap:8px;margin-top:12px"><button type="button" class="btn gr" id="rjx">Wapas</button><button type="button" class="btn no" id="rjok" style="flex:1;background:#E5484D">Reject karo</button></div></div></div><div class="tabs" id="tabs"></div>
 <div id="list"></div>
 <script>
 (function(){
-  var KBUILD=9,NEEDUNL=false,CLR=0,CLRARM=0;try{CLR=+localStorage.getItem('hr12-k-clr')||0;}catch(e){}
-  var TABS=[['new','🆕','Naye','OK dabao'],['acc','🔥','Ban rahe','Ready karo'],['rdy','✅','Ready','Hide karo'],['all','📋','Sab KOT','sab orders']],PREVCNT={},PREVTAB='new';
+  var KBUILD=10,NEEDUNL=false,CLR=0,CLRARM=0;try{CLR=+localStorage.getItem('hr12-k-clr')||0;}catch(e){}
+  var TABS_A=[['new','🆕','Naye','OK dabao'],['acc','🔥','Ban rahe','Ready karo'],['rdy','✅','Ready','Hide karo'],['all','📋','Sab KOT','sab orders']],TABS_S=[['new','🆕','Naya order','OK / Ready'],['rdy','✅','Order ready','Complete karo'],['done','📦','Order complete','ho chuke']],TABS=TABS_A,PREVCNT={},PREVTAB='new';
+  var ME=null,ROLE='',KUR=null,USERS=null,UL=false,TRIES=0,LOCKT=0,SESSK='hr12-k-sess',ADMV='',ADMPW='',DELARM='';
   var ORD={},TAB='new',REF=null,SEEN={},FIRST=true,SOUND=true,AC=null,STAT='';
   SOUND=true;try{localStorage.setItem('hr12-k-snd','1');}catch(e){} /* awaaz hamesha chalu: har baar app khulne par ON */
   var SEL=[],DEPS=[];try{SEL=JSON.parse(localStorage.getItem('hr12-k-dep')||'[]')||[];}catch(e){}
@@ -145,7 +158,8 @@ header h1{font-size:1rem;margin:0;flex:1;white-space:nowrap}
   var SND={};EVS.forEach(function(e){SND[e[0]]=e[2];});
   try{var _sn=JSON.parse(localStorage.getItem('hr12-k-snds')||'{}');for(var _k in _sn)if(_sn[_k])SND[_k]=_sn[_k];}catch(e){}
   var VOICE={on:true,rep:1,rate:0.7,male:true};try{var _v=JSON.parse(localStorage.getItem('hr12-k-voice')||'null');if(_v)VOICE={on:_v.on!==false,rep:_v.rep||1,rate:_v.rate||0.7,male:_v.male!==false};}catch(e){}
-  function saveSnd(){try{localStorage.setItem('hr12-k-snds',JSON.stringify(SND));localStorage.setItem('hr12-k-tone',SND['new']&&SND['new']!=='off'?SND['new']:'t3');localStorage.setItem('hr12-k-voice',JSON.stringify(VOICE));}catch(e){}}
+  function saveA(){if(ROLE!=='admin')return;try{localStorage.setItem('hr12-k-A-dep',JSON.stringify(SEL));localStorage.setItem('hr12-k-A-snds',JSON.stringify(SND));localStorage.setItem('hr12-k-A-voice',JSON.stringify(VOICE));}catch(e){}}
+  function saveSnd(){saveA();try{localStorage.setItem('hr12-k-snds',JSON.stringify(SND));localStorage.setItem('hr12-k-tone',SND['new']&&SND['new']!=='off'?SND['new']:'t3');localStorage.setItem('hr12-k-voice',JSON.stringify(VOICE));}catch(e){}}
   try{TONE=localStorage.getItem('hr12-k-tone')||'t3';}catch(e){}
   /* speaking (Hindi) */
   var SPK=[];
@@ -246,16 +260,20 @@ header h1{font-size:1rem;margin:0;flex:1;white-space:nowrap}
     return Object.keys(ORD).map(function(k){return view(ORD[k]);}).filter(function(o){return o&&o.id&&!o.hide&&(o.ts||0)>CLR&&(all||o.st!=='done')&&now-(o.ts||0)<(all?36:20)*3600*1000;});
   }
   function bucket(o){return o.st==='accepted'?'acc':o.st==='ready'?'rdy':(o.st==='new'?'new':'new');}
+  function tabOf(o){
+    if(ROLE==='staff'){if(o.st==='done')return 'done';if(o.st==='ready')return 'rdy';return 'new';}
+    if(o.st==='done')return null;if(o.st==='cancelled'||o.st==='rejected')return 'new';return bucket(o);
+  }
   function render(dir){
-    var A=list(true),L=A.filter(function(o){return o.st!=='done';}),cnt={new:0,acc:0,rdy:0,all:A.length};
-    L.forEach(function(o){var b=bucket(o);if(o.st==='cancelled'||o.st==='rejected')b='new';cnt[b]++;});
-    var db=$('#depbar');if(db){var tx=SEL.length?'👥 Department: '+SEL.join(', '):'';db.textContent=tx;db.hidden=!tx;}
+    var A=list(true),cnt={all:A.length};TABS.forEach(function(t){cnt[t[0]]=0;});
+    A.forEach(function(o){var b=tabOf(o);if(b&&cnt[b]!=null)cnt[b]++;});
+    var db=$('#depbar');if(db){var tx=ME?('👤 '+ME.name+(ROLE==='admin'?' (Admin)':'')+(SEL.length?' · 👥 '+SEL.join(', '):'')):'';db.textContent=tx;db.hidden=!tx;}
     $('#tabs').innerHTML=TABS.map(function(t){return '<button type="button" class="tab'+((PREVCNT[t[0]]!=null&&cnt[t[0]]>PREVCNT[t[0]]&&t[0]!=='all')?' pulse':'')+'" data-tab="'+t[0]+'" aria-pressed="'+(TAB===t[0])+'"><span class="ic">'+t[1]+'</span><small>'+t[2]+'</small><b>'+cnt[t[0]]+'</b></button>';}).join('');
-    PREVCNT=cnt;
-    var rows=A.filter(function(o){if(TAB==='all')return true;if(o.st==='done')return false;if(o.st==='cancelled'||o.st==='rejected')return TAB==='new';return bucket(o)===TAB;});
-    rows.sort(function(a,b){return TAB==='rdy'||TAB==='all'?(b.ts-a.ts):(a.ts-b.ts);});
-    var hint={new:'Koi naya order nahi 👍',acc:'Abhi kuch ban nahi raha',rdy:'Koi ready order nahi',all:'Aaj koi KOT nahi'}[TAB];
-    var ln=$('#list'),clr=(TAB==='all'&&rows.length)?'<button type="button" class="btn gr" id="clr" style="width:100%;background:'+(CLRARM?'#E5484D':'#3A4C58')+'">'+(CLRARM?'⚠️ Pakka? Dobara dabao — '+rows.length+' KOT hat jayenge':'🧹 Sab KOT clear karo ('+rows.length+')')+'</button>':'';
+    PREVCNT=cnt;$('#tabs').style.gridTemplateColumns='repeat('+TABS.length+',1fr)';
+    var rows=A.filter(function(o){if(TAB==='all')return true;return tabOf(o)===TAB;});
+    rows.sort(function(a,b){return TAB==='rdy'||TAB==='all'||TAB==='done'?(b.ts-a.ts):(a.ts-b.ts);});
+    var hint={new:'Koi naya order nahi 👍',acc:'Abhi kuch ban nahi raha',rdy:'Koi ready order nahi',done:'Abhi koi complete order nahi',all:'Aaj koi KOT nahi'}[TAB];
+    var ln=$('#list'),clr=(TAB==='all'&&rows.length&&ROLE==='admin')?'<button type="button" class="btn gr" id="clr" style="width:100%;background:'+(CLRARM?'#E5484D':'#3A4C58')+'">'+(CLRARM?'⚠️ Pakka? Dobara dabao — '+rows.length+' KOT hat jayenge':'🧹 Sab KOT clear karo ('+rows.length+')')+'</button>':'';
     ln.innerHTML=clr+(rows.length?rows.map(card).join(''):'<div class="empty">'+hint+'</div>');
     if(dir){ln.className=dir>0?'sl-l':'sl-r';}
   }
@@ -284,11 +302,11 @@ header h1{font-size:1rem;margin:0;flex:1;white-space:nowrap}
     var acts='';
     if(o.st==='new')acts='<button class="btn ok" data-a="accepted" data-id="'+esc(o.id)+'">✅ OK</button><button class="btn no" data-a="rejected" data-id="'+esc(o.id)+'">Reject</button>';
     else if(o.st==='accepted')acts='<button class="btn rdy" data-a="ready" data-id="'+esc(o.id)+'">🍽 Ready</button>';
-    else if(o.st==='ready')acts='<button class="btn gr" data-a="done" data-id="'+esc(o.id)+'">🗑 Hide karo (nikal gaya)</button>';
+    else if(o.st==='ready')acts='<button class="btn gr" data-a="done" data-id="'+esc(o.id)+'">'+(ROLE==='staff'?'✅ Order complete':'🗑 Hide karo (nikal gaya)')+'</button>';
     else acts='<button class="btn gr" data-a="done" data-id="'+esc(o.id)+'">Hatao</button>';
     var SL={new:'🆕 Naya',accepted:'🔥 Ban raha',ready:'✅ Ready',done:'🗑 Hide kiya',cancelled:'❌ CANCEL',rejected:'⛔ Reject'};
-    if(TAB==='all')acts='';
-    return '<div class="card '+esc(o.st)+'"><div class="top"><div><div class="no">#'+esc(o.no)+(TAB==='all'?'<span class="stl">'+SL[o.st]+'</span>':'')+'</div><span class="tag">'+esc(otLabel(o))+'</span>'+(o.name?' <span style="color:var(--mut)">'+esc(o.name)+'</span>':'')+'</div><div class="ago'+(late?' late':'')+'">'+esc(ago(o.ts))+'</div></div>'+
+    if(TAB==='all'||TAB==='done')acts='';
+    return '<div class="card '+esc(o.st)+'"><div class="top"><div><div class="no">#'+esc(o.no)+((TAB==='all'||TAB==='done')?'<span class="stl">'+SL[o.st]+'</span>':'')+'</div><span class="tag">'+esc(otLabel(o))+'</span>'+(o.name?' <span style="color:var(--mut)">'+esc(o.name)+'</span>':'')+'</div><div class="ago'+(late?' late':'')+'">'+esc(ago(o.ts))+'</div></div>'+
       cu+(o.others&&o.others.length?'<div class="sub" style="text-align:left">Dusre department: '+esc(o.others.join(', '))+'</div>':'')+'<div class="items">'+(o.items||[]).map(function(i){var x=o.rejd&&o.rejd.indexOf(i.d||'')>=0&&o.st!=='rejected';return '<div class="it"'+(x?' style="opacity:.6"':'')+'><span class="q">'+esc(i.q)+' x</span><span'+(x?' style="text-decoration:line-through"':'')+'>'+esc(i.n)+'</span>'+(x?'<span class="rsn" style="margin-left:8px">⛔ Reject'+(o.rjr[i.d||'']?': '+esc(o.rjr[i.d||'']):'')+'</span>':'')+'</div>';}).join('')+'</div>'+b+fw+'<div class="acts">'+acts+'</div></div>';
   }
   function act(id,st,reason){
@@ -303,10 +321,10 @@ header h1{font-size:1rem;margin:0;flex:1;white-space:nowrap}
         o.ds[d]=e;ds[d]=e;});
       m[id].ds=ds;
       var inv=involved(o),live=inv.filter(function(d){return !(o.ds[d]&&o.ds[d].st==='rejected');});
-      if(!live.length){o.st='rejected';m[id].st='rejected';o.xt=now;m[id].xt=now;var rs=inv.map(function(d){return o.ds[d]&&o.ds[d].rr;}).filter(Boolean).join(', ');o.rr=rs;m[id].rr=rs;o.rby=SEL.join(', ');m[id].rby=o.rby;}
+      if(!live.length){o.st='rejected';m[id].st='rejected';o.xt=now;m[id].xt=now;var rs=inv.map(function(d){return o.ds[d]&&o.ds[d].rr;}).filter(Boolean).join(', ');o.rr=rs;m[id].rr=rs;o.rby=(ME&&ME.name)||SEL.join(', ');m[id].rby=o.rby;}
       var mn=3;live.forEach(function(d){mn=Math.min(mn,RANK[(o.ds[d]&&o.ds[d].st)||'new']);});
       var all=RN[mn];if(live.length&&all!==o.st&&all!=='new'){o.st=all;m[id].st=all;m[id][all==='accepted'?'at':all==='ready'?'rt':'dt']=now;o[all==='accepted'?'at':all==='ready'?'rt':'dt']=now;}
-    }else{o.st=st;m[id].st=st;m[id][f]=now;o[f]=now;if(st==='rejected'){o.rr=reason||'';m[id].rr=o.rr;o.rby=SEL.join(', ');m[id].rby=o.rby;}}
+    }else{o.st=st;m[id].st=st;m[id][f]=now;o[f]=now;if(st==='rejected'){o.rr=reason||'';m[id].rr=o.rr;o.rby=(ME&&ME.name)||SEL.join(', ');m[id].rby=o.rby;}}
     if(st==='ready')toast('⏱ Order #'+o.no+' — '+fmtDur(now-(o.ts||now))+' lage');
     sfx(st==='accepted'?'ok':st==='ready'?'rdy':st==='done'?'hide':'rej');
     render();
@@ -325,7 +343,7 @@ header h1{font-size:1rem;margin:0;flex:1;white-space:nowrap}
       beep('new');var tx=fresh.map(function(m){return m.txt;}).join('. ');setTimeout(function(){for(var r=0;r<(VOICE.rep||1);r++)say('मैसेज। '+tx);},SND['new']&&SND['new']!=='off'&&SOUND?1900:200);}
   }
   function msgAck(id){
-    var m=MSGS[id];if(!m)return;m.ak=Date.now();m.akb=SEL.join(', ')||'Kitchen';
+    var m=MSGS[id];if(!m)return;m.ak=Date.now();m.akb=(ME&&ME.name)||SEL.join(', ')||'Kitchen';
     var o={};o[id]={ak:m.ak,akb:m.akb};if(REF)REF.set({msgs:o},{merge:true}).then(null,function(){setStat('err');});
     sfx('tab');msgCheck();
   }
@@ -337,14 +355,129 @@ header h1{font-size:1rem;margin:0;flex:1;white-space:nowrap}
       else if(o.st==='new'&&ORD[k]&&ORD[k].st!=='new'&&ORD[k].ts!==o.ts&&!view(o).hide)fresh.push(o);
       if(ORD[k]&&o.st==='cancelled'&&ORD[k].st!=='cancelled'&&!view(o).hide)canc=true;});
     ORD=nx;FIRST=false;setStat('on');render();
-    if(fresh.length){beep('new');announce(fresh);}else if(canc)beep('cancel');
-    try{msgCheck();}catch(e){}
+    if(ME){if(fresh.length){beep('new');announce(fresh);}else if(canc)beep('cancel');
+    try{msgCheck();}catch(e){}}
+  }
+
+  /* ================= login (admin / staff) ================= */
+  var DEFAULTS_V={on:true,rep:1,rate:0.7,male:true};
+  function hex(b){return [].map.call(new Uint8Array(b),function(x){return ('0'+x.toString(16)).slice(-2);}).join('');}
+  function rndSalt(){var a=new Uint8Array(12);crypto.getRandomValues(a);return hex(a);}
+  function hashPw(pw,salt){
+    try{var enc=new TextEncoder();
+      return crypto.subtle.importKey('raw',enc.encode(pw),'PBKDF2',false,['deriveBits']).then(function(k){return crypto.subtle.deriveBits({name:'PBKDF2',salt:enc.encode(salt),iterations:60000,hash:'SHA-256'},k,256);}).then(hex);
+    }catch(e){return Promise.reject(e);}
+  }
+  function saveUsers(){try{localStorage.setItem('hr12-k-ucache',JSON.stringify(USERS));}catch(e){}if(KUR)KUR.set({users:USERS}).then(null,function(){toast('⚠️ Save nahi hua — internet dekho');});}
+  function setRoleUi(){
+    document.body.setAttribute('data-role',ROLE||'');TABS=ROLE==='staff'?TABS_S:TABS_A;
+    if(TABS.map(function(t){return t[0];}).indexOf(TAB)<0)TAB='new';
+  }
+  function applyCfg(u){
+    SEL=(u.dep||[]).slice();EVS.forEach(function(e){SND[e[0]]=e[2];});var sn=u.snd||{};for(var k in sn)if(sn[k])SND[k]=sn[k];
+    VOICE=Object.assign({},DEFAULTS_V,u.voice||{});SOUND=u.on!==false;
+    try{localStorage.setItem('hr12-k-dep',JSON.stringify(SEL));localStorage.setItem('hr12-k-snd',SOUND?'1':'0');}catch(e){}
+    saveSnd();$('#snd').textContent=SOUND?'🔔 Awaaz ON':'🔕 Awaaz OFF';
+  }
+  function loadAdminLocal(){
+    try{var d=localStorage.getItem('hr12-k-A-dep');if(d)SEL=JSON.parse(d)||[];}catch(e){}
+    try{var s2=JSON.parse(localStorage.getItem('hr12-k-A-snds')||'null');if(s2){EVS.forEach(function(e){SND[e[0]]=e[2];});for(var k in s2)if(s2[k])SND[k]=s2[k];}}catch(e){}
+    try{var v=JSON.parse(localStorage.getItem('hr12-k-A-voice')||'null');if(v)VOICE=Object.assign({},DEFAULTS_V,v);}catch(e){}
+    SOUND=true;try{localStorage.setItem('hr12-k-dep',JSON.stringify(SEL));localStorage.setItem('hr12-k-snd','1');}catch(e){}
+    saveSnd();$('#snd').textContent='🔔 Awaaz ON';
+  }
+  function setMe(name){
+    var u=USERS&&USERS[name];if(!u)return;
+    var first=!ME;ME={name:name,role:u.role==='admin'?'admin':'staff'};ROLE=ME.role;
+    try{localStorage.setItem(SESSK,JSON.stringify({u:name,h:u.h}));}catch(e){}
+    setRoleUi();
+    if(first){if(ROLE==='staff')applyCfg(u);else loadAdminLocal();TAB='new';}
+    else if(ROLE==='staff')applyCfg(u);
+    $('#lg').hidden=true;render();try{msgCheck();}catch(e){}
+  }
+  function logout(){
+    ME=null;ROLE='';try{localStorage.removeItem(SESSK);localStorage.setItem('hr12-k-dep','["__logout__"]');}catch(e){}
+    setRoleUi();$('#adm').hidden=true;$('#tones').hidden=true;render();authShow();
+  }
+  function onUsers(sn){
+    var d=sn&&sn.exists?(sn.data()||{}):{};USERS=d.users||{};UL=true;
+    try{localStorage.setItem('hr12-k-ucache',JSON.stringify(USERS));}catch(e){}
+    if(ME){var u=USERS[ME.name],ss=null;try{ss=JSON.parse(localStorage.getItem(SESSK)||'null');}catch(e){}
+      if(!u||(ss&&ss.h&&ss.h!==u.h)){toast('Aapka login badal gaya — dobara login karo');logout();return;}
+      if(u.role!=='admin'&&ROLE==='staff')applyCfg(u);
+      if(!$('#adm').hidden&&!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#adm')&&/INPUT|SELECT/.test(document.activeElement.tagName)))drawAdm();
+      render();return;}
+    authShow();
+  }
+  function authShow(){
+    if(ME||!UL)return;var lg=$('#lg');lg.hidden=false;var names=Object.keys(USERS||{});
+    if(!names.length){
+      lg.innerHTML='<div class="bx"><b style="font-size:1.25rem">👑 Admin banao (ek baar)</b><p style="color:var(--mut)">Ye admin sab settings, staff aur password sambhalega.</p><input id="lg-n" type="text" value="Rajesh" placeholder="Admin ka naam"><input id="lg-p" type="password" placeholder="Password (kam se kam 4)"><input id="lg-p2" type="password" placeholder="Password dobara"><div class="err" id="lg-e" hidden></div><button class="btn ok" id="lg-mk" type="button" style="width:100%;margin-top:14px">Admin banao</button></div>';return;}
+    var ss=null;try{ss=JSON.parse(localStorage.getItem(SESSK)||'null');}catch(e){}
+    if(ss&&USERS[ss.u]&&USERS[ss.u].h===ss.h){setMe(ss.u);return;}
+    lg.innerHTML='<div class="bx"><b style="font-size:1.25rem">🍳 HR 12 Kitchen — Login</b><select id="lg-n">'+names.map(function(n){return '<option value="'+esc(n)+'">'+esc(n)+(USERS[n].role==='admin'?' (Admin)':'')+'</option>';}).join('')+'</select><input id="lg-p" type="password" placeholder="Password"><div class="err" id="lg-e" hidden></div><button class="btn ok" id="lg-go" type="button" style="width:100%;margin-top:14px">Login</button></div>';
+  }
+  function lgErr(t){var e=$('#lg-e');if(e){e.hidden=false;e.textContent=t;}}
+  function doLogin(){
+    if(Date.now()<LOCKT){lgErr('Bahut galat try — '+Math.ceil((LOCKT-Date.now())/1000)+' sec ruko');return;}
+    var n=$('#lg-n').value,pw=$('#lg-p').value,u=USERS&&USERS[n];if(!u||!pw){lgErr('Password likho');return;}
+    hashPw(pw,u.s).then(function(h){if(h===u.h){TRIES=0;setMe(n);}else{TRIES++;if(TRIES>=5){LOCKT=Date.now()+30000;TRIES=0;lgErr('5 galat try — 30 sec ruko');}else lgErr('Password galat hai');}},function(){lgErr('Is browser me login nahi chal sakta (https chahiye)');});
+  }
+  function doFirst(){
+    var n=$('#lg-n').value.trim(),p=$('#lg-p').value,p2=$('#lg-p2').value;
+    if(!n){lgErr('Naam likho');return;}if(p.length<4){lgErr('Password kam se kam 4 akshar');return;}if(p!==p2){lgErr('Dono password same nahi');return;}
+    var salt=rndSalt();hashPw(p,salt).then(function(h){USERS={};USERS[n]={h:h,s:salt,role:'admin'};saveUsers();setMe(n);},function(){lgErr('Is browser me login nahi chal sakta (https chahiye)');});
+  }
+  /* ---------- admin panel ---------- */
+  function allDeps(){var all=DEPS.slice();Object.keys(ORD).forEach(function(k){involved(ORD[k]).forEach(function(d){if(d&&all.indexOf(d)<0)all.push(d);});});Object.keys(USERS||{}).forEach(function(n){((USERS[n].dep)||[]).forEach(function(d){if(all.indexOf(d)<0)all.push(d);});});return all;}
+  function drawAdm(){
+    var el=$('#adm');if(!USERS||ROLE!=='admin'){el.hidden=true;return;}
+    var h='<div class="bx"><div style="display:flex;align-items:center;gap:8px"><b style="font-size:1.2rem;flex:1">👤 Staff aur login</b><button class="sm" data-ua="close" type="button">✖ Band</button></div>';
+    Object.keys(USERS).forEach(function(n){var u=USERS[n],me=ME&&ME.name===n;
+      h+='<div class="ur"><b>'+esc(n)+(u.role==='admin'?' 👑':'')+'</b>'+(u.role!=='admin'?'<button class="sm'+(ADMV===n?' on':'')+'" data-ua="edit" data-n="'+esc(n)+'" type="button">⚙️ Settings</button>':'')+'<button class="sm'+(ADMPW===n?' on':'')+'" data-ua="pw" data-n="'+esc(n)+'" type="button">🔑 Password</button>'+(u.role!=='admin'?'<button class="sm red" data-ua="del" data-n="'+esc(n)+'" type="button">'+(DELARM===n?'⚠️ Pakka? Dobara dabao':'🗑')+'</button>':'')
+        +(u.role!=='admin'?'<div style="width:100%;color:var(--mut);font-size:.85rem">'+(u.dep&&u.dep.length?'👥 '+esc(u.dep.join(', ')):'⚠️ Department nahi diya — poore orders aayenge')+(u.on===false?' · 🔕 Awaaz band':'')+'</div>':'')+'</div>';
+      if(ADMPW===n)h+='<div class="sr" style="margin-top:6px"><b>🔑 '+esc(n)+' ka naya password</b><input class="t" id="ad-np" type="text" placeholder="Naya password (kam se kam 4)" maxlength="30"><div class="err" id="ad-pe" style="color:#FF9EA1;margin-top:6px" hidden></div><button class="btn ok" data-ua="pwok" data-n="'+esc(n)+'" type="button" style="width:100%;margin-top:10px">Password badlo</button></div>';
+      if(ADMV===n&&u.role!=='admin')h+=admEdit(n,u);
+    });
+    h+='<div class="ur" style="display:block"><b>➕ Naya staff</b><input class="t" id="ad-n" type="text" placeholder="Staff ka naam" maxlength="20"><input class="t" id="ad-p" type="text" placeholder="Password (kam se kam 4)" maxlength="30"><div class="err" id="ad-e" style="color:#FF9EA1;margin-top:6px" hidden></div><button class="btn ok" data-ua="add" type="button" style="width:100%;margin-top:10px">Staff jodo</button></div></div>';
+    el.innerHTML=h;
+  }
+  function admEdit(n,u){
+    var deps=allDeps(),sn=u.snd||{},vo=Object.assign({},DEFAULTS_V,u.voice||{});
+    var h='<div class="sr" style="margin-top:6px"><b>👥 Is staff ko kya department milega</b>';
+    if(!deps.length)h+='<div class="sub" style="text-align:left">Abhi koi department nahi mila. Billing me menu item par staff chuno.</div>';
+    deps.forEach(function(d){var on=(u.dep||[]).indexOf(d)>=0;h+='<button type="button" class="tn'+(on?' on':'')+'" data-ud="'+esc(d)+'" data-n="'+esc(n)+'">'+(on?'✔ ':'')+esc(d)+'</button>';});
+    h+='<div style="height:10px"></div><label style="display:flex;gap:10px;align-items:center"><input type="checkbox" data-uo="'+esc(n)+'"'+(u.on!==false?' checked':'')+'><span>Is phone par awaaz / notification chalu</span></label>';
+    h+='<div class="sub" style="text-align:left;margin:10px 0 4px"><b>Awaaz (har event ke liye)</b></div>';
+    var opt=function(cur){return '<option value="off"'+(cur==='off'?' selected':'')+'>🔇 Band</option>'+TONES.map(function(t){return '<option value="'+t.id+'"'+(t.id===cur?' selected':'')+'>'+t.n+'</option>';}).join('')+QUICK.map(function(t){return '<option value="'+t.id+'"'+(t.id===cur?' selected':'')+'>'+t.n+'</option>';}).join('');};
+    EVS.forEach(function(e){var cur=sn[e[0]]||e[2];h+='<div class="sr"><div>'+e[1]+'</div><div class="sr2"><select data-ue="'+e[0]+'" data-n="'+esc(n)+'">'+opt(cur)+'</select></div></div>';});
+    h+='<div class="sub" style="text-align:left;margin:10px 0 4px"><b>🗣 Bolkar batao (Hindi)</b></div><label style="display:flex;gap:10px;align-items:center"><input type="checkbox" data-uv="on" data-n="'+esc(n)+'"'+(vo.on?' checked':'')+'><span>Naya order bolo</span></label>'
+     +'<div class="sr2"><select data-uv="male" data-n="'+esc(n)+'"><option value="1"'+(vo.male?' selected':'')+'>Mardana</option><option value="0"'+(vo.male?'':' selected')+'>Zanana</option></select><select data-uv="rate" data-n="'+esc(n)+'"><option value="0.5"'+(vo.rate<=0.55?' selected':'')+'>Bahut dheere</option><option value="0.7"'+(vo.rate>0.55&&vo.rate<=0.8?' selected':'')+'>Dheere</option><option value="0.95"'+(vo.rate>0.8?' selected':'')+'>Normal</option></select><select data-uv="rep" data-n="'+esc(n)+'"><option value="1"'+(vo.rep==1?' selected':'')+'>1 baar</option><option value="2"'+(vo.rep==2?' selected':'')+'>2 baar</option><option value="3"'+(vo.rep==3?' selected':'')+'>3 baar</option></select></div></div>';
+    return h;
+  }
+  function admAdd(){
+    var n=$('#ad-n').value.trim(),p=$('#ad-p').value,er=$('#ad-e');function bad(t){er.hidden=false;er.textContent=t;}
+    if(!n){bad('Naam likho');return;}if(USERS[n]){bad('Ye naam pehle se hai');return;}if(p.length<4){bad('Password kam se kam 4 akshar');return;}
+    var salt=rndSalt();hashPw(p,salt).then(function(h){USERS[n]={h:h,s:salt,role:'staff',dep:[],snd:{},voice:Object.assign({},DEFAULTS_V),on:true};saveUsers();ADMV=n;drawAdm();toast('✅ '+n+' jud gaya — ab department chuno');});
+  }
+  function admPw(n){ADMPW=ADMPW===n?'':n;drawAdm();}
+  function admPwOk(n){
+    var p=$('#ad-np').value,er=$('#ad-pe');if(p.length<4){er.hidden=false;er.textContent='Password kam se kam 4 akshar';return;}
+    var salt=rndSalt();hashPw(p,salt).then(function(h){USERS[n].h=h;USERS[n].s=salt;saveUsers();if(ME&&ME.name===n){try{localStorage.setItem(SESSK,JSON.stringify({u:n,h:h}));}catch(e){}}ADMPW='';toast('🔑 '+n+' ka password badal gaya');drawAdm();});
+  }
+  function admChange(t){
+    var n=t.getAttribute('data-n'),u=USERS&&USERS[n];if(!u)return false;
+    if(t.getAttribute('data-ue')){u.snd=u.snd||{};u.snd[t.getAttribute('data-ue')]=t.value;saveUsers();if(t.value!=='off')play(t.value);return true;}
+    var uv=t.getAttribute('data-uv');if(uv){u.voice=Object.assign({},DEFAULTS_V,u.voice||{});u.voice[uv]=uv==='on'?t.checked:uv==='male'?t.value==='1':+t.value;saveUsers();return true;}
+    return false;
   }
   function connect(){
     if(!(window.claude&&window.claude.use)){showSetup();return;}
     window.claude.use('db').then(function(db){
       if(!db){showSetup();return;}
-      $('#setup').hidden=true;REF=db.doc('config/kitchen');
+      $('#setup').hidden=true;REF=db.doc('config/kitchen');KUR=db.doc('config/kusers');
+      KUR.onSnapshot(onUsers,function(){authShow();});
+      setTimeout(function(){if(!UL){try{var cu=JSON.parse(localStorage.getItem('hr12-k-ucache')||'null');if(cu&&Object.keys(cu).length){USERS=cu;UL=true;}}catch(e){}authShow();}},7000);
       REF.onSnapshot(onSnap,function(){setStat('err');});
       setTimeout(function(){if(STAT!=='on')setStat('err');},8000);
     },function(){showSetup();});
@@ -355,6 +488,9 @@ header h1{font-size:1rem;margin:0;flex:1;white-space:nowrap}
   }
   function parse(t){var o={};t=String(t||'');['apiKey','authDomain','projectId','storageBucket','messagingSenderId','appId'].forEach(function(k){var m=new RegExp('["\']?'+k+'["\']?\\s*:\\s*["\']([^"\']+)["\']').exec(t);if(m)o[k]=m[1];});return (o.apiKey&&o.projectId&&o.appId)?o:null;}
   document.addEventListener('change',function(e){var t=e.target;
+    if(t.getAttribute&&t.id==='lg-n'){return;}
+    if(t.getAttribute&&t.getAttribute('data-uo')){var uo=USERS[t.getAttribute('data-uo')];if(uo){uo.on=t.checked;saveUsers();}return;}
+    if(t.getAttribute&&(t.getAttribute('data-ue')||t.getAttribute('data-uv'))){admChange(t);return;}
     if(t.getAttribute&&t.getAttribute('data-ev')){SND[t.getAttribute('data-ev')]=t.value;saveSnd();if(t.value!=='off')play(t.value);return;}
     if(t.id==='vc-on'){VOICE.on=t.checked;saveSnd();if(t.checked)say('आवाज़ चालू है।');return;}
     if(t.id==='vc-rep'){VOICE.rep=+t.value;saveSnd();}
@@ -362,6 +498,15 @@ header h1{font-size:1rem;margin:0;flex:1;white-space:nowrap}
     if(t.id==='vc-rate'){VOICE.rate=+t.value;saveSnd();say('2 मटर पनीर फुल, 4 तंदूरी रोटी।');return;}
   });
   document.addEventListener('click',function(e){
+    if(e.target.id==='lg-go'){doLogin();return;}if(e.target.id==='lg-mk'){doFirst();return;}
+    if(e.target.id==='lgo'){logout();return;}
+    if(e.target.id==='adb'){if(ROLE==='admin'){var ad=$('#adm');ad.hidden=!ad.hidden;if(!ad.hidden)drawAdm();}return;}
+    var ua=e.target.closest&&e.target.closest('[data-ua]');if(ua&&ROLE==='admin'){var uak=ua.getAttribute('data-ua'),un=ua.getAttribute('data-n');
+      if(uak==='close'){$('#adm').hidden=true;return;}if(uak==='add'){admAdd();return;}if(uak==='pw'){admPw(un);return;}
+      if(uak==='edit'){ADMV=ADMV===un?'':un;drawAdm();return;}
+      if(uak==='pwok'){admPwOk(un);return;}
+      if(uak==='del'){if(DELARM!==un){DELARM=un;drawAdm();setTimeout(function(){if(DELARM===un){DELARM='';if(!$('#adm').hidden)drawAdm();}},5000);return;}DELARM='';delete USERS[un];if(ADMV===un)ADMV='';saveUsers();drawAdm();toast(un+' hat gaya');return;}return;}
+    var ud=e.target.closest&&e.target.closest('[data-ud]');if(ud&&ROLE==='admin'){var un2=ud.getAttribute('data-n'),dd2=ud.getAttribute('data-ud'),uu=USERS[un2];if(uu){uu.dep=uu.dep||[];var ix2=uu.dep.indexOf(dd2);if(ix2>=0)uu.dep.splice(ix2,1);else uu.dep.push(dd2);saveUsers();drawAdm();}return;}
     var mkb=e.target.closest&&e.target.closest('[data-mk]');if(mkb){msgAck(mkb.getAttribute('data-mk'));return;}
     var t=e.target.closest('[data-tab]');if(t){var nt2=t.getAttribute('data-tab'),ids=TABS.map(function(x){return x[0];}),dd=ids.indexOf(nt2)-ids.indexOf(TAB);TAB=nt2;sfx('tab');render(dd===0?0:(dd>0?1:-1));return;}
     var a=e.target.closest('[data-a]');if(a){if(a.getAttribute('data-a')==='rejected'){rejOpen(a.getAttribute('data-id'));return;}act(a.getAttribute('data-id'),a.getAttribute('data-a'));return;}
@@ -371,13 +516,13 @@ header h1{font-size:1rem;margin:0;flex:1;white-space:nowrap}
     if(e.target.id==='rjx'){$('#rjm').hidden=true;return;}
     if(e.target.id==='rjok'){var rs=$('#rjt').value.trim();if(!rs){$('#rjt').focus();$('#rjt').placeholder='Karan zaroor likho / chuno';return;}$('#rjm').hidden=true;act(RJ,'rejected',rs);return;}
     var fwb=e.target.closest('[data-fw]');if(fwb){var fid=fwb.getAttribute('data-fw');if(ORD[fid]){ORD[fid].fwt=Date.now();var fm={};fm[fid]={fwt:ORD[fid].fwt};if(REF)REF.set({orders:fm},{merge:true}).then(null,function(){});}return;}
-    var dp=e.target.closest('[data-dep]');if(dp){var dv=dp.getAttribute('data-dep');if(dv==='*')SEL=[];else{var ix=SEL.indexOf(dv);if(ix>=0)SEL.splice(ix,1);else SEL.push(dv);}try{localStorage.setItem('hr12-k-dep',JSON.stringify(SEL));}catch(x){}drawTones();render();return;}
+    var dp=e.target.closest('[data-dep]');if(dp){var dv=dp.getAttribute('data-dep');if(dv==='*')SEL=[];else{var ix=SEL.indexOf(dv);if(ix>=0)SEL.splice(ix,1);else SEL.push(dv);}try{localStorage.setItem('hr12-k-dep',JSON.stringify(SEL));}catch(x){}saveA();drawTones();render();return;}
     var pl=e.target.closest('[data-pl]');if(pl){var pid=SND[pl.getAttribute('data-pl')];if(pid&&pid!=='off')play(pid);return;}
     if(e.target.id==='vc-test'){say('1 मटर पनीर फुल, 2 तंदूरी रोटी।');return;}
     var tn=e.target.closest('[data-tone]');if(tn){TONE=tn.getAttribute('data-tone');try{localStorage.setItem('hr12-k-tone',TONE);}catch(x){}drawTones();play(TONE);return;}
-    if(e.target.id==='tnb'){var tp=$('#tones');tp.hidden=!tp.hidden;if(!tp.hidden)drawTones();return;}
+    if(e.target.id==='tnb'&&ROLE==='admin'){var tp=$('#tones');tp.hidden=!tp.hidden;if(!tp.hidden)drawTones();return;}
     if(e.target.id==='snd'){SOUND=!SOUND;try{localStorage.setItem('hr12-k-snd',SOUND?'1':'0');}catch(x){}e.target.textContent=SOUND?'🔔 Awaaz ON':'🔕 Awaaz OFF';if(SOUND)beep();return;}
-    if(e.target.id==='cfgb'){var s=$('#setup');if(s.hidden){showSetup();var c=null;try{c=localStorage.getItem('hr12-dhaba-fbcfg');}catch(x){}if(c)$('#cfg').value=c;var er=$('#cerr');}else s.hidden=true;return;}
+    if(e.target.id==='cfgb'&&ROLE!=='staff'){var s=$('#setup');if(s.hidden){showSetup();var c=null;try{c=localStorage.getItem('hr12-dhaba-fbcfg');}catch(x){}if(c)$('#cfg').value=c;var er=$('#cerr');}else s.hidden=true;return;}
     if(e.target.id==='cok'){var c2=parse($('#cfg').value);if(!c2){var er2=$('#cerr');er2.hidden=false;er2.textContent='Config samajh nahi aaya. Poora firebaseConfig paste karo.';return;}try{localStorage.setItem('hr12-dhaba-fbcfg',JSON.stringify(c2));}catch(x){}location.reload();}
   });
   $('#snd').textContent=SOUND?'🔔 Awaaz ON':'🔕 Awaaz OFF';
