@@ -1,7 +1,7 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <script>
 /* Self-update stub: BUILD is this file's version. A newer downloaded copy (Settings > App update) runs instead. */
-var BUILD=424;
+var BUILD=425;
 (function(){
   if(window.__ovr){try{localStorage.removeItem('hr12-ovr-boot');}catch(e){}return;}
   try{
@@ -2558,18 +2558,28 @@ function custPop(bid){
     }
   });
 }
+/* customer ko confirm + payment page ka link (default band; bill sheet ke checkbox se chalu) */
+var CF_BASE='https://vikash-myapp.github.io/Billing/confirm.html';
+function cfLink(r){
+  var amt=Math.max(0,(+r.pay||0)-(+r.rcv||0));
+  var o={s:SHOP_NAME,m:SHOP_MOB,u:UPI_ID,n:r.no,c:r.name||'',t:amt,i:(r.items||[]).map(function(x){return [x.name+(x.portion?' ('+x.portion+')':''),x.qty,Math.round((x.rate||0)*(x.qty||0)*100)/100];})};
+  var b=btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+  return CF_BASE+'#d='+b;
+}
+function cfText(r){return '\n\n\u2705 *Order confirm karne aur payment ke liye yahan dabao:*\n'+cfLink(r);}
 function bSheet(id){
   var rec=getRec('bills',id);if(!rec)return;
   var old=document.getElementById('bsheet');if(old)old.remove();
   var mob=String(rec.mob||'').replace(/\D/g,'').slice(-10),has=mob.length===10,d=document.createElement('div');d.id='bsheet';
   d.style.cssText='position:fixed;inset:0;z-index:99997;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center';
-  var BS='display:block;width:100%;box-sizing:border-box;text-align:center;margin:0 0 8px;padding:13px 10px;font-weight:700';
+  var BS='display:block;width:100%;box-sizing:border-box;text-align:center;margin:0 0 8px;padding:13px 10px;font-weight:700',CF=false;
   function v(){
     var h='<div style="background:var(--card,#fff);color:var(--text,#222);border-radius:18px 18px 0 0;padding:16px;width:100%;max-width:480px;max-height:92vh;overflow:auto"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><b>✅ Bill #'+esc(rec.no)+' save ho gaya'+(rec.name?' — '+esc(rec.name):'')+'</b><button type="button" class="btn small" data-b="x">Close</button></div>';
     if(KC.on)h+='<div id="bs-k" data-id="'+esc(rec.id)+'">'+kBlock(rec)+'</div>';
     if(has){
       var SOR=selfOrd(rec);
-      h+='<a class="btn primary" style="'+BS+'" data-b="reg" target="_blank" rel="noopener" href="'+chatHref(mob,regText(rec)).replace(/"/g,'&quot;')+'">1. Registration '+(SOR?'+ Bill ':'')+'complete → Send customer</a>';
+      h+='<label style="display:flex;gap:8px;align-items:center;margin:0 0 8px;font-weight:600;font-size:.92rem"><input type="checkbox" id="bs-cf"'+(CF?' checked':'')+'> Customer ko confirm + payment link bhi bhejo</label>';
+      h+='<a class="btn primary" style="'+BS+'" data-b="reg" target="_blank" rel="noopener" href="'+chatHref(mob,regText(rec)+(CF?cfText(rec):'')).replace(/"/g,'&quot;')+'">1. Registration '+(SOR?'+ Bill ':'')+'complete → Send customer</a>';
       if(!SOR){h+='<button type="button" class="btn primary" style="'+BS+'" data-b="rdy">2. Order Ready → Send customer</button>';
       h+='<button type="button" class="btn" style="'+BS+'" data-b="late">\u23F3 Order Late \u2192 Send customer</button>';}
     }
@@ -2601,6 +2611,7 @@ function bSheet(id){
   }
   function thankText(r){var due=billDue(r);return '*'+SHOP_NAME+'*\nDhanyavaad '+(r.name||'ji')+'! Aapka order #'+r.no+' complete hua. 🙏'+(due>0?'\nBaaki (credit): '+money(due):'')+(oldDue(r)>0?'\nPurana baaki: '+money(oldDue(r))+'\n*Total baaki: '+money(Math.max(due,0)+oldDue(r))+'*':'')+'\nPhir padharein! '+SHOP_MOB;}
   v();document.body.appendChild(d);
+  d.addEventListener('change',function(e){if(e.target&&e.target.id==='bs-cf'){CF=e.target.checked;var a=d.querySelector('[data-b=reg]');if(a)a.href=chatHref(mob,regText(fresh())+(CF?cfText(fresh()):''));}});
   d.addEventListener('click',function(e){
     var t=e.target.closest('[data-b]');if(!t){if(e.target===d)d.remove();return;}
     var k=t.getAttribute('data-b'),r=fresh();
