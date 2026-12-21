@@ -114,7 +114,7 @@ header h1{font-size:1rem;margin:0;flex:1;white-space:nowrap}
 <div id="list"></div>
 <script>
 (function(){
-  var KBUILD=3;
+  var KBUILD=4,CLR=0,CLRARM=0;try{CLR=+localStorage.getItem('hr12-k-clr')||0;}catch(e){}
   var TABS=[['new','🆕','Naye','OK dabao'],['acc','🔥','Ban rahe','Ready karo'],['rdy','✅','Ready','Hide karo'],['all','📋','Sab KOT','sab orders']],PREVCNT={},PREVTAB='new';
   var ORD={},TAB='new',REF=null,SEEN={},FIRST=true,SOUND=true,AC=null,STAT='';
   try{SOUND=localStorage.getItem('hr12-k-snd')!=='0';}catch(e){}
@@ -224,7 +224,7 @@ header h1{font-size:1rem;margin:0;flex:1;white-space:nowrap}
   }
   function list(all){
     var now=Date.now();
-    return Object.keys(ORD).map(function(k){return view(ORD[k]);}).filter(function(o){return o&&o.id&&!o.hide&&(all||o.st!=='done')&&now-(o.ts||0)<(all?36:20)*3600*1000;});
+    return Object.keys(ORD).map(function(k){return view(ORD[k]);}).filter(function(o){return o&&o.id&&!o.hide&&(o.ts||0)>CLR&&(all||o.st!=='done')&&now-(o.ts||0)<(all?36:20)*3600*1000;});
   }
   function bucket(o){return o.st==='accepted'?'acc':o.st==='ready'?'rdy':(o.st==='new'?'new':'new');}
   function render(dir){
@@ -236,7 +236,8 @@ header h1{font-size:1rem;margin:0;flex:1;white-space:nowrap}
     var rows=A.filter(function(o){if(TAB==='all')return true;if(o.st==='done')return false;if(o.st==='cancelled'||o.st==='rejected')return TAB==='new';return bucket(o)===TAB;});
     rows.sort(function(a,b){return TAB==='rdy'||TAB==='all'?(b.ts-a.ts):(a.ts-b.ts);});
     var hint={new:'Koi naya order nahi 👍',acc:'Abhi kuch ban nahi raha',rdy:'Koi ready order nahi',all:'Aaj koi KOT nahi'}[TAB];
-    var ln=$('#list');ln.innerHTML=rows.length?rows.map(card).join(''):'<div class="empty">'+hint+'</div>';
+    var ln=$('#list'),clr=(TAB==='all'&&rows.length)?'<button type="button" class="btn gr" id="clr" style="width:100%;background:'+(CLRARM?'#E5484D':'#3A4C58')+'">'+(CLRARM?'⚠️ Pakka? Dobara dabao — '+rows.length+' KOT hat jayenge':'🧹 Sab KOT clear karo ('+rows.length+')')+'</button>':'';
+    ln.innerHTML=clr+(rows.length?rows.map(card).join(''):'<div class="empty">'+hint+'</div>');
     if(dir){ln.className=dir>0?'sl-l':'sl-r';}
   }
   function goTab(d){var ix=TABS.map(function(t){return t[0];}).indexOf(TAB),nx=ix+d;if(nx<0||nx>=TABS.length)return;TAB=TABS[nx][0];sfx('tab');render(d);}
@@ -315,6 +316,8 @@ header h1{font-size:1rem;margin:0;flex:1;white-space:nowrap}
   document.addEventListener('click',function(e){
     var t=e.target.closest('[data-tab]');if(t){var nt2=t.getAttribute('data-tab'),ids=TABS.map(function(x){return x[0];}),dd=ids.indexOf(nt2)-ids.indexOf(TAB);TAB=nt2;sfx('tab');render(dd===0?0:(dd>0?1:-1));return;}
     var a=e.target.closest('[data-a]');if(a){if(a.getAttribute('data-a')==='rejected'){rejOpen(a.getAttribute('data-id'));return;}act(a.getAttribute('data-id'),a.getAttribute('data-a'));return;}
+    if(e.target.id==='clr'){if(!CLRARM){CLRARM=1;render();setTimeout(function(){if(CLRARM){CLRARM=0;render();}},5000);return;}
+      CLRARM=0;CLR=Date.now();try{localStorage.setItem('hr12-k-clr',String(CLR));}catch(x){}sfx('hide');toast('🧹 Saare KOT clear ho gaye');render();return;}
     var rr=e.target.closest('[data-rr]');if(rr){$('#rjt').value=rr.getAttribute('data-rr');[].forEach.call($('#rjs').children,function(x){x.classList.toggle('on',x===rr);});return;}
     if(e.target.id==='rjx'){$('#rjm').hidden=true;return;}
     if(e.target.id==='rjok'){var rs=$('#rjt').value.trim();if(!rs){$('#rjt').focus();$('#rjt').placeholder='Karan zaroor likho / chuno';return;}$('#rjm').hidden=true;act(RJ,'rejected',rs);return;}
