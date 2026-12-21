@@ -29,7 +29,7 @@ h1{font-size:1.25rem;margin:0 0 2px;color:#0E5A3A}
   var c=document.getElementById('c'),D=null;
   function el(t,cls,txt){var e=document.createElement(t);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;}
   function money(n){return '\u20B9'+(Math.round(n*100)/100).toLocaleString('en-IN');}
-  var DEF={s:'North Indian HR 12 Dhaba',m:'9050071223',u:'8708577565vb-3@oksbi'};
+  var DEF={s:'North Indian HR 12 Dhaba',m:'8708577565',u:'8708577565vb-3@oksbi'};
   function dec(){
     try{
       var q=new URLSearchParams(location.search);
@@ -42,6 +42,20 @@ h1{font-size:1.25rem;margin:0 0 2px;color:#0E5A3A}
   function wa(text){return 'https://wa.me/91'+String(D.m||'').replace(/\D/g,'').slice(-10)+'?text='+encodeURIComponent(text);}
   function btn(cls,txt,fn,href){var b=el(href?'a':'button','btn '+cls,txt);if(href){b.href=href;b.target='_blank';b.rel='noopener';}b.type='button';if(fn)b.addEventListener('click',fn);return b;}
   function head(t,s){c.innerHTML='';c.appendChild(el('h1',null,t));if(s)c.appendChild(el('p','sub',s));}
+  function exitPage(){
+    var num='91'+String(D.m||'').replace(/\D/g,'').slice(-10);
+    try{window.close();}catch(e){}
+    setTimeout(function(){location.href='whatsapp://send?phone='+num;},250);   /* customer apne WhatsApp chat par wapas */
+    setTimeout(function(){try{history.back();}catch(e){}},1500);
+  }
+  function chatNow(text){location.href=wa(text);}
+  function shotPick(msg){
+    var inp=document.createElement('input');inp.type='file';inp.accept='image/*';
+    inp.onchange=function(){var f=inp.files&&inp.files[0];if(!f)return;
+      try{if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],text:msg}).catch(function(){});return;}}catch(e){}
+      chatNow(msg+'\n(Screenshot neeche bhej raha hu)');};
+    inp.click();
+  }
   function who(){return D.c?(D.c+' ji'):'ji';}
   function amt(){return Math.max(0,+D.t||0);}
 
@@ -64,16 +78,18 @@ h1{font-size:1.25rem;margin:0 0 2px;color:#0E5A3A}
     c.appendChild(el('div','big',money(amt())));
     c.appendChild(btn('g','UPI app kholo \u2192 '+money(amt())+' pay karo',null,upiUrl()));
     c.appendChild(el('p','upi','UPI ID: '+(D.u||'')));
-    c.appendChild(el('div','note','Pay karne ke baad neeche wala button dabao, taaki dukaan ko pata chal jaye.'));
-    c.appendChild(btn('w','\u2705 Payment ho gaya \u2014 dukaan ko batao',null,wa('*Order #'+D.n+' confirm* \u2705\nPayment: ONLINE '+money(amt())+' (UPI se kar diya)'+(D.c?'\nNaam: '+D.c:''))));
-    c.appendChild(btn('o','\u2190 Wapas',stepMode));
+    var msg='*Order #'+D.n+' confirm* \u2705\nPayment: ONLINE '+money(amt())+' (UPI se kar diya)'+(D.c?'\nNaam: '+D.c:'');
+    c.appendChild(el('div','note','Pay karne ke baad payment ka **screenshot** dukaan ko zaroor bhejo.'.replace(/\*\*/g,'')));
+    c.appendChild(btn('w','\uD83D\uDCF8 Payment screenshot chuno aur bhejo',function(){shotPick(msg);}));
+    c.appendChild(btn('o','\uD83D\uDCAC Chat kholo (screenshot khud lagao)',null,wa(msg+'\n(Screenshot neeche bhej raha hu)')));
+    c.appendChild(btn('r','\u2716 Exit',exitPage));
   }
   function stepCash(){
     head('\uD83D\uDCB5 Cash payment','Order #'+D.n);
     c.appendChild(el('div','big',money(amt())));
     c.appendChild(el('div','note','Cash order aane par / lene aane par dena hai.'));
     c.appendChild(btn('w','\u2705 Registration complete',null,wa('*Order #'+D.n+' confirm* \u2705\nPayment: CASH '+money(amt())+' (order par dunga)'+(D.c?'\nNaam: '+D.c:''))));
-    c.appendChild(btn('o','\u2190 Wapas',stepMode));
+    c.appendChild(btn('r','\u2716 Exit',exitPage));
   }
   if(!dec()){head('Link sahi nahi hai','Dukaan se dobara link mangwa lijiye.');return;}
   stepConfirm();
