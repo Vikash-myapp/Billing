@@ -29,9 +29,14 @@ h1{font-size:1.25rem;margin:0 0 2px;color:#0E5A3A}
   var c=document.getElementById('c'),D=null;
   function el(t,cls,txt){var e=document.createElement(t);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;}
   function money(n){return '\u20B9'+(Math.round(n*100)/100).toLocaleString('en-IN');}
+  var DEF={s:'North Indian HR 12 Dhaba',m:'9050071223',u:'8708577565vb-3@oksbi'};
   function dec(){
-    try{var h=(location.hash||'').replace(/^#d=/,'');h=h.replace(/-/g,'+').replace(/_/g,'/');while(h.length%4)h+='=';
-      D=JSON.parse(decodeURIComponent(escape(atob(h))));}catch(e){D=null;}
+    try{
+      var q=new URLSearchParams(location.search);
+      if(q.get('o')){D={s:q.get('s')||DEF.s,m:q.get('r')||DEF.m,u:q.get('u')||DEF.u,n:q.get('o'),c:q.get('n')||'',t:parseFloat(q.get('a'))||0,i:[]};}
+      else{var h=(location.hash||'').replace(/^#d=/,'');h=h.replace(/-/g,'+').replace(/_/g,'/');while(h.length%4)h+='=';
+        D=JSON.parse(decodeURIComponent(escape(atob(h))));} /* purane (lambe) links bhi chalte rahenge */
+    }catch(e){D=null;}
     return D&&D.n!=null;
   }
   function wa(text){return 'https://wa.me/91'+String(D.m||'').replace(/\D/g,'').slice(-10)+'?text='+encodeURIComponent(text);}
@@ -42,7 +47,7 @@ h1{font-size:1.25rem;margin:0 0 2px;color:#0E5A3A}
 
   function stepConfirm(){
     head('\uD83C\uDF7D '+(D.s||'Dhaba')+' \u2014 Order #'+D.n,'Namaste '+who()+', kya aapka order sahi hai?');
-    var box=el('div','items');(D.i||[]).forEach(function(x){var r=el('div','it');r.appendChild(el('span',null,x[1]+' x '+x[0]));if(x[2]!=null)r.appendChild(el('span',null,money(x[2])));box.appendChild(r);});c.appendChild(box);
+    if((D.i||[]).length){var box=el('div','items');D.i.forEach(function(x){var r=el('div','it');r.appendChild(el('span',null,x[1]+' x '+x[0]));if(x[2]!=null)r.appendChild(el('span',null,money(x[2])));box.appendChild(r);});c.appendChild(box);}
     var t=el('div','tot');t.appendChild(el('span',null,'Total'));t.appendChild(el('span',null,money(+D.t||0)));c.appendChild(t);
     c.appendChild(btn('g','\u2705 Order Confirm',stepMode));
     c.appendChild(btn('r','\u270F\uFE0F Kuch badlav chahiye',null,wa('Namaste, Order #'+D.n+' me badlav chahiye: ')));

@@ -1,7 +1,7 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <script>
 /* Self-update stub: BUILD is this file's version. A newer downloaded copy (Settings > App update) runs instead. */
-var BUILD=425;
+var BUILD=427;
 (function(){
   if(window.__ovr){try{localStorage.removeItem('hr12-ovr-boot');}catch(e){}return;}
   try{
@@ -2559,14 +2559,20 @@ function custPop(bid){
   });
 }
 /* customer ko confirm + payment page ka link (default band; bill sheet ke checkbox se chalu) */
-var CF_BASE='https://vikash-myapp.github.io/Billing/confirm.html';
+var CF_BASE='https://vikash-myapp.github.io/Billing/confirm.html',CFN_K='hr12-cf-num';
+var CF_DEF_MOB='9050071223',CF_DEF_UPI='8708577565vb-3@oksbi',CF_DEF_SHOP='North Indian HR 12 Dhaba'; /* confirm.html me bhi yahi default hain */
+function cfNum(){var n='';try{n=String(localStorage.getItem(CFN_K)||'').replace(/\D/g,'').slice(-10);}catch(e){}return n.length===10?n:String(SHOP_MOB).replace(/\D/g,'').slice(-10);}
 function cfLink(r){
-  var amt=Math.max(0,(+r.pay||0)-(+r.rcv||0));
-  var o={s:SHOP_NAME,m:SHOP_MOB,u:UPI_ID,n:r.no,c:r.name||'',t:amt,i:(r.items||[]).map(function(x){return [x.name+(x.portion?' ('+x.portion+')':''),x.qty,Math.round((x.rate||0)*(x.qty||0)*100)/100];})};
-  var b=btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
-  return CF_BASE+'#d='+b;
+  /* chhota, padhne layak link: sirf order no, amount, naam. UPI / dukaan number tabhi jude jab default se alag ho */
+  var amt=Math.max(0,Math.round(((+r.pay||0)-(+r.rcv||0))*100)/100);
+  var q='o='+encodeURIComponent(r.no)+'&a='+amt;
+  if(r.name)q+='&n='+encodeURIComponent(String(r.name).slice(0,30));
+  var rn=cfNum();if(rn!==CF_DEF_MOB)q+='&r='+rn;
+  if(UPI_ID!==CF_DEF_UPI)q+='&u='+encodeURIComponent(UPI_ID);
+  if(SHOP_NAME!==CF_DEF_SHOP)q+='&s='+encodeURIComponent(SHOP_NAME);
+  return CF_BASE+'?'+q;
 }
-function cfText(r){return '\n\n\u2705 *Order confirm karne aur payment ke liye yahan dabao:*\n'+cfLink(r);}
+function cfText(r){return '\n\n\u2705 *Order confirm + payment:*\n'+cfLink(r);}
 function bSheet(id){
   var rec=getRec('bills',id);if(!rec)return;
   var old=document.getElementById('bsheet');if(old)old.remove();
@@ -2579,6 +2585,7 @@ function bSheet(id){
     if(has){
       var SOR=selfOrd(rec);
       h+='<label style="display:flex;gap:8px;align-items:center;margin:0 0 8px;font-weight:600;font-size:.92rem"><input type="checkbox" id="bs-cf"'+(CF?' checked':'')+'> Customer ko confirm + payment link bhi bhejo</label>';
+      h+='<div style="margin:-4px 0 8px;font-size:.82rem;opacity:.85">Customer ka jawab is WhatsApp number par aayega: <b id="bs-cfn">'+cfNum()+'</b> <button type="button" class="btn small" data-b="cfn" style="padding:2px 10px">badlo</button></div>';
       h+='<a class="btn primary" style="'+BS+'" data-b="reg" target="_blank" rel="noopener" href="'+chatHref(mob,regText(rec)+(CF?cfText(rec):'')).replace(/"/g,'&quot;')+'">1. Registration '+(SOR?'+ Bill ':'')+'complete → Send customer</a>';
       if(!SOR){h+='<button type="button" class="btn primary" style="'+BS+'" data-b="rdy">2. Order Ready → Send customer</button>';
       h+='<button type="button" class="btn" style="'+BS+'" data-b="late">\u23F3 Order Late \u2192 Send customer</button>';}
@@ -2611,11 +2618,13 @@ function bSheet(id){
   }
   function thankText(r){var due=billDue(r);return '*'+SHOP_NAME+'*\nDhanyavaad '+(r.name||'ji')+'! Aapka order #'+r.no+' complete hua. 🙏'+(due>0?'\nBaaki (credit): '+money(due):'')+(oldDue(r)>0?'\nPurana baaki: '+money(oldDue(r))+'\n*Total baaki: '+money(Math.max(due,0)+oldDue(r))+'*':'')+'\nPhir padharein! '+SHOP_MOB;}
   v();document.body.appendChild(d);
-  d.addEventListener('change',function(e){if(e.target&&e.target.id==='bs-cf'){CF=e.target.checked;var a=d.querySelector('[data-b=reg]');if(a)a.href=chatHref(mob,regText(fresh())+(CF?cfText(fresh()):''));}});
+  function cfUpd(){var a=d.querySelector('[data-b=reg]');if(a)a.href=chatHref(mob,regText(fresh())+(CF?cfText(fresh()):''));var n=d.querySelector('#bs-cfn');if(n)n.textContent=cfNum();}
+  d.addEventListener('change',function(e){if(e.target&&e.target.id==='bs-cf'){CF=e.target.checked;cfUpd();}});
   d.addEventListener('click',function(e){
     var t=e.target.closest('[data-b]');if(!t){if(e.target===d)d.remove();return;}
     var k=t.getAttribute('data-b'),r=fresh();
     if(k==='x')d.remove();
+    else if(k==='cfn'){var nv=prompt('Customer ka jawab kis WhatsApp number par chahiye?\n(wahi number jisse aap message bhejte ho, 10 digit)',cfNum());if(nv!==null){nv=String(nv).replace(/\D/g,'').slice(-10);if(nv.length===10){try{localStorage.setItem(CFN_K,nv);}catch(e){}cfUpd();}else say('10 digit ka number daalo.');}}
     else if(k==='reg'){waMark(mob);t.textContent='✔ Registration bheja — '+t.textContent;}
     else if(k==='rdy'){d.remove();LASTBILL=r;READYTXT=readyText(r);var rn=JSON.parse(JSON.stringify(r));rn.rdy=Date.now();put('bills',rn);renderHome();shareImage(function(){return drawReceipt(r);},'Order-ready-'+r.no+'.jpg',r.name,mob,'Order ready');}
     else if(k==='late'){d.remove();latePop(r.id);}
