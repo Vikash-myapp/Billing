@@ -1,7 +1,7 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <script>
 /* Self-update stub: BUILD is this file's version. A newer downloaded copy (Settings > App update) runs instead. */
-var BUILD=420;
+var BUILD=421;
 (function(){
   if(window.__ovr){try{localStorage.removeItem('hr12-ovr-boot');}catch(e){}return;}
   try{
@@ -2954,7 +2954,7 @@ function saveBill(){
   rec.ts=S.ts||Date.now();rec.d=dateKey(new Date(rec.ts));
   var wasNew=!S.editId;
   put('bills',rec);
-  try{if(rec.kk===0){if(KO[rec.id])kCancel(rec.id);}else kSend(rec);}catch(e){}
+  try{if(rec.kk!==0)kSend(rec);}catch(e){} /* tick off = is badlav ko kitchen na bhejo; purana order kitchen me jaisa tha waisa rahe */
   if(wasNew)try{rndAttach(rec);}catch(e){}
   if(S.estId){estDel(S.estId);S.estId='';}
   S.saved=true;S.editId=rec.id;S.ts=rec.ts;$('#dt').textContent=fmtStamp(rec.ts);
