@@ -114,6 +114,7 @@ header h1{font-size:1rem;margin:0;flex:1;white-space:nowrap}
 <div id="list"></div>
 <script>
 (function(){
+  var KBUILD=3;
   var TABS=[['new','🆕','Naye','OK dabao'],['acc','🔥','Ban rahe','Ready karo'],['rdy','✅','Ready','Hide karo'],['all','📋','Sab KOT','sab orders']],PREVCNT={},PREVTAB='new';
   var ORD={},TAB='new',REF=null,SEEN={},FIRST=true,SOUND=true,AC=null,STAT='';
   try{SOUND=localStorage.getItem('hr12-k-snd')!=='0';}catch(e){}
@@ -198,6 +199,7 @@ header h1{font-size:1rem;margin:0;flex:1;white-space:nowrap}
     EVS.forEach(function(e){h+='<div class="sr"><div>'+e[1]+'</div><div class="sr2"><select data-ev="'+e[0]+'">'+opts(SND[e[0]])+'</select><button type="button" class="hb" data-pl="'+e[0]+'">▶</button></div></div>';});
     h+='<div style="height:10px"></div><b>🗣 Bolkar batao (Hindi)</b><label class="sr" style="display:flex;gap:10px;align-items:center"><input type="checkbox" id="vc-on"'+(VOICE.on?' checked':'')+'><span>Naya order aane par naam aur items bolo</span></label>'+
       '<div class="sr"><div>Kitni baar bolna hai</div><div class="sr2"><select id="vc-rep"><option value="1"'+(VOICE.rep==1?' selected':'')+'>1 baar</option><option value="2"'+(VOICE.rep==2?' selected':'')+'>2 baar</option><option value="3"'+(VOICE.rep==3?' selected':'')+'>3 baar</option></select><button type="button" class="hb" id="vc-test">▶ Sunao</button></div></div>';
+    h+='<div class="sub" style="margin-top:12px">Kitchen version '+KBUILD+'</div>';
     $('#tones').innerHTML=h;
   }
   function unlock(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state!=='running')AC.resume();}catch(e){}}
@@ -331,4 +333,8 @@ header h1{font-size:1rem;margin:0;flex:1;white-space:nowrap}
   render();connect();
   window.__k={ORD:function(){return ORD;},render:render};
 })();
-</script></body></html>
+</script><script>
+/* Android app bridge (does nothing in a normal browser): hand config, department, tone and voice choice to the app's background service */
+(function(){var last='',ld='',lt='',lv='';setInterval(function(){try{if(!window.AndroidKitchen)return;var c=localStorage.getItem('hr12-dhaba-fbcfg');if(c&&c!==last){last=c;AndroidKitchen.setConfig(c);}var d=localStorage.getItem('hr12-k-dep')||'[]';if(d!==ld){ld=d;AndroidKitchen.setDeps(d);}var t=localStorage.getItem('hr12-k-tone')||'t3';if(t!==lt){lt=t;AndroidKitchen.setTone(t);}var v=localStorage.getItem('hr12-k-voice')||'';if(v!==lv){lv=v;var o={};try{o=JSON.parse(v||'{}')||{};}catch(e){}AndroidKitchen.setVoice(o.on!==false);}}catch(e){}},3000);})();
+</script>
+</body></html>
