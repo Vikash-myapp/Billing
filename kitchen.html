@@ -115,7 +115,7 @@ header h1{font-size:1rem;margin:0;flex:1;white-space:nowrap}
 <div id="list"></div>
 <script>
 (function(){
-  var KBUILD=8,NEEDUNL=false,CLR=0,CLRARM=0;try{CLR=+localStorage.getItem('hr12-k-clr')||0;}catch(e){}
+  var KBUILD=9,NEEDUNL=false,CLR=0,CLRARM=0;try{CLR=+localStorage.getItem('hr12-k-clr')||0;}catch(e){}
   var TABS=[['new','🆕','Naye','OK dabao'],['acc','🔥','Ban rahe','Ready karo'],['rdy','✅','Ready','Hide karo'],['all','📋','Sab KOT','sab orders']],PREVCNT={},PREVTAB='new';
   var ORD={},TAB='new',REF=null,SEEN={},FIRST=true,SOUND=true,AC=null,STAT='';
   SOUND=true;try{localStorage.setItem('hr12-k-snd','1');}catch(e){} /* awaaz hamesha chalu: har baar app khulne par ON */
@@ -233,9 +233,11 @@ header h1{font-size:1rem;margin:0;flex:1;white-space:nowrap}
     var my=inv.filter(function(d){return !d||!SEL.length||SEL.indexOf(d)>=0;});
     var v=Object.assign({},o);v.items=(o.items||[]).filter(function(i){return my.indexOf(i.d||'')>=0;});v.hide=!my.length;v._my=my;
     v.others=inv.filter(function(d){return my.indexOf(d)<0;});
-    if(o.st==='new'||o.st==='accepted'||o.st==='ready'){
-      var ds=o.ds||{},mn=3;my.forEach(function(d){mn=Math.min(mn,RANK[(ds[d]&&ds[d].st)||'new']);});
-      if(!my.length)mn=0;v.st=RN[mn];
+    if(o.st==='new'||o.st==='accepted'||o.st==='ready'||(o.st==='rejected'&&o.ds)){
+      var ds=o.ds||{},mn=3,rj=my.filter(function(d){return ds[d]&&ds[d].st==='rejected';}),live=my.filter(function(d){return rj.indexOf(d)<0;});
+      v.rejd=rj;v.rjr={};rj.forEach(function(d){v.rjr[d]=ds[d].rr||'';});
+      if(my.length&&!live.length){v.st=rj.every(function(d){return ds[d].hd;})?'done':'rejected';v.rr=rj.map(function(d){return ds[d].rr;}).filter(Boolean).join(', ');}
+      else{live.forEach(function(d){mn=Math.min(mn,RANK[(ds[d]&&ds[d].st)||'new']);});if(!my.length)mn=0;v.st=RN[mn];}
     }
     return v;
   }
@@ -287,14 +289,23 @@ header h1{font-size:1rem;margin:0;flex:1;white-space:nowrap}
     var SL={new:'🆕 Naya',accepted:'🔥 Ban raha',ready:'✅ Ready',done:'🗑 Hide kiya',cancelled:'❌ CANCEL',rejected:'⛔ Reject'};
     if(TAB==='all')acts='';
     return '<div class="card '+esc(o.st)+'"><div class="top"><div><div class="no">#'+esc(o.no)+(TAB==='all'?'<span class="stl">'+SL[o.st]+'</span>':'')+'</div><span class="tag">'+esc(otLabel(o))+'</span>'+(o.name?' <span style="color:var(--mut)">'+esc(o.name)+'</span>':'')+'</div><div class="ago'+(late?' late':'')+'">'+esc(ago(o.ts))+'</div></div>'+
-      cu+(o.others&&o.others.length?'<div class="sub" style="text-align:left">Dusre department: '+esc(o.others.join(', '))+'</div>':'')+'<div class="items">'+(o.items||[]).map(function(i){return '<div class="it"><span class="q">'+esc(i.q)+' x</span><span>'+esc(i.n)+'</span></div>';}).join('')+'</div>'+b+fw+'<div class="acts">'+acts+'</div></div>';
+      cu+(o.others&&o.others.length?'<div class="sub" style="text-align:left">Dusre department: '+esc(o.others.join(', '))+'</div>':'')+'<div class="items">'+(o.items||[]).map(function(i){var x=o.rejd&&o.rejd.indexOf(i.d||'')>=0&&o.st!=='rejected';return '<div class="it"'+(x?' style="opacity:.6"':'')+'><span class="q">'+esc(i.q)+' x</span><span'+(x?' style="text-decoration:line-through"':'')+'>'+esc(i.n)+'</span>'+(x?'<span class="rsn" style="margin-left:8px">⛔ Reject'+(o.rjr[i.d||'']?': '+esc(o.rjr[i.d||'']):'')+'</span>':'')+'</div>';}).join('')+'</div>'+b+fw+'<div class="acts">'+acts+'</div></div>';
   }
   function act(id,st,reason){
     var o=ORD[id];if(!o)return;var now=Date.now(),f=st==='accepted'?'at':st==='ready'?'rt':st==='rejected'?'xt':'dt',m={},vw=view(o);m[id]={};
-    if(vw._my&&(st==='accepted'||st==='ready'||st==='done')){
-      o.ds=o.ds||{};var ds={};vw._my.forEach(function(d){o.ds[d]={st:st,t:now};ds[d]={st:st,t:now};});m[id].ds=ds;
-      var mn=3;involved(o).forEach(function(d){mn=Math.min(mn,RANK[(o.ds[d]&&o.ds[d].st)||'new']);});
-      var all=RN[mn];if(all!==o.st&&all!=='new'){o.st=all;m[id].st=all;m[id][all==='accepted'?'at':all==='ready'?'rt':'dt']=now;o[all==='accepted'?'at':all==='ready'?'rt':'dt']=now;}
+    if(vw._my&&vw._my.length&&(st==='accepted'||st==='ready'||st==='done'||st==='rejected')&&!(st==='done'&&vw.st==='rejected'&&o.st==='rejected')){
+      o.ds=o.ds||{};var ds={};
+      vw._my.forEach(function(d){var cur=o.ds[d]||{},e;
+        if(st==='rejected')e={st:'rejected',t:now,rr:reason||''};
+        else if(st==='done'&&cur.st==='rejected')e={st:'rejected',t:cur.t,rr:cur.rr||'',hd:1}; /* sirf is department ke liye hide */
+        else if(cur.st==='rejected')return;
+        else e={st:st,t:now};
+        o.ds[d]=e;ds[d]=e;});
+      m[id].ds=ds;
+      var inv=involved(o),live=inv.filter(function(d){return !(o.ds[d]&&o.ds[d].st==='rejected');});
+      if(!live.length){o.st='rejected';m[id].st='rejected';o.xt=now;m[id].xt=now;var rs=inv.map(function(d){return o.ds[d]&&o.ds[d].rr;}).filter(Boolean).join(', ');o.rr=rs;m[id].rr=rs;o.rby=SEL.join(', ');m[id].rby=o.rby;}
+      var mn=3;live.forEach(function(d){mn=Math.min(mn,RANK[(o.ds[d]&&o.ds[d].st)||'new']);});
+      var all=RN[mn];if(live.length&&all!==o.st&&all!=='new'){o.st=all;m[id].st=all;m[id][all==='accepted'?'at':all==='ready'?'rt':'dt']=now;o[all==='accepted'?'at':all==='ready'?'rt':'dt']=now;}
     }else{o.st=st;m[id].st=st;m[id][f]=now;o[f]=now;if(st==='rejected'){o.rr=reason||'';m[id].rr=o.rr;o.rby=SEL.join(', ');m[id].rby=o.rby;}}
     if(st==='ready')toast('⏱ Order #'+o.no+' — '+fmtDur(now-(o.ts||now))+' lage');
     sfx(st==='accepted'?'ok':st==='ready'?'rdy':st==='done'?'hide':'rej');
