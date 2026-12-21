@@ -88,6 +88,7 @@ header h1{font-size:1rem;margin:0;flex:1;white-space:nowrap}
 .rsn{display:inline-block;margin:0 6px 6px 0;color:#FF9EA1;font-weight:700}
 .tm{background:#12304F;color:#9FD0FF}
 #tones{max-height:82vh;overflow:auto}.sr{margin-top:8px;padding:10px;border-radius:12px;background:#1C2A34}.sr2{display:flex;gap:8px;margin-top:6px}.sr2 select{flex:1;padding:10px;border-radius:10px;border:0;background:#0B1116;color:#fff;font:inherit}
+#msgm{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.82);display:flex;align-items:center;justify-content:center;padding:14px;overflow:auto}#msgm[hidden]{display:none}#msgm .mb{background:#16222B;border:3px solid #F5B700;border-radius:20px;padding:16px;width:100%;max-width:520px;margin:auto}#msgm .mt{font-size:1.6rem;font-weight:800;line-height:1.35;margin:8px 0 4px;color:#fff;word-break:break-word}#msgm .ms{color:var(--mut);font-size:.9rem;margin-bottom:10px}#msgm .mx{margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--line)}#msgm .mx:last-child{border:0;margin-bottom:0;padding-bottom:0}
 #flash{position:fixed;inset:0;z-index:50;pointer-events:none;background:#F5B700;opacity:0}
 #flash.go{animation:fl .5s ease 4}
 @keyframes fl{0%,100%{opacity:0}40%{opacity:.55}}
@@ -110,11 +111,11 @@ header h1{font-size:1rem;margin:0;flex:1;white-space:nowrap}
 </style></head><body>
 <header><h1><span class="dot" id="dot"></span>HR 12 Kitchen</h1><button class="hb" id="snd" type="button">🔔 Awaaz ON</button><button class="hb" id="tnb" type="button">🎵 / 👥</button><button class="hb" id="cfgb" type="button">⚙️</button><div id="tones" hidden></div></header><div id="depbar" hidden style="padding:6px 12px;background:#1C2A34;color:#9fd8ff;font-weight:700;font-size:.85rem"></div><div id="lock" hidden style="background:#B3261E;color:#fff;padding:10px 12px;font-weight:700;text-align:center">🔇 Awaaz abhi band hai — screen par kahin ek baar dabao (phir order aate hi bajegi)</div>
 <div id="setup" class="setup" hidden></div>
-<div id="flash"></div><div id="toast"></div><div id="rjm" hidden><div class="bx"><b style="font-size:1.1rem">❌ Reject ka karan batao</b><div class="rs" id="rjs"></div><input id="rjt" type="text" placeholder="Ya apna karan likho..." maxlength="80"><div style="display:flex;gap:8px;margin-top:12px"><button type="button" class="btn gr" id="rjx">Wapas</button><button type="button" class="btn no" id="rjok" style="flex:1;background:#E5484D">Reject karo</button></div></div></div><div class="tabs" id="tabs"></div>
+<div id="msgm" hidden></div><div id="flash"></div><div id="toast"></div><div id="rjm" hidden><div class="bx"><b style="font-size:1.1rem">❌ Reject ka karan batao</b><div class="rs" id="rjs"></div><input id="rjt" type="text" placeholder="Ya apna karan likho..." maxlength="80"><div style="display:flex;gap:8px;margin-top:12px"><button type="button" class="btn gr" id="rjx">Wapas</button><button type="button" class="btn no" id="rjok" style="flex:1;background:#E5484D">Reject karo</button></div></div></div><div class="tabs" id="tabs"></div>
 <div id="list"></div>
 <script>
 (function(){
-  var KBUILD=4,CLR=0,CLRARM=0;try{CLR=+localStorage.getItem('hr12-k-clr')||0;}catch(e){}
+  var KBUILD=5,CLR=0,CLRARM=0;try{CLR=+localStorage.getItem('hr12-k-clr')||0;}catch(e){}
   var TABS=[['new','🆕','Naye','OK dabao'],['acc','🔥','Ban rahe','Ready karo'],['rdy','✅','Ready','Hide karo'],['all','📋','Sab KOT','sab orders']],PREVCNT={},PREVTAB='new';
   var ORD={},TAB='new',REF=null,SEEN={},FIRST=true,SOUND=true,AC=null,STAT='';
   try{SOUND=localStorage.getItem('hr12-k-snd')!=='0';}catch(e){}
@@ -284,15 +285,33 @@ header h1{font-size:1rem;margin:0;flex:1;white-space:nowrap}
     render();
     if(REF)REF.set({orders:m},{merge:true}).then(null,function(){setStat('err');});
   }
+  var MSGS={},MSEEN={};try{MSEEN=JSON.parse(localStorage.getItem('hr12-k-mseen')||'{}')||{};}catch(e){}
+  function msgMine(m){return !m.to||!SEL.length||SEL.indexOf(m.to)>=0;}
+  function msgPend(){return Object.keys(MSGS).map(function(k){var m=MSGS[k];if(m&&!m.id)m.id=k;return m;}).filter(function(m){return m&&m.txt&&!m.ak&&msgMine(m)&&Date.now()-(m.ts||0)<12*3600*1000;}).sort(function(a,b){return (a.ts||0)-(b.ts||0);});}
+  function msgCheck(){
+    var P=msgPend(),box=$('#msgm');if(!box)return;
+    if(!P.length){box.hidden=true;box.innerHTML='';return;}
+    var fresh=P.filter(function(m){return !MSEEN[m.id];});
+    box.innerHTML='<div class="mb"><b style="font-size:1.15rem;color:#F5B700">💬 Billing se message</b>'+P.map(function(m){return '<div class="mx"><div class="mt">'+esc(m.txt)+'</div><div class="ms">'+(m.to?esc(m.to)+' ke liye · ':'Sabke liye · ')+new Date(m.ts||Date.now()).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})+'</div><button class="btn ok" type="button" data-mk="'+esc(m.id)+'" style="width:100%">✔ Samajh gaya</button></div>';}).join('')+'</div>';
+    box.hidden=false;
+    if(fresh.length){fresh.forEach(function(m){MSEEN[m.id]=1;});try{localStorage.setItem('hr12-k-mseen',JSON.stringify(MSEEN));}catch(e){}
+      beep('new');var tx=fresh.map(function(m){return m.txt;}).join('. ');setTimeout(function(){for(var r=0;r<(VOICE.rep||1);r++)say('मैसेज। '+tx);},SND['new']&&SND['new']!=='off'&&SOUND?1900:200);}
+  }
+  function msgAck(id){
+    var m=MSGS[id];if(!m)return;m.ak=Date.now();m.akb=SEL.join(', ')||'Kitchen';
+    var o={};o[id]={ak:m.ak,akb:m.akb};if(REF)REF.set({msgs:o},{merge:true}).then(null,function(){setStat('err');});
+    sfx('tab');msgCheck();
+  }
   function setStat(s){STAT=s;$('#dot').className='dot'+(s==='on'?' on':'');$('#dot').title=s;}
   function onSnap(s){
-    var d=s&&s.exists?(s.data()||{}):{},nx=d.orders||{},fresh=[],canc=false;DEPS=d.deps||[];
+    var d=s&&s.exists?(s.data()||{}):{},nx=d.orders||{},fresh=[],canc=false;DEPS=d.deps||[];MSGS=d.msgs||{};
     Object.keys(nx).forEach(function(k){var q=nx[k];if(q&&typeof q==='object'){if(!q.id)q.id=k;if(!q.st)q.st='new';}});
     Object.keys(nx).forEach(function(k){var o=nx[k];if(!SEEN[k]){SEEN[k]=1;if(o.st==='new'&&!FIRST&&Date.now()-o.ts<10*60000&&!view(o).hide)fresh.push(o);}
       else if(o.st==='new'&&ORD[k]&&ORD[k].st!=='new'&&ORD[k].ts!==o.ts&&!view(o).hide)fresh.push(o);
       if(ORD[k]&&o.st==='cancelled'&&ORD[k].st!=='cancelled'&&!view(o).hide)canc=true;});
     ORD=nx;FIRST=false;setStat('on');render();
     if(fresh.length){beep('new');announce(fresh);}else if(canc)beep('cancel');
+    try{msgCheck();}catch(e){}
   }
   function connect(){
     if(!(window.claude&&window.claude.use)){showSetup();return;}
@@ -314,6 +333,7 @@ header h1{font-size:1rem;margin:0;flex:1;white-space:nowrap}
     if(t.id==='vc-rep'){VOICE.rep=+t.value;saveSnd();}
   });
   document.addEventListener('click',function(e){
+    var mkb=e.target.closest&&e.target.closest('[data-mk]');if(mkb){msgAck(mkb.getAttribute('data-mk'));return;}
     var t=e.target.closest('[data-tab]');if(t){var nt2=t.getAttribute('data-tab'),ids=TABS.map(function(x){return x[0];}),dd=ids.indexOf(nt2)-ids.indexOf(TAB);TAB=nt2;sfx('tab');render(dd===0?0:(dd>0?1:-1));return;}
     var a=e.target.closest('[data-a]');if(a){if(a.getAttribute('data-a')==='rejected'){rejOpen(a.getAttribute('data-id'));return;}act(a.getAttribute('data-id'),a.getAttribute('data-a'));return;}
     if(e.target.id==='clr'){if(!CLRARM){CLRARM=1;render();setTimeout(function(){if(CLRARM){CLRARM=0;render();}},5000);return;}

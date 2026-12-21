@@ -1,7 +1,7 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <script>
 /* Self-update stub: BUILD is this file's version. A newer downloaded copy (Settings > App update) runs instead. */
-var BUILD=421;
+var BUILD=422;
 (function(){
   if(window.__ovr){try{localStorage.removeItem('hr12-ovr-boot');}catch(e){}return;}
   try{
@@ -790,7 +790,7 @@ header.brand .zoomctl{justify-content:center}
   <p class="hint" id="unmatched" hidden style="color:var(--bad);font-weight:700;margin:0 0 10px"></p>
   <div id="view-home" hidden>
     <div class="clockcard" id="clockcard" aria-live="off"><div class="cc-day" id="cc-day"></div><div class="cc-date" id="cc-date"></div><div class="cc-time" id="cc-time"></div></div>
-    <div style="display:flex;justify-content:flex-end;margin:0 0 8px"><button type="button" class="btn small" id="h-stats-tog" aria-pressed="false">Hide summary</button></div>
+    <div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin:0 0 8px"><button type="button" class="btn small" id="h-kmsg">\uD83D\uDCAC Kitchen ko message</button><button type="button" class="btn small" id="h-stats-tog" aria-pressed="false">Hide summary</button></div>
     <div class="hstats" id="h-stats">
       <button type="button" class="hcard" id="h-c-sale"><small id="h-l-sale">Sale (Today)</small><b id="h-sale">₹0</b><small id="h-sale-n"></small></button>
       <button type="button" class="hcard due" id="h-c-bal"><small id="h-l-bal">Balance (Today)</small><b id="h-bal">₹0</b><small id="h-bal-n"></small></button>
@@ -2924,21 +2924,51 @@ function kNotify(prev,nx){
     else if(o.st==='rejected'){say('\u274C Kitchen ne Order #'+b.no+' reject kiya'+(o.rr?': '+o.rr:''));kBeep();}
   });
 }
+var KM={},kQM=[],KMQ=['Table order lelo','Andar roti de do','Order jaldi karo','Packing pehle karo','Gas / saaman dekho'];
+function kmTime(x){return x?new Date(x).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}):'';}
+function kmList(){var a=Object.keys(KM).map(function(k){return KM[k];}).filter(function(m){return m&&m.txt;}).sort(function(x,y){return (y.ts||0)-(x.ts||0);}).slice(0,6);
+  return a.length?a.map(function(m){return '<div style="padding:7px 0;border-top:1px solid rgba(128,128,128,.25);font-size:.9rem"><b>'+esc(m.txt)+'</b><br><small>'+(m.to?esc(m.to):'Sab')+' \u00B7 '+kmTime(m.ts)+' \u00B7 '+(m.ak?'<span style="color:#17703A">\u2714 '+esc(m.akb||'Kitchen')+' ne dekha ('+kmTime(m.ak)+')</span>':'<span style="color:#7A4A00">\u23F3 abhi dekha nahi</span>')+'</small></div>';}).join(''):'';}
+function kmRefresh(){var el=document.getElementById('km-l');if(el)el.innerHTML=kmList();}
+function kmOpen(){
+  var old=document.getElementById('km-ov');if(old)old.remove();
+  var names=(ST&&ST.list||[]).map(function(x){return x.name;}).filter(Boolean);
+  var d=document.createElement('div');d.id='km-ov';d.style.cssText='position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center';
+  d.innerHTML='<div style="background:var(--card,#fff);color:var(--text,#222);border-radius:16px 16px 0 0;padding:16px;width:100%;max-width:480px;max-height:90vh;overflow:auto"><p style="margin:0 0 8px;font-weight:700">\uD83D\uDCAC Kitchen ko message</p>'+
+  '<div id="km-q" style="display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px">'+KMQ.map(function(q){return '<button type="button" class="btn small" data-q="'+esc(q)+'">'+esc(q)+'</button>';}).join('')+'</div>'+
+  '<textarea id="km-t" rows="3" placeholder="Message likho... (jaise: Table 3 ka order lelo)" style="width:100%;box-sizing:border-box;padding:10px;border-radius:10px;font:inherit"></textarea>'+
+  '<label style="display:block;margin:8px 0">Kisko bhejna hai<select id="km-to" style="width:100%;padding:10px;margin-top:4px"><option value="">Sabko</option>'+names.map(function(n){return '<option value="'+esc(n)+'">'+esc(n)+'</option>';}).join('')+'</select></label>'+
+  '<div class="actions" style="margin:0 0 8px"><button type="button" class="btn primary" id="km-s">Bhejo</button><button type="button" class="btn" id="km-x">Band karo</button></div><div id="km-l">'+kmList()+'</div></div>';
+  document.body.appendChild(d);
+  d.addEventListener('click',function(e){
+    if(e.target===d||e.target.id==='km-x'){d.remove();return;}
+    var q=e.target.closest('[data-q]');if(q){var t=document.getElementById('km-t');t.value=(t.value?t.value.replace(/\s+$/,'')+' ':'')+q.getAttribute('data-q');t.focus();return;}
+    if(e.target.id==='km-s'){var t=document.getElementById('km-t'),v=t.value.trim();if(!v){t.focus();return;}kmSend(v,document.getElementById('km-to').value);t.value='';kmRefresh();say('\u2705 Message kitchen ko bhej diya');}
+  });
+}
+function kmSend(txt,to){
+  var id='m'+Date.now(),m={id:id,txt:txt,to:to||'',ts:Date.now(),ak:0};KM[id]=m;
+  if(!kRef){kQM.push(m);return;}
+  var o={};o[id]=m;try{kRef.set({msgs:o},{merge:true}).then(null,function(){});}catch(e){}
+}
+document.addEventListener('click',function(e){if(e.target&&e.target.id==='h-kmsg')kmOpen();});
 function kBeep(){try{if(navigator.vibrate)navigator.vibrate([200,100,200]);}catch(e){}}
 if(window.claude&&window.claude.use)window.claude.use('db').then(function(db){
   if(!db)return;kRef=db.doc('config/kitchen');kPublishDeps();
   kRef.onSnapshot(function(sn){
-    var data=sn&&sn.exists?(sn.data()||{}):{},nx=data.orders||{};
+    var data=sn&&sn.exists?(sn.data()||{}):{},nx=data.orders||{},nm=data.msgs||{};
+    if(kSeen)Object.keys(nm).forEach(function(k){var a=nm[k],b=KM[k];if(a&&a.ak&&b&&!b.ak){say('\u2714 '+(a.akb||'Kitchen')+' ne message dekha: '+a.txt);kBeep();}});
+    var keepM={};Object.keys(KM).forEach(function(k){if(!nm[k]&&KM[k]&&Date.now()-(KM[k].ts||0)<60000)keepM[k]=KM[k];});KM=Object.assign({},nm,keepM);kmRefresh();
     if(kSeen)kNotify(KO,nx);
     kSeen=true;
     var keep={};Object.keys(KO).forEach(function(k){if(!nx[k]&&KO[k]&&KO[k].ts&&Date.now()-KO[k].ts<60000)keep[k]=KO[k];});
     KO=Object.assign({},nx,keep);
     try{renderHome();}catch(e){}kRefreshSheet();
   },function(){});
+  kQM.splice(0).forEach(function(m){var o={};o[m.id]=m;try{kRef.set({msgs:o},{merge:true}).then(null,function(){});}catch(e){}});
   kQ.splice(0).forEach(function(o){var m={};m[o.id]=o;try{kRef.set({orders:m},{merge:true}).then(null,function(){});}catch(e){}});
   /* once per session: drop orders older than 2 days so the document stays small */
   setTimeout(function(){try{kRef.get().then(function(sn){var d=sn&&sn.exists?(sn.data()||{}):{},o=d.orders||{},keep={},n=0,cut=Date.now()-48*3600*1000;
-    Object.keys(o).forEach(function(k){if((o[k].ts||0)>cut)keep[k]=o[k];else n++;});if(n)kRef.update({orders:keep});}).then(null,function(){});}catch(e){}},9000);
+    Object.keys(o).forEach(function(k){if((o[k].ts||0)>cut)keep[k]=o[k];else n++;});if(n)kRef.update({orders:keep});var mm=d.msgs||{},km={},nn=0,cu=Date.now()-24*3600*1000;Object.keys(mm).forEach(function(k){if((mm[k].ts||0)>cu)km[k]=mm[k];else nn++;});if(nn)kRef.update({msgs:km});}).then(null,function(){});}catch(e){}},9000);
 },function(){});
 function saveBill(){
   if(!S.items.length)return;
