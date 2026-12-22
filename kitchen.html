@@ -142,8 +142,8 @@ header h1{min-width:0;white-space:normal;font-size:.95rem;flex:1 1 130px}
 <div id="list"></div>
 <script>
 (function(){
-  var KBUILD=15,EXPH=5,NEEDUNL=false,CLR=0,CLRARM=0;try{CLR=+localStorage.getItem('hr12-k-clr')||0;}catch(e){}
-  var TABS_A=[['new','🆕','Naye','OK dabao'],['acc','🔥','Ban rahe','Ready karo'],['rdy','✅','Ready','Hide karo'],['all','📋','Sab KOT','sab orders']],TABS_S=[['new','🆕','Naya order','OK / Ready'],['rdy','✅','Order ready','Complete karo'],['done','📦','Order complete','ho chuke']],TABS=TABS_A,PREVCNT={},PREVTAB='new';
+  var KBUILD=16,EXPH=5,NEEDUNL=false,CLR=0,CLRARM=0;try{CLR=+localStorage.getItem('hr12-k-clr')||0;}catch(e){}
+  var TABS_A=[['new','🆕','Naye','OK dabao'],['acc','🔥','Ban rahe','Ready karo'],['rdy','✅','Ready','Hide karo'],['all','📋','Sab KOT','sab orders']],TABS_S=[['new','🆕','Naya order','OK dabao'],['acc','🔥','Ban raha','Ready karo'],['rdy','✅','Order ready','Complete karo'],['done','📦','Order complete','ho chuke']],TABS=TABS_A,PREVCNT={},PREVTAB='new';
   var ME=null,ROLE='',KUR=null,USERS=null,UL=false,TRIES=0,LOCKT=0,SESSK='hr12-k-sess',ADMV='',ADMPW='',DELARM='',PTS={},KPR=null;
   var ORD={},TAB='new',REF=null,SEEN={},FIRST=true,SOUND=true,AC=null,STAT='';
   SOUND=true;try{localStorage.setItem('hr12-k-snd','1');}catch(e){} /* awaaz hamesha chalu: har baar app khulne par ON */
@@ -280,7 +280,7 @@ header h1{min-width:0;white-space:normal;font-size:.95rem;flex:1 1 130px}
   function isStale(o){return o.st!=='done'&&(Date.now()-(o.ts||0))>EXPH*3600*1000;}
   function tabOf(o){
     if(isStale(o))return null;
-    if(ROLE==='staff'){if(o.st==='done')return 'done';if(o.st==='ready')return 'rdy';return 'new';}
+    if(ROLE==='staff'){if(o.st==='done')return 'done';if(o.st==='ready')return 'rdy';if(o.st==='accepted')return 'acc';return 'new';}
     if(o.st==='done')return null;if(o.st==='cancelled'||o.st==='rejected')return 'new';return bucket(o);
   }
   function render(dir){
