@@ -1,7 +1,7 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <script>
 /* Self-update stub: BUILD is this file's version. A newer downloaded copy (Settings > App update) runs instead. */
-var BUILD=432;
+var BUILD=433;
 (function(){
   if(window.__ovr){try{localStorage.removeItem('hr12-ovr-boot');}catch(e){}return;}
   try{
@@ -1158,6 +1158,7 @@ header.brand .zoomctl{justify-content:center}
       <div id="pu-form" class="fields" hidden style="margin-top:12px">
         <div><label for="pu-d">Date</label><input id="pu-d" type="date"></div>
         <div><label for="pu-n">Item</label><input id="pu-n" type="text" data-pick="name" maxlength="60" autocomplete="off" placeholder="e.g. Atta, Paneer, Gas cylinder"></div>
+        <div><label>Payment</label><div class="seg" id="pu-m" role="group" aria-label="Payment mode"><button type="button" data-pm="cash" aria-pressed="true">\uD83D\uDCB5 Cash</button><button type="button" data-pm="online" aria-pressed="false">\uD83D\uDCF2 Online</button></div></div>
         <div><label for="pu-q">Quantity</label><input id="pu-q" type="number" inputmode="decimal" min="0" step="any"></div>
         <div><label for="pu-u">Unit</label><input id="pu-u" type="text" data-pick="unit" maxlength="12" autocomplete="off" placeholder="kg, ltr, pkt, pcs"></div>
         <div><label for="pu-r">Price per unit (₹)</label><input id="pu-r" type="number" inputmode="decimal" min="0" step="any"></div>
@@ -1167,6 +1168,7 @@ header.brand .zoomctl{justify-content:center}
       </div>
       <div id="pb-form" hidden style="margin-top:12px;display:grid;gap:10px">
         <div><label for="pb-d">Date (for all items)</label><input id="pb-d" type="date"></div>
+        <div><label>Payment</label><div class="seg" id="pb-m" role="group" aria-label="Payment mode"><button type="button" data-pm="cash" aria-pressed="true">\uD83D\uDCB5 Cash</button><button type="button" data-pm="online" aria-pressed="false">\uD83D\uDCF2 Online</button></div></div>
         <ul class="plain" id="pb-rows" style="display:grid;gap:10px"></ul>
         <button type="button" class="btn" id="pb-addrow">+ Add another row</button>
         <div class="owed" style="margin:0"><small id="pb-cnt">0 items</small><b id="pb-total" style="color:var(--ink)">₹0</b></div>
@@ -4694,7 +4696,10 @@ $('#dm-list').addEventListener('change',function(e){var k=e.target.closest&&e.ta
 $('#dm-clear').addEventListener('click',function(){armTap(this,'Tap again to clear',function(){DM.need={};dmSave();say('Demand cleared');renderDemand();});});
 
 /* ---------- purchase: items bought, with quantity and price ---------- */
-var PU={q:'',edit:''};
+var PU={q:'',edit:''},PUM='cash';
+function puSetM(m){PUM=m==='online'?'online':'cash';['#pu-m','#pb-m'].forEach(function(id){var el=$(id);if(el)[].forEach.call(el.querySelectorAll('button'),function(b){b.setAttribute('aria-pressed',String(b.getAttribute('data-pm')===PUM));});});}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#pu-m button,#pb-m button');if(b)puSetM(b.getAttribute('data-pm'));});
+function puSplit(day,mon){var c=0,o=0;D.buys.forEach(function(x){var ok=day?x.d===day:String(x.d).slice(0,7)===mon;if(!ok)return;if(x.m==='online')o+=x.t||0;else c+=x.t||0;});return {c:r2(c),o:r2(o)};}
 function puTotal(){return r2(num($('#pu-q').value)*num($('#pu-r').value));}
 function puNames(){
   var seen={},out=[];
@@ -4705,8 +4710,8 @@ function puNames(){
 function renderPur(){
   var today=dateKey(),mon=today.slice(0,7),td=0,tn=0,mo=0,mn=0;
   D.buys.forEach(function(x){if(x.d===today){td+=x.t;tn++;}if(String(x.d).slice(0,7)===mon){mo+=x.t;mn++;}});
-  $('#pu-today').textContent=money(td);$('#pu-today-n').textContent=tn+(tn===1?' item':' items');
-  $('#pu-month').textContent=money(mo);$('#pu-month-n').textContent=mn+(mn===1?' item':' items');
+  var sd=puSplit(today),sm=puSplit('',mon);$('#pu-today').textContent=money(td);$('#pu-today-n').textContent=tn+(tn===1?' item':' items')+' · Cash '+money(sd.c)+' · Online '+money(sd.o);
+  $('#pu-month').textContent=money(mo);$('#pu-month-n').textContent=mn+(mn===1?' item':' items')+' · Cash '+money(sm.c)+' · Online '+money(sm.o);
   if($('#view-pur').hidden)return;
   var q=PU.q.trim().toLowerCase();
   var list=D.buys.filter(function(x){return !q||String(x.n).toLowerCase().indexOf(q)>=0;}).sort(function(a,b){return b.ts-a.ts;});
@@ -4716,7 +4721,7 @@ function renderPur(){
   $('#pu-list').innerHTML=days.length?days.map(function(day,ix){
     return '<div class="ent"><details data-d="'+esc(day.d)+'"'+(PU.open&&PU.open[day.d]!==undefined?(PU.open[day.d]?' open':''):(ix===0?' open':''))+'><summary><span class="e-l"><b>'+esc(dayLabel(day.ts))+'</b><small>'+day.rows.length+(day.rows.length===1?' item':' items')+'</small></span><span class="e-r"><b>'+money(day.t)+'</b></span></summary>'+
       '<ul class="plain">'+day.rows.map(function(x){var id=esc(x.id);
-        return '<li class="pur"><div><div class="pn">'+esc(x.n)+'</div><div class="pd">'+dmFmt(x.q)+(x.u?' '+esc(x.u):'')+' × '+money(x.r)+'</div></div><div class="pt">'+money(x.t)+'</div>'+
+        return '<li class="pur"><div><div class="pn">'+esc(x.n)+' <small style="font-weight:700;color:'+(x.m==='online'?'#0B5CAD':'#1E7A3C')+'">'+(x.m==='online'?'\uD83D\uDCF2 Online':'\uD83D\uDCB5 Cash')+'</small></div><div class="pd">'+dmFmt(x.q)+(x.u?' '+esc(x.u):'')+' × '+money(x.r)+'</div></div><div class="pt">'+money(x.t)+'</div>'+
           '<div class="pa"><button type="button" class="btn small" data-pact="edit" data-id="'+id+'">Edit</button><button type="button" class="btn small" data-pact="del" data-id="'+id+'">Delete</button></div></li>';
       }).join('')+'</ul></details></div>';
   }).join(''):'<p class="empty">'+(D.buys.length?'No purchase matches this search.':'No purchases yet. Tap "+ Add purchase".')+'</p>';
@@ -4724,7 +4729,7 @@ function renderPur(){
 function puClose(){$('#pu-form').hidden=true;$('#pu-open').hidden=false;$('#pb-open').hidden=false;$('#pu-err').hidden=true;PU.edit='';['#pu-n','#pu-q','#pu-u','#pu-r'].forEach(function(x){$(x).value='';});$('#pu-total').textContent='₹0';}
 function puOpen(rec){
   $('#pu-form').hidden=false;$('#pu-open').hidden=true;$('#pb-open').hidden=true;$('#pu-err').hidden=true;
-  $('#pu-d').value=rec?rec.d:dateKey();$('#pu-n').value=rec?rec.n:'';$('#pu-q').value=rec?String(rec.q):'';$('#pu-u').value=rec?(rec.u||''):'';$('#pu-r').value=rec?String(rec.r):'';
+  puSetM(rec?rec.m:PUM);$('#pu-d').value=rec?rec.d:dateKey();$('#pu-n').value=rec?rec.n:'';$('#pu-q').value=rec?String(rec.q):'';$('#pu-u').value=rec?(rec.u||''):'';$('#pu-r').value=rec?String(rec.r):'';
   $('#pu-total').textContent=money(rec?rec.t:0);PU.edit=rec?rec.id:'';
   $('#pu-n').focus();
 }
@@ -4747,7 +4752,7 @@ $('#pu-save').addEventListener('click',function(){
   if(!(r>0))return fail('Enter the price per unit.');
   var old=PU.edit?getRec('buys',PU.edit):null,p=d.split('-'),now=new Date();
   var dt=new Date(+p[0],+p[1]-1,+p[2],d===dateKey()?now.getHours():12,d===dateKey()?now.getMinutes():0,0);
-  var rec={id:old?old.id:'u'+Date.now().toString(36)+Math.floor(Math.random()*1296).toString(36),ts:old&&old.d===d?old.ts:dt.getTime(),d:d,n:nm,u:$('#pu-u').value.trim(),q:q,r:r,t:r2(q*r)};
+  var rec={id:old?old.id:'u'+Date.now().toString(36)+Math.floor(Math.random()*1296).toString(36),ts:old&&old.d===d?old.ts:dt.getTime(),d:d,n:nm,u:$('#pu-u').value.trim(),q:q,r:r,t:r2(q*r),m:PUM};
   put('buys',rec);puClose();say('Purchase saved: '+nm+' '+money(rec.t));renderPur();
 });
 $('#pu-list').addEventListener('toggle',function(e){var d=e.target.getAttribute&&e.target.getAttribute('data-d');if(d){PU.open=PU.open||{};PU.open[d]=e.target.open;}},true);
@@ -4816,7 +4821,7 @@ $('#pb-save').addEventListener('click',function(){
   var p=d.split('-'),now=new Date(),isT=d===dateKey(),base=new Date(+p[0],+p[1]-1,+p[2],isT?now.getHours():12,isT?now.getMinutes():0,0).getTime(),tot=0;
   list.forEach(function(x,i){
     var t=r2(x.q*x.r);tot+=t;
-    put('buys',{id:'u'+(Date.now()+i).toString(36)+Math.floor(Math.random()*1296).toString(36),ts:base+i,d:d,n:x.n,u:x.u,q:x.q,r:x.r,t:t});
+    put('buys',{id:'u'+(Date.now()+i).toString(36)+Math.floor(Math.random()*1296).toString(36),ts:base+i,d:d,n:x.n,u:x.u,q:x.q,r:x.r,t:t,m:PUM});
   });
   var fromDm=PBDM;if(fromDm){DM.need={};dmSave();renderDemand();}
   pbClose();say(list.length+(list.length===1?' purchase':' purchases')+' saved: '+money(r2(tot))+(fromDm?'. Demand list cleared.':''));renderPur();
@@ -6161,7 +6166,7 @@ async function drawDay(day){
   live.forEach(function(b){sale+=b.pay;var d=billDue(b),k=billOt(b);if(!T[k])k='walk';T[k][0]++;T[k][1]+=b.pay;if(b.rcv>0){if(b.mode==='online'){onl+=b.rcv;T[k][3]+=b.rcv;}else{cash+=b.rcv;T[k][2]+=b.rcv;}}if(d>0){if(b.hid)cred+=d;else bal+=d;}});
   var led=0;D.pays.forEach(function(p){if(p.d===day&&p.mode!=='disc'){if(p.mode==='online')onl+=p.amt;else cash+=p.amt;var bb=p.bid&&byId[p.bid];if(bb&&bb.d===day&&!bb.canc){var k=billOt(bb);if(!T[k])k='walk';T[k][p.mode==='online'?3:2]+=p.amt;}else led+=p.amt;}});
   var exp=0,en=0;D.buys.forEach(function(x){if(x.d===day){exp+=x.t||0;en++;}});
-  var rin=cash+onl,rows=[['Total sale',money(r2(sale)),'#12222C'],['Cash received',money(r2(cash)),'#1E7A3C'],['Online received',money(r2(onl)),'#0B5CAD'],['Total money in',money(r2(rin)),'#12222C'],['Pending balance',money(r2(bal)),bal>0?'#B3261E':'#4C6272'],['Credit (customer account)',money(r2(cred)),'#B26A00'],['Purchase / expense',money(r2(exp)),'#B3261E']];
+  var rin=cash+onl,rows=[['Total sale',money(r2(sale)),'#12222C'],['Cash received',money(r2(cash)),'#1E7A3C'],['Online received',money(r2(onl)),'#0B5CAD'],['Total money in',money(r2(rin)),'#12222C'],['Pending balance',money(r2(bal)),bal>0?'#B3261E':'#4C6272'],['Credit (customer account)',money(r2(cred)),'#B26A00'],['Purchase / expense',money(r2(exp)),'#B3261E'],['  Purchase - cash',money(puSplit(day).c),'#B3261E'],['  Purchase - online',money(puSplit(day).o),'#B3261E']];
   var types=['delivery','table','walk'].filter(function(k){return T[k][0]||T[k][2]||T[k][3];});
   var H=190+rows.length*38+(types.length?60+types.length*30:0)+(led?30:0)+120;
   var cv=document.createElement('canvas');cv.width=W*SC;cv.height=H*SC;var g=cv.getContext('2d');g.scale(SC,SC);g.fillStyle='#fff';g.fillRect(0,0,W,H);
@@ -6582,6 +6587,10 @@ if(window.claude&&window.claude.use)window.claude.use('db').then(function(db){
   },function(){});
 },function(){});
 
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-spd]');if(!b)return;var m=b.getAttribute('data-spd');
+  $('#nav-pur').click();
+  if(m==='cash'||m==='online'){puSetM(m);try{pbClose();}catch(x){}puOpen(null);window.scrollTo(0,0);}
+});
 /* ---------- supplier tab ---------- */
 var SPC={};try{SPC=JSON.parse(localStorage.getItem('hr12-dhaba-supcol-v1')||'{}')||{};}catch(e){SPC={};}
 function spColSave(){try{localStorage.setItem('hr12-dhaba-supcol-v1',JSON.stringify(SPC));}catch(e){}}
@@ -6638,6 +6647,8 @@ function renderSupplier(){
   var b=$('#sp-body');if(!b)return;
   if(SPV.sid&&spFind(SPV.sid)){b.innerHTML=spDetail(spFind(SPV.sid));return;}
   SPV.sid='';var h='<button type="button" class="btn primary" data-sp="addopen">+ Supplier add</button>';
+  var dpt=puSplit(dateKey());
+  h+='<div class="st-f" style="margin-top:10px"><b>\uD83D\uDED2 Daily purchase</b><div style="display:flex;justify-content:space-between;gap:8px;margin:6px 0;flex-wrap:wrap"><span>Aaj Cash: <b>'+money(dpt.c)+'</b></span><span>Online: <b>'+money(dpt.o)+'</b></span><span>Total: <b>'+money(r2(dpt.c+dpt.o))+'</b></span></div><div class="actions" style="margin:6px 0 0"><button type="button" class="btn small primary" data-spd="cash">\uD83D\uDCB5 Cash purchase</button><button type="button" class="btn small primary" data-spd="online">\uD83D\uDCF2 Online purchase</button><button type="button" class="btn small" data-spd="list">Purchase list</button></div></div>';
   if(SPV.add)h+=spAddForm();
   h+='<input type="search" id="sp-q" placeholder="Search supplier (name or mobile)" autocomplete="off" value="'+esc(SPV.q)+'" style="width:100%;margin:10px 0">';
   var q=SPV.q.trim().toLowerCase(),qd=q.replace(/\D/g,''),tot=0;
