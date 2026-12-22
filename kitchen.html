@@ -131,7 +131,7 @@ body[data-role=admin] #adb,body[data-role=admin] #ptb,body[data-role=admin] #lgo
 <div id="list"></div>
 <script>
 (function(){
-  var KBUILD=12,EXPH=5,NEEDUNL=false,CLR=0,CLRARM=0;try{CLR=+localStorage.getItem('hr12-k-clr')||0;}catch(e){}
+  var KBUILD=13,EXPH=5,NEEDUNL=false,CLR=0,CLRARM=0;try{CLR=+localStorage.getItem('hr12-k-clr')||0;}catch(e){}
   var TABS_A=[['new','🆕','Naye','OK dabao'],['acc','🔥','Ban rahe','Ready karo'],['rdy','✅','Ready','Hide karo'],['all','📋','Sab KOT','sab orders']],TABS_S=[['new','🆕','Naya order','OK / Ready'],['rdy','✅','Order ready','Complete karo'],['done','📦','Order complete','ho chuke']],TABS=TABS_A,PREVCNT={},PREVTAB='new';
   var ME=null,ROLE='',KUR=null,USERS=null,UL=false,TRIES=0,LOCKT=0,SESSK='hr12-k-sess',ADMV='',ADMPW='',DELARM='',PTS={},KPR=null;
   var ORD={},TAB='new',REF=null,SEEN={},FIRST=true,SOUND=true,AC=null,STAT='';
@@ -479,7 +479,7 @@ body[data-role=admin] #adb,body[data-role=admin] #ptb,body[data-role=admin] #lgo
     var salt=rndSalt();hashPw(p,salt).then(function(h){USERS={};USERS[n]={h:h,s:salt,role:'admin'};saveUsers();setMe(n);},function(){lgErr('Is browser me login nahi chal sakta (https chahiye)');});
   }
   /* ---------- admin panel ---------- */
-  function allDeps(){var all=DEPS.slice();Object.keys(ORD).forEach(function(k){involved(ORD[k]).forEach(function(d){if(d&&all.indexOf(d)<0)all.push(d);});});Object.keys(USERS||{}).forEach(function(n){((USERS[n].dep)||[]).forEach(function(d){if(all.indexOf(d)<0)all.push(d);});});return all;}
+  function allDeps(){if(DEPS.length)return DEPS.slice();var all=[];Object.keys(ORD).forEach(function(k){involved(ORD[k]).forEach(function(d){if(d&&all.indexOf(d)<0)all.push(d);});});Object.keys(USERS||{}).forEach(function(n){((USERS[n].dep)||[]).forEach(function(d){if(all.indexOf(d)<0)all.push(d);});});return all;}
   function drawAdm(){
     var el=$('#adm');if(!USERS||ROLE!=='admin'){el.hidden=true;return;}
     var h='<div class="bx"><div style="display:flex;align-items:center;gap:8px"><b style="font-size:1.2rem;flex:1">👤 Staff aur login</b><button class="sm" data-ua="close" type="button">✖ Band</button></div>';
@@ -498,6 +498,7 @@ body[data-role=admin] #adb,body[data-role=admin] #ptb,body[data-role=admin] #lgo
     var h='<div class="sr" style="margin-top:6px"><b>👥 Is staff ko kya department milega</b>';
     if(!deps.length)h+='<div class="sub" style="text-align:left">Abhi koi department nahi mila. Billing me menu item par staff chuno.</div>';
     deps.forEach(function(d){var on=(u.dep||[]).indexOf(d)>=0;h+='<button type="button" class="tn'+(on?' on':'')+'" data-ud="'+esc(d)+'" data-n="'+esc(n)+'">'+(on?'✔ ':'')+esc(d)+'</button>';});
+    (u.dep||[]).forEach(function(d){if(deps.indexOf(d)<0)h+='<button type="button" class="tn on" data-ud="'+esc(d)+'" data-n="'+esc(n)+'" style="opacity:.7">✔ '+esc(d)+' ⚠️ purana — dabao hatane ke liye</button>';});
     h+='<div style="height:10px"></div><label style="display:flex;gap:10px;align-items:center"><input type="checkbox" data-uo="'+esc(n)+'"'+(u.on!==false?' checked':'')+'><span>Is phone par awaaz / notification chalu</span></label>';
     h+='<div class="sub" style="text-align:left;margin:10px 0 4px"><b>Awaaz (har event ke liye)</b></div>';
     var opt=function(cur){return '<option value="off"'+(cur==='off'?' selected':'')+'>🔇 Band</option>'+TONES.map(function(t){return '<option value="'+t.id+'"'+(t.id===cur?' selected':'')+'>'+t.n+'</option>';}).join('')+QUICK.map(function(t){return '<option value="'+t.id+'"'+(t.id===cur?' selected':'')+'>'+t.n+'</option>';}).join('');};
