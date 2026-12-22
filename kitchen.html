@@ -124,6 +124,17 @@ body[data-role=staff] #snd,body[data-role=staff] #tnb,body[data-role=staff] #cfg
 body:not([data-role]) #snd,body:not([data-role]) #tnb,body:not([data-role]) #adb,body:not([data-role]) #lgo,body[data-role=""] #adb,body[data-role=""] #lgo{display:none}
 body[data-role=admin] #adb,body[data-role=admin] #ptb,body[data-role=admin] #lgo,body[data-role=staff] #lgo{display:inline-block}
 #ptb{display:none}
+
+/* chhoti screen par kuch bahar na nikle */
+html,body{overflow-x:hidden;max-width:100%}
+header{flex-wrap:wrap;gap:6px}
+header h1{min-width:0;white-space:normal;font-size:.95rem;flex:1 1 130px}
+.hb{padding:8px 9px;font-size:.8rem}
+#adm,#ldb{overflow-x:hidden}
+#ad-exp{width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:#0B1116;color:#fff;font:inherit;margin-top:4px}
+#adm .bx,#ldb .bx{width:100%;max-width:560px;overflow-wrap:anywhere}
+#adm select,#adm input,#ldb select,#ldb input{max-width:100%}
+#ldb .bx>*{max-width:100%}
 </style></head><body>
 <header><h1><span class="dot" id="dot"></span>HR 12 Kitchen</h1><button class="hb" id="snd" type="button">🔔 Awaaz ON</button><button class="hb" id="tnb" type="button">🎵 / 👥</button><button class="hb" id="adb" type="button">👤</button><button class="hb" id="ptb" type="button">🏆</button><button class="hb" id="cfgb" type="button">⚙️</button><button class="hb" id="lgo" type="button">🚪</button><div id="tones" hidden></div></header><div id="depbar" hidden style="padding:6px 12px;background:#1C2A34;color:#9fd8ff;font-weight:700;font-size:.85rem"></div><div id="lock" hidden style="background:#B3261E;color:#fff;padding:10px 12px;font-weight:700;text-align:center">🔇 Awaaz abhi band hai — screen par kahin ek baar dabao (phir order aate hi bajegi)</div>
 <div id="setup" class="setup" hidden></div>
@@ -131,7 +142,7 @@ body[data-role=admin] #adb,body[data-role=admin] #ptb,body[data-role=admin] #lgo
 <div id="list"></div>
 <script>
 (function(){
-  var KBUILD=14,EXPH=5,NEEDUNL=false,CLR=0,CLRARM=0;try{CLR=+localStorage.getItem('hr12-k-clr')||0;}catch(e){}
+  var KBUILD=15,EXPH=5,NEEDUNL=false,CLR=0,CLRARM=0;try{CLR=+localStorage.getItem('hr12-k-clr')||0;}catch(e){}
   var TABS_A=[['new','🆕','Naye','OK dabao'],['acc','🔥','Ban rahe','Ready karo'],['rdy','✅','Ready','Hide karo'],['all','📋','Sab KOT','sab orders']],TABS_S=[['new','🆕','Naya order','OK / Ready'],['rdy','✅','Order ready','Complete karo'],['done','📦','Order complete','ho chuke']],TABS=TABS_A,PREVCNT={},PREVTAB='new';
   var ME=null,ROLE='',KUR=null,USERS=null,UL=false,TRIES=0,LOCKT=0,SESSK='hr12-k-sess',ADMV='',ADMPW='',DELARM='',PTS={},KPR=null;
   var ORD={},TAB='new',REF=null,SEEN={},FIRST=true,SOUND=true,AC=null,STAT='';
