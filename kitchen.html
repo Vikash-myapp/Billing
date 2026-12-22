@@ -131,7 +131,7 @@ body[data-role=admin] #adb,body[data-role=admin] #ptb,body[data-role=admin] #lgo
 <div id="list"></div>
 <script>
 (function(){
-  var KBUILD=13,EXPH=5,NEEDUNL=false,CLR=0,CLRARM=0;try{CLR=+localStorage.getItem('hr12-k-clr')||0;}catch(e){}
+  var KBUILD=14,EXPH=5,NEEDUNL=false,CLR=0,CLRARM=0;try{CLR=+localStorage.getItem('hr12-k-clr')||0;}catch(e){}
   var TABS_A=[['new','🆕','Naye','OK dabao'],['acc','🔥','Ban rahe','Ready karo'],['rdy','✅','Ready','Hide karo'],['all','📋','Sab KOT','sab orders']],TABS_S=[['new','🆕','Naya order','OK / Ready'],['rdy','✅','Order ready','Complete karo'],['done','📦','Order complete','ho chuke']],TABS=TABS_A,PREVCNT={},PREVTAB='new';
   var ME=null,ROLE='',KUR=null,USERS=null,UL=false,TRIES=0,LOCKT=0,SESSK='hr12-k-sess',ADMV='',ADMPW='',DELARM='',PTS={},KPR=null;
   var ORD={},TAB='new',REF=null,SEEN={},FIRST=true,SOUND=true,AC=null,STAT='';
@@ -254,6 +254,7 @@ body[data-role=admin] #adb,body[data-role=admin] #ptb,body[data-role=admin] #lgo
     if(o.st==='new'||o.st==='accepted'||o.st==='ready'||(o.st==='rejected'&&o.ds)){
       var ds=o.ds||{},mn=3,rj=my.filter(function(d){return ds[d]&&ds[d].st==='rejected';}),live=my.filter(function(d){return rj.indexOf(d)<0;});
       v.accBy=my.map(function(d){return ds[d]&&ds[d].by;}).filter(Boolean)[0]||o.aby||'';
+      v.dst={};inv.forEach(function(d){if(d){var x=ds[d]||{};v.dst[d]={st:x.st||'new',by:x.by||'',rr:x.rr||''};}});
       v.rejd=rj;v.rjr={};rj.forEach(function(d){v.rjr[d]=ds[d].rr||'';});
       if(my.length&&!live.length){v.st=rj.every(function(d){return ds[d].hd;})?'done':'rejected';v.rr=rj.map(function(d){return ds[d].rr;}).filter(Boolean).join(', ');}
       else{live.forEach(function(d){mn=Math.min(mn,RANK[(ds[d]&&ds[d].st)||'new']);});if(!my.length)mn=0;v.st=RN[mn];}
@@ -290,6 +291,12 @@ body[data-role=admin] #adb,body[data-role=admin] #ptb,body[data-role=admin] #lgo
     document.addEventListener('touchstart',function(e){if(e.touches.length!==1||e.target.closest('#tones,textarea,input,a'))return;on=true;x0=e.touches[0].clientX;y0=e.touches[0].clientY;t0=Date.now();},{passive:true});
     document.addEventListener('touchend',function(e){if(!on)return;on=false;var t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.6&&Date.now()-t0<700)goTab(dx<0?1:-1);},{passive:true});
   })();
+  function dstHtml(o){
+    if(!o.dst)return '';var ks=Object.keys(o.dst);if(ks.length<2)return '';
+    var IC={'new':'⏳ OK nahi hua',accepted:'🔥 Ban raha',ready:'✅ Ready',done:'📦 Complete',rejected:'⛔ Reject'};
+    var rows=ks.filter(function(d){return ROLE==='admin'||(o._my||[]).indexOf(d)<0;});if(!rows.length)return '';
+    return '<div class="sub" style="text-align:left;margin-top:6px"><b>Department ka haal:</b>'+rows.map(function(d){var x=o.dst[d];return '<div>'+esc(d)+' — '+IC[x.st]+(x.by?' ('+esc(x.by)+')':'')+'</div>';}).join('')+'</div>';
+  }
   function card(o){
     var late=(Date.now()-o.ts)>15*60000&&(o.st==='new'||o.st==='accepted');
     var b='';
@@ -316,7 +323,7 @@ body[data-role=admin] #adb,body[data-role=admin] #ptb,body[data-role=admin] #lgo
     if(ROLE==='staff'&&ME&&(o.st==='accepted'||o.st==='ready')&&o.accBy&&o.accBy!==ME.name)acts='<div class="sub" style="text-align:left;font-weight:700;color:#FFD27A">🔒 '+esc(o.accBy)+' ne accept kiya — wahi ready / complete karega</div>';
     if(TAB==='all'||TAB==='done')acts='';
     return '<div class="card '+esc(o.st)+'"><div class="top"><div><div class="no">#'+esc(o.no)+((TAB==='all'||TAB==='done')?'<span class="stl">'+SL[o.st]+'</span>':'')+'</div><span class="tag">'+esc(otLabel(o))+'</span>'+(o.name?' <span style="color:var(--mut)">'+esc(o.name)+'</span>':'')+'</div><div class="ago'+(late?' late':'')+'">'+esc(ago(o.ts))+'</div></div>'+
-      cu+(o.others&&o.others.length?'<div class="sub" style="text-align:left">Dusre department: '+esc(o.others.join(', '))+'</div>':'')+'<div class="items">'+(o.items||[]).map(function(i){var x=o.rejd&&o.rejd.indexOf(i.d||'')>=0&&o.st!=='rejected';return '<div class="it"'+(x?' style="opacity:.6"':'')+'><span class="q">'+esc(i.q)+' x</span><span'+(x?' style="text-decoration:line-through"':'')+'>'+esc(i.n)+'</span>'+(x?'<span class="rsn" style="margin-left:8px">⛔ Reject'+(o.rjr[i.d||'']?': '+esc(o.rjr[i.d||'']):'')+'</span>':'')+'</div>';}).join('')+'</div>'+b+fw+'<div class="acts">'+acts+'</div></div>';
+      cu+dstHtml(o)+'<div class="items">'+(o.items||[]).map(function(i){var x=o.rejd&&o.rejd.indexOf(i.d||'')>=0&&o.st!=='rejected';return '<div class="it"'+(x?' style="opacity:.6"':'')+'><span class="q">'+esc(i.q)+' x</span><span'+(x?' style="text-decoration:line-through"':'')+'>'+esc(i.n)+'</span>'+(x?'<span class="rsn" style="margin-left:8px">⛔ Reject'+(o.rjr[i.d||'']?': '+esc(o.rjr[i.d||'']):'')+'</span>':'')+'</div>';}).join('')+'</div>'+b+fw+'<div class="acts">'+acts+'</div></div>';
   }
   function act(id,st,reason){
     var o=ORD[id];if(!o)return;
@@ -328,6 +335,7 @@ body[data-role=admin] #adb,body[data-role=admin] #ptb,body[data-role=admin] #lgo
         if(st==='rejected')e={st:'rejected',t:now,rr:reason||''};
         else if(st==='done'&&cur.st==='rejected')e={st:'rejected',t:cur.t,rr:cur.rr||'',hd:1}; /* sirf is department ke liye hide */
         else if(cur.st==='rejected')return;
+        else if(RANK[cur.st||'new']>=RANK[st==='accepted'?'accepted':st==='ready'?'ready':'done'])return; /* pehle se aage hai — peeche mat karo */
         else e={st:st,t:now,by:(st==='accepted'?((ME&&ME.name)||''):(cur.by||''))};
         o.ds[d]=e;ds[d]=e;});
       m[id].ds=ds;
