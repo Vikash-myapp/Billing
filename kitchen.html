@@ -131,7 +131,7 @@ body[data-role=admin] #adb,body[data-role=admin] #ptb,body[data-role=admin] #lgo
 <div id="list"></div>
 <script>
 (function(){
-  var KBUILD=11,NEEDUNL=false,CLR=0,CLRARM=0;try{CLR=+localStorage.getItem('hr12-k-clr')||0;}catch(e){}
+  var KBUILD=12,EXPH=5,NEEDUNL=false,CLR=0,CLRARM=0;try{CLR=+localStorage.getItem('hr12-k-clr')||0;}catch(e){}
   var TABS_A=[['new','🆕','Naye','OK dabao'],['acc','🔥','Ban rahe','Ready karo'],['rdy','✅','Ready','Hide karo'],['all','📋','Sab KOT','sab orders']],TABS_S=[['new','🆕','Naya order','OK / Ready'],['rdy','✅','Order ready','Complete karo'],['done','📦','Order complete','ho chuke']],TABS=TABS_A,PREVCNT={},PREVTAB='new';
   var ME=null,ROLE='',KUR=null,USERS=null,UL=false,TRIES=0,LOCKT=0,SESSK='hr12-k-sess',ADMV='',ADMPW='',DELARM='',PTS={},KPR=null;
   var ORD={},TAB='new',REF=null,SEEN={},FIRST=true,SOUND=true,AC=null,STAT='';
@@ -265,7 +265,9 @@ body[data-role=admin] #adb,body[data-role=admin] #ptb,body[data-role=admin] #lgo
     return Object.keys(ORD).map(function(k){return view(ORD[k]);}).filter(function(o){return o&&o.id&&!o.hide&&(o.ts||0)>CLR&&(all||o.st!=='done')&&now-(o.ts||0)<(all?36:20)*3600*1000;});
   }
   function bucket(o){return o.st==='accepted'?'acc':o.st==='ready'?'rdy':(o.st==='new'?'new':'new');}
+  function isStale(o){return o.st!=='done'&&(Date.now()-(o.ts||0))>EXPH*3600*1000;}
   function tabOf(o){
+    if(isStale(o))return null;
     if(ROLE==='staff'){if(o.st==='done')return 'done';if(o.st==='ready')return 'rdy';return 'new';}
     if(o.st==='done')return null;if(o.st==='cancelled'||o.st==='rejected')return 'new';return bucket(o);
   }
@@ -291,6 +293,7 @@ body[data-role=admin] #adb,body[data-role=admin] #ptb,body[data-role=admin] #lgo
   function card(o){
     var late=(Date.now()-o.ts)>15*60000&&(o.st==='new'||o.st==='accepted');
     var b='';
+    if(isStale(o))b+='<span class="badge b-bad">⌛ Purana order — apne aap hat gaya</span>';
     if(o.ed&&(o.st==='new'))b+='<span class="badge b-ed">✏️ Order badla gaya</span>';
     if(o.st==='cancelled')b+='<span class="badge b-bad">❌ Order CANCEL ho gaya</span>';
     if(o.st==='rejected')b+='<span class="badge b-bad">⛔ Reject kiya</span>'+(o.rr?'<span class="rsn">Karan: '+esc(o.rr)+'</span>':'');
@@ -358,7 +361,7 @@ body[data-role=admin] #adb,body[data-role=admin] #ptb,body[data-role=admin] #lgo
   }
   function setStat(s){STAT=s;$('#dot').className='dot'+(s==='on'?' on':'');$('#dot').title=s;}
   function onSnap(s){
-    var d=s&&s.exists?(s.data()||{}):{},nx=d.orders||{},fresh=[],canc=false;DEPS=d.deps||[];MSGS=d.msgs||{};
+    var d=s&&s.exists?(s.data()||{}):{},nx=d.orders||{},fresh=[],canc=false;DEPS=d.deps||[];MSGS=d.msgs||{};EXPH=(+d.exp>0)?+d.exp:5;
     Object.keys(nx).forEach(function(k){var q=nx[k];if(q&&typeof q==='object'){if(!q.id)q.id=k;if(!q.st)q.st='new';}});
     Object.keys(nx).forEach(function(k){var o=nx[k];if(!SEEN[k]){SEEN[k]=1;if(o.st==='new'&&!FIRST&&Date.now()-o.ts<10*60000&&!view(o).hide)fresh.push(o);}
       else if(o.st==='new'&&ORD[k]&&ORD[k].st!=='new'&&ORD[k].ts!==o.ts&&!view(o).hide)fresh.push(o);
@@ -486,6 +489,7 @@ body[data-role=admin] #adb,body[data-role=admin] #ptb,body[data-role=admin] #lgo
       if(ADMPW===n)h+='<div class="sr" style="margin-top:6px"><b>🔑 '+esc(n)+' ka naya password</b><input class="t" id="ad-np" type="text" placeholder="Naya password (kam se kam 4)" maxlength="30"><div class="err" id="ad-pe" style="color:#FF9EA1;margin-top:6px" hidden></div><button class="btn ok" data-ua="pwok" data-n="'+esc(n)+'" type="button" style="width:100%;margin-top:10px">Password badlo</button></div>';
       if(ADMV===n&&u.role!=='admin')h+=admEdit(n,u);
     });
+    h+='<div class="ur" style="display:block"><b>⌛ Purana order apne aap hatao</b><div style="color:var(--mut);font-size:.85rem;margin:4px 0 8px">Jo order itne ghante baad bhi ready/complete nahi hua, wo Naya order / Ready se hat jayega</div><select class="t" id="ad-exp">'+[2,3,4,5,6,8,12].map(function(n){return '<option value="'+n+'"'+(EXPH===n?' selected':'')+'>'+n+' ghante</option>';}).join('')+'</select></div>';
     h+='<div class="ur" style="display:block"><b>➕ Naya staff</b><input class="t" id="ad-n" type="text" placeholder="Staff ka naam" maxlength="20"><input class="t" id="ad-p" type="text" placeholder="Password (kam se kam 4)" maxlength="30"><div class="err" id="ad-e" style="color:#FF9EA1;margin-top:6px" hidden></div><button class="btn ok" data-ua="add" type="button" style="width:100%;margin-top:10px">Staff jodo</button></div></div>';
     el.innerHTML=h;
   }
@@ -536,6 +540,7 @@ body[data-role=admin] #adb,body[data-role=admin] #ptb,body[data-role=admin] #lgo
   function parse(t){var o={};t=String(t||'');['apiKey','authDomain','projectId','storageBucket','messagingSenderId','appId'].forEach(function(k){var m=new RegExp('["\']?'+k+'["\']?\\s*:\\s*["\']([^"\']+)["\']').exec(t);if(m)o[k]=m[1];});return (o.apiKey&&o.projectId&&o.appId)?o:null;}
   document.addEventListener('change',function(e){var t=e.target;
     if(t.id==='lg-n'){return;}
+    if(t.id==='ad-exp'&&ROLE==='admin'){EXPH=+t.value||5;if(REF)REF.set({exp:EXPH},{merge:true}).then(null,function(){});toast('⌛ '+EXPH+' ghante baad purane order hat jayenge');render();return;}
     if(t.id==='pt-per'&&ROLE==='admin'){var pv=+t.value||1;PTS.cfg=Object.assign({},PTS.cfg,{per:pv});if(KPR)KPR.set({cfg:{per:pv}},{merge:true}).then(null,function(){});toast('Ab har accept par '+pv+' point');return;}
     if(t.getAttribute&&t.getAttribute('data-uo')){var uo=USERS[t.getAttribute('data-uo')];if(uo){uo.on=t.checked;saveUsers();}return;}
     if(t.getAttribute&&(t.getAttribute('data-ue')||t.getAttribute('data-uv'))){admChange(t);return;}
