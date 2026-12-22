@@ -1,7 +1,7 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <script>
 /* Self-update stub: BUILD is this file's version. A newer downloaded copy (Settings > App update) runs instead. */
-var BUILD=430;
+var BUILD=431;
 (function(){
   if(window.__ovr){try{localStorage.removeItem('hr12-ovr-boot');}catch(e){}return;}
   try{
@@ -1539,7 +1539,7 @@ function catSelHtml(key,cur){
   return '<select class="mv-in" data-key="'+esc(key)+'" aria-label="Section">'+allCats().map(function(c){return '<option value="'+esc(c.id)+'"'+(c.id===cur?' selected':'')+'>'+esc(c.title)+'</option>';}).join('')+'</select>';
 }
 function dpSelHtml(key){
-  var cur=(M.dp&&M.dp[key])||'',names=(ST&&ST.list||[]).map(function(x){return x.name;}).filter(Boolean);
+  var cur=(M.dp&&M.dp[key])||'',names=depNames();
   if(cur&&names.indexOf(cur)<0)names.push(cur);
   return '<select class="dp-in" data-key="'+esc(key)+'" aria-label="Department"><option value="">\u2014 koi nahi (kitchen ko nahi jayega) \u2014</option>'+names.map(function(n){return '<option value="'+esc(n)+'"'+(n===cur?' selected':'')+'>'+esc(n)+'</option>';}).join('')+'</select>';
 }
@@ -2883,6 +2883,25 @@ function kDeptMap(){
   var nm={};try{allCats().forEach(function(c){entriesFor(c).forEach(function(e){nm[e.name]=e.key;});});}catch(e){}
   return function(name){var k=nm[name];return (k&&M.dp&&M.dp[k])||'';};
 }
+var DEPK='hr12-dhaba-depts-v1';
+function depNames(){
+  var l=null;try{l=JSON.parse(localStorage.getItem(DEPK)||'null');}catch(e){}
+  if(Array.isArray(l))return l;
+  l=[];try{(ST&&ST.list||[]).forEach(function(x){if(x&&x.name&&l.indexOf(x.name)<0)l.push(x.name);});Object.keys(M.dp||{}).forEach(function(k){var v=M.dp[k];if(v&&l.indexOf(v)<0)l.push(v);});}catch(e){}
+  try{localStorage.setItem(DEPK,JSON.stringify(l));}catch(e){}
+  return l;
+}
+function depSave(l){try{localStorage.setItem(DEPK,JSON.stringify(l));}catch(e){}try{kPublishDeps();}catch(e){}}
+var depArm='';
+window.depDraw=function(b){depDraw(b);};
+function depDraw(box){
+  var el=box.querySelector('#dep-box');if(!el)return;var l=depNames();
+  el.innerHTML=l.map(function(n,i){return '<div style="display:flex;gap:6px;margin-top:6px;align-items:center"><input data-dn="'+i+'" value="'+esc(n)+'" maxlength="20" style="flex:1;min-width:0;padding:9px;border:1px solid var(--line);border-radius:10px;font:inherit"><button type="button" class="btn" data-dr="'+i+'">Naam badlo</button><button type="button" class="btn" data-dx="'+i+'">'+(depArm===n?'Pakka?':'\uD83D\uDDD1')+'</button></div>';}).join('')+(l.length?'':'<div style="color:var(--muted);font-size:.85rem;margin-top:6px">Abhi koi department nahi.</div>')+'<div style="display:flex;gap:6px;margin-top:8px"><input id="dep-new" placeholder="Naya department (jaise Tawa, Pizza)" maxlength="20" style="flex:1;min-width:0;padding:9px;border:1px solid var(--line);border-radius:10px;font:inherit"><button type="button" class="btn primary" id="dep-add">+ Jodo</button></div><div id="dep-msg" style="margin-top:6px;font-size:.88rem"></div>';
+  var dm=function(t,bad){var q=el.querySelector('#dep-msg');if(q){q.textContent=t;q.style.color=bad?'#c0392b':'#1a7f37';}};
+  el.querySelector('#dep-add').onclick=function(){var v=el.querySelector('#dep-new').value.trim();if(!v){dm('Naam likho',1);return;}var l2=depNames();if(l2.indexOf(v)>=0){dm('Ye department pehle se hai',1);return;}l2.push(v);depSave(l2);depDraw(box);};
+  [].forEach.call(el.querySelectorAll('[data-dr]'),function(b){b.onclick=function(){var i=+b.getAttribute('data-dr'),l2=depNames(),o=l2[i],v=el.querySelector('[data-dn="'+i+'"]').value.trim();if(!v){dm('Naam likho',1);return;}if(v===o){dm('Naam wahi hai',1);return;}if(l2.indexOf(v)>=0){dm('Ye naam pehle se hai',1);return;}l2[i]=v;depSave(l2);kRenameDept(o,v);depDraw(box);var q=box.querySelector('#dep-msg');if(q){q.textContent='\u2714 '+o+' \u2192 '+v+' ho gaya (menu aur kitchen dono me)';q.style.color='#1a7f37';}};});
+  [].forEach.call(el.querySelectorAll('[data-dx]'),function(b){b.onclick=function(){var i=+b.getAttribute('data-dx'),l2=depNames(),o=l2[i];if(depArm!==o){depArm=o;depDraw(box);setTimeout(function(){if(depArm===o){depArm='';depDraw(box);}},4000);return;}depArm='';l2.splice(i,1);depSave(l2);var c=0;if(M.dp)Object.keys(M.dp).forEach(function(k){if(M.dp[k]===o){delete M.dp[k];c++;}});if(c)persistMenu();depDraw(box);var q=box.querySelector('#dep-msg');if(q){q.textContent=o+' hata diya'+(c?' ('+c+' item ab kitchen ko nahi jayenge)':'');}};});
+}
 function kAdminReset(pw,say2){
   pw=String(pw||'');if(pw.length<4){say2('Password kam se kam 4 akshar ka rakho',1);return;}
   if(!(window.claude&&window.claude.use)){say2('Ye sirf Firebase se jude app me chalega',1);return;}
@@ -2916,8 +2935,8 @@ function kRenameDept(oldN,newN){
       if(c)db.doc('config/kitchen').set({orders:up},{merge:true}).then(null,function(){});}).then(null,function(){});
   });
 }
-function kPublishDeps(){if(kRef)try{kRef.set({deps:(ST&&ST.list||[]).map(function(x){return x.name;}).filter(Boolean)},{merge:true}).then(null,function(){});}catch(e){}}
-function kToFill(){var el=document.getElementById('si-kto');if(!el)return;var names=(ST&&ST.list||[]).map(function(x){return x.name;}).filter(Boolean);if(S.kto&&names.indexOf(S.kto)<0)names.push(S.kto);
+function kPublishDeps(){if(kRef)try{kRef.set({deps:depNames()},{merge:true}).then(null,function(){});}catch(e){}}
+function kToFill(){var el=document.getElementById('si-kto');if(!el)return;var names=depNames();if(S.kto&&names.indexOf(S.kto)<0)names.push(S.kto);
   el.innerHTML='<option value="">Department ke hisaab se</option>'+names.map(function(n){return '<option value="'+esc(n)+'"'+(n===S.kto?' selected':'')+'>Poora order: '+esc(n)+'</option>';}).join('');el.hidden=S.kit===false;}
 document.addEventListener('change',function(e){if(!e.target)return;if(e.target.id==='si-kchk'){S.kit=e.target.checked;kToFill();}if(e.target.id==='si-kto')S.kto=e.target.value;});
 setTimeout(function(){try{kToFill();}catch(e){}},1500);
@@ -2985,7 +3004,7 @@ function kmList(){var a=Object.keys(KM).map(function(k){return KM[k];}).filter(f
 function kmRefresh(){var el=document.getElementById('km-l');if(el)el.innerHTML=kmList();}
 function kmOpen(){
   var old=document.getElementById('km-ov');if(old)old.remove();
-  var names=(ST&&ST.list||[]).map(function(x){return x.name;}).filter(Boolean);
+  var names=depNames();
   var d=document.createElement('div');d.id='km-ov';d.style.cssText='position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center';
   d.innerHTML='<div style="background:var(--card,#fff);color:var(--text,#222);border-radius:16px 16px 0 0;padding:16px;width:100%;max-width:480px;max-height:90vh;overflow:auto"><p style="margin:0 0 8px;font-weight:700">\uD83D\uDCAC Kitchen ko message</p>'+
   '<div id="km-q" style="display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px">'+KMQ.map(function(q){return '<button type="button" class="btn small" data-q="'+esc(q)+'">'+esc(q)+'</button>';}).join('')+'</div>'+
@@ -5740,7 +5759,7 @@ $('#view-staff').addEventListener('click',function(e){
     if(mb&&mb.length!==10){say('Mobile must be 10 digits.');return;}
     if(!(sal>0)){say('Enter the monthly salary.');return;}
     var des=$('#st-des').value.trim(),doj=$('#st-doj').value||dateKey(),obv=num($('#st-ob').value)||0,obs=$('#st-obt').value==='adv'?-obv:obv,ad=$('#st-ad').value.trim(),nt=$('#st-nt').value.trim();
-    if(SV.edit){var o=stFind(SV.edit);if(o){var oldNm=o.name;o.name=nm;if(oldNm&&oldNm!==nm)try{kRenameDept(oldNm,nm);}catch(e){}o.mob=mb;o.sal=sal;o.des=des;o.doj=doj;o.ob=obs;o.ad=ad;o.nt=nt;}}else ST.list.push({id:stId(),name:nm,mob:mb,sal:sal,des:des,doj:doj,ob:obs,ad:ad,nt:nt,ts:Date.now()});
+    if(SV.edit){var o=stFind(SV.edit);if(o){o.name=nm;o.mob=mb;o.sal=sal;o.des=des;o.doj=doj;o.ob=obs;o.ad=ad;o.nt=nt;}}else ST.list.push({id:stId(),name:nm,mob:mb,sal:sal,des:des,doj:doj,ob:obs,ad:ad,nt:nt,ts:Date.now()});
     stSave();SV.add=false;SV.edit='';renderStaff();say('Staff saved');
   }
   else if(a==='open'){SV.sid=id;SV.form='';SV.add=false;renderStaff();window.scrollTo(0,0);}
@@ -8105,8 +8124,9 @@ window.__goHome=function(){if(OM)return;CURV='home';try{showView('home');}catch(
     '<label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="upd-auto"> App kholte hi apne aap update ho</label>'+
     '<label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="kc-on"> Kitchen app link (order kitchen ko jaye)</label>'+
     '<div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button type="button" class="btn primary" id="upd-go">Update now</button><button type="button" class="btn" id="upd-reset">Built-in version par wapas</button></div><div id="upd-msg" style="margin-top:8px;font-size:.88rem"></div>'+
+    '<div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line)"><b>\uD83C\uDFF7 Kitchen departments</b><div style="color:var(--muted);font-size:.85rem;margin:4px 0 4px">Ye staff list se alag hain. Naam badlo to menu aur kitchen me apne aap badal jata hai.</div><div id="dep-box"></div></div>'+
     '<div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line)"><b>\uD83D\uDD11 Kitchen admin password reset</b><div style="color:var(--muted);font-size:.85rem;margin:4px 0 8px">Kitchen app ka admin password bhool gaye to yahan se naya rakho. Staff aur unki setting nahi hatengi.</div><input id="kpw-n" type="text" maxlength="30" placeholder="Naya password (kam se kam 4)" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid var(--line);border-radius:10px;font:inherit"><button type="button" class="btn" id="kpw-go" style="margin-top:8px">Admin password badlo</button><div id="kpw-msg" style="margin-top:8px;font-size:.88rem"></div></div>';
-    box.querySelector('#upd-url').value=g(KU);
+    if(window.depDraw)window.depDraw(box);box.querySelector('#upd-url').value=g(KU);
     box.querySelector('#kpw-go').onclick=function(){kAdminReset(box.querySelector('#kpw-n').value,function(t,bad){var q=box.querySelector('#kpw-msg');q.textContent=t;q.style.color=bad?'#c0392b':'#1a7f37';});};
     var kc=box.querySelector('#kc-on');try{kc.checked=(JSON.parse(localStorage.getItem('hr12-kitchen-v1')||'{}').on!==false);}catch(e){}kc.onchange=function(){try{localStorage.setItem('hr12-kitchen-v1',JSON.stringify({on:kc.checked}));}catch(e){}alert('App dobara kholo, tab lagu hoga');};
     var ac=box.querySelector('#upd-auto');ac.checked=g(KA)!=='0';ac.onchange=function(){try{localStorage.setItem(KA,ac.checked?'1':'0');}catch(e){}};
