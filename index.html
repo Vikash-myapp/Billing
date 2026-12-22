@@ -1,7 +1,7 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <script>
 /* Self-update stub: BUILD is this file's version. A newer downloaded copy (Settings > App update) runs instead. */
-var BUILD=434;
+var BUILD=435;
 (function(){
   if(window.__ovr){try{localStorage.removeItem('hr12-ovr-boot');}catch(e){}return;}
   try{
@@ -6165,8 +6165,8 @@ async function drawDay(day){
   var sale=0,cash=0,onl=0,bal=0,cred=0,T={delivery:[0,0,0,0],table:[0,0,0,0],walk:[0,0,0,0]},nm={delivery:'Delivery',table:'Table',walk:'Walk-in'};
   live.forEach(function(b){sale+=b.pay;var d=billDue(b),k=billOt(b);if(!T[k])k='walk';T[k][0]++;T[k][1]+=b.pay;if(b.rcv>0){if(b.mode==='online'){onl+=b.rcv;T[k][3]+=b.rcv;}else{cash+=b.rcv;T[k][2]+=b.rcv;}}if(d>0){if(b.hid)cred+=d;else bal+=d;}});
   var led=0;D.pays.forEach(function(p){if(p.d===day&&p.mode!=='disc'){if(p.mode==='online')onl+=p.amt;else cash+=p.amt;var bb=p.bid&&byId[p.bid];if(bb&&bb.d===day&&!bb.canc){var k=billOt(bb);if(!T[k])k='walk';T[k][p.mode==='online'?3:2]+=p.amt;}else led+=p.amt;}});
-  var exp=0,en=0;D.buys.forEach(function(x){if(x.d===day){exp+=x.t||0;en++;}});
-  var rin=cash+onl,rows=[['Total sale',money(r2(sale)),'#12222C'],['Cash received',money(r2(cash)),'#1E7A3C'],['Online received',money(r2(onl)),'#0B5CAD'],['Total money in',money(r2(rin)),'#12222C'],['Pending balance',money(r2(bal)),bal>0?'#B3261E':'#4C6272'],['Credit (customer account)',money(r2(cred)),'#B26A00'],['Purchase / expense',money(r2(exp)),'#B3261E'],['  Purchase - cash',money(puSplit(day).c),'#B3261E'],['  Purchase - online',money(puSplit(day).o),'#B3261E']];
+  var exp=0,en=0;D.buys.forEach(function(x){if(x.d===day){exp+=x.t||0;en++;}});var dps=dpSplit(day);exp+=r2(supDay(day).c+supDay(day).o);
+  var rin=cash+onl,rows=[['Total sale',money(r2(sale)),'#12222C'],['Cash received',money(r2(cash)),'#1E7A3C'],['Online received',money(r2(onl)),'#0B5CAD'],['Total money in',money(r2(rin)),'#12222C'],['Pending balance',money(r2(bal)),bal>0?'#B3261E':'#4C6272'],['Credit (customer account)',money(r2(cred)),'#B26A00'],['Purchase / expense',money(r2(exp)),'#B3261E'],['  Purchase - cash',money(dps.c),'#B3261E'],['  Purchase - online',money(dps.o),'#B3261E']];
   var types=['delivery','table','walk'].filter(function(k){return T[k][0]||T[k][2]||T[k][3];});
   var H=190+rows.length*38+(types.length?60+types.length*30:0)+(led?30:0)+120;
   var cv=document.createElement('canvas');cv.width=W*SC;cv.height=H*SC;var g=cv.getContext('2d');g.scale(SC,SC);g.fillStyle='#fff';g.fillRect(0,0,W,H);
@@ -6588,12 +6588,23 @@ if(window.claude&&window.claude.use)window.claude.use('db').then(function(db){
 },function(){});
 
 var SPP=null,SPPALL=false;
+function supDay(day){
+  var o={c:0,o:0,bills:[],due:0};
+  SP.tx.forEach(function(t){if(t.type==='pay'&&t.d===day){if(t.mode==='online')o.o+=t.amt;else o.c+=t.amt;}});
+  SP.sups.forEach(function(sp){spBills(sp.id).forEach(function(b){if(b.d===day){o.bills.push({s:sp,b:b});if(b.bal>0)o.due+=b.bal;}});});
+  o.c=r2(o.c);o.o=r2(o.o);o.due=r2(o.due);return o;
+}
+function dpSplit(day){var a=puSplit(day),b=supDay(day);return {c:r2(a.c+b.c),o:r2(a.o+b.o),due:b.due,bills:b.bills};}
 function sppRows(){
   var rows=D.buys.slice().sort(function(a,b){return b.ts-a.ts;}),today=dateKey();
   if(!SPPALL)rows=rows.filter(function(x){return x.d===today;});else rows=rows.slice(0,60);
   var days=[],map={};rows.forEach(function(x){if(!map[x.d]){map[x.d]={d:x.d,ts:x.ts,t:0,rows:[]};days.push(map[x.d]);}map[x.d].rows.push(x);map[x.d].t+=x.t;});
-  if(!days.length)return '<p class="hint" style="margin:8px 0 0">'+(SPPALL?'Abhi koi purchase nahi.':'Aaj ki koi purchase nahi.')+'</p>';
-  return days.map(function(day){return '<div style="margin-top:8px"><b>'+esc(dayLabel(day.ts))+'</b> <small>'+money(r2(day.t))+'</small>'+day.rows.map(function(x){var id=esc(x.id);return '<div class="st-tx"><div><b>'+esc(x.n)+'</b> <small style="font-weight:700;color:'+(x.m==='online'?'#0B5CAD':'#1E7A3C')+'">'+(x.m==='online'?'\uD83D\uDCF2 Online':'\uD83D\uDCB5 Cash')+'</small><small>'+dmFmt(x.q)+(x.u?' '+esc(x.u):'')+' \u00D7 '+money(x.r)+'</small></div><div style="text-align:right"><b>'+money(x.t)+'</b><div style="display:flex;gap:4px;margin-top:4px"><button type="button" class="btn small" data-spd="edit" data-id="'+id+'">Edit</button><button type="button" class="btn small" data-spd="del" data-id="'+id+'">Delete</button></div></div></div>';}).join('')+'</div>';}).join('');
+  var sb='';
+  if(!SPPALL){var sd=supDay(today);sb=sd.bills.map(function(x){var b=x.b,pc=0,po=0;b.pays.forEach(function(t){if(t.mode==='online')po+=t.amt;else pc+=t.amt;});
+    return '<div class="st-tx"><div><b>\uD83D\uDE9A '+esc(x.s.name)+'</b> <small>Bill #'+esc(b.bno||'')+'</small><small>'+(pc?'\uD83D\uDCB5 Cash '+money(r2(pc))+' ':'')+(po?'\uD83D\uDCF2 Online '+money(r2(po))+' ':'')+(b.bal>0?'<span style="color:#b91c1c">Baaki '+money(r2(b.bal))+'</span>':(b.paid>0?'<span style="color:#15803d">Paid</span>':''))+'</small></div><div style="text-align:right"><b>'+money(b.total)+'</b></div></div>';}).join('');
+    if(sb)sb='<div style="margin-top:8px"><b>Supplier bill (aaj)</b>'+sb+'</div>';}
+  if(!days.length)return sb||'<p class="hint" style="margin:8px 0 0">'+(SPPALL?'Abhi koi purchase nahi.':'Aaj ki koi purchase nahi.')+'</p>';
+  return sb+days.map(function(day){return '<div style="margin-top:8px"><b>'+esc(dayLabel(day.ts))+'</b> <small>'+money(r2(day.t))+'</small>'+day.rows.map(function(x){var id=esc(x.id);return '<div class="st-tx"><div><b>'+esc(x.n)+'</b> <small style="font-weight:700;color:'+(x.m==='online'?'#0B5CAD':'#1E7A3C')+'">'+(x.m==='online'?'\uD83D\uDCF2 Online':'\uD83D\uDCB5 Cash')+'</small><small>'+dmFmt(x.q)+(x.u?' '+esc(x.u):'')+' \u00D7 '+money(x.r)+'</small></div><div style="text-align:right"><b>'+money(x.t)+'</b><div style="display:flex;gap:4px;margin-top:4px"><button type="button" class="btn small" data-spd="edit" data-id="'+id+'">Edit</button><button type="button" class="btn small" data-spd="del" data-id="'+id+'">Delete</button></div></div></div>';}).join('')+'</div>';}).join('');
 }
 function sppForm(){
   var f=SPP;
@@ -6678,8 +6689,8 @@ function renderSupplier(){
   var b=$('#sp-body');if(!b)return;
   if(SPV.sid&&spFind(SPV.sid)){b.innerHTML=spDetail(spFind(SPV.sid));return;}
   SPV.sid='';var h='<button type="button" class="btn primary" data-sp="addopen">+ Supplier add</button>';
-  var dpt=puSplit(dateKey());
-  h+='<div class="st-f" style="margin-top:10px"><b>\uD83D\uDED2 Daily purchase</b><div style="display:flex;justify-content:space-between;gap:8px;margin:6px 0;flex-wrap:wrap"><span>Aaj Cash: <b>'+money(dpt.c)+'</b></span><span>Online: <b>'+money(dpt.o)+'</b></span><span>Total: <b>'+money(r2(dpt.c+dpt.o))+'</b></span></div><div class="actions" style="margin:6px 0 0"><button type="button" class="btn small primary" data-spd="cash">\uD83D\uDCB5 Cash purchase</button><button type="button" class="btn small primary" data-spd="online">\uD83D\uDCF2 Online purchase</button><button type="button" class="btn small" data-spd="list">'+(SPPALL?'Sirf aaj ki':'Purani purchase')+'</button></div>'+(SPP?sppForm():'')+'<div style="margin-top:8px">'+sppRows()+'</div></div>';
+  var dpt=dpSplit(dateKey());
+  h+='<div class="st-f" style="margin-top:10px"><b>\uD83D\uDED2 Daily purchase</b><div style="display:flex;justify-content:space-between;gap:8px;margin:6px 0;flex-wrap:wrap"><span>Aaj Cash: <b>'+money(dpt.c)+'</b></span><span>Online: <b>'+money(dpt.o)+'</b></span><span>Total: <b>'+money(r2(dpt.c+dpt.o))+'</b></span></div>'+(dpt.due>0?'<div style="color:#b91c1c;font-size:.9rem">Supplier udhaar (aaj ke bill ka baaki): <b>'+money(dpt.due)+'</b></div>':'')+'<div class="actions" style="margin:6px 0 0"><button type="button" class="btn small primary" data-spd="cash">\uD83D\uDCB5 Cash purchase</button><button type="button" class="btn small primary" data-spd="online">\uD83D\uDCF2 Online purchase</button><button type="button" class="btn small" data-spd="list">'+(SPPALL?'Sirf aaj ki':'Purani purchase')+'</button></div>'+(SPP?sppForm():'')+'<div style="margin-top:8px">'+sppRows()+'</div></div>';
   if(SPV.add)h+=spAddForm();
   h+='<input type="search" id="sp-q" placeholder="Search supplier (name or mobile)" autocomplete="off" value="'+esc(SPV.q)+'" style="width:100%;margin:10px 0">';
   var q=SPV.q.trim().toLowerCase(),qd=q.replace(/\D/g,''),tot=0;
