@@ -148,7 +148,7 @@ body:not([data-role=staff]) #pwb{display:none}
 <div id="list"></div>
 <script>
 (function(){
-  var KBUILD=21,KDATE="23 Dec 2026",EXPH=5,NEEDUNL=false,CLR=0,CLRARM=0;try{CLR=+localStorage.getItem('hr12-k-clr')||0;}catch(e){}
+  var KBUILD=22,KDATE="23 Dec 2026",EXPH=5,NEEDUNL=false,CLR=0,CLRARM=0;try{CLR=+localStorage.getItem('hr12-k-clr')||0;}catch(e){}
   var TABS_A=[['new','🆕','Naye','OK dabao'],['acc','🔥','Ban rahe','Ready karo'],['rdy','✅','Ready','Hide karo'],['all','📋','Sab KOT','sab orders']],TABS_S=[['new','🆕','Naya order','OK dabao'],['acc','🔥','Ban raha','Ready karo'],['rdy','✅','Order ready','Complete karo'],['done','📦','Order complete','ho chuke']],TABS=TABS_A,PREVCNT={},PREVTAB='new';
   var LASTSTAFF='',ME=null,ROLE='',KUR=null,USERS=null,UL=false,TRIES=0,LOCKT=0,SESSK='hr12-k-sess',ADMV='',ADMPW='',DELARM='',PTS={},KPR=null;
   var ORD={},TAB='new',REF=null,SEEN={},FIRST=true,SOUND=true,AC=null,STAT='';
@@ -389,14 +389,19 @@ body:not([data-role=staff]) #pwb{display:none}
     sfx('tab');msgCheck();
   }
   function setStat(s){STAT=s;$('#dot').className='dot'+(s==='on'?' on':'');$('#dot').title=s;}
+  function accBy(o){var v=view(o);if(!v||v.hide)return '';var ds=o.ds||{},my=v._my;
+    if(my&&my.length){for(var i=0;i<my.length;i++){var e=ds[my[i]];if(e&&e.by&&e.st!=='rejected')return e.by;}return '';}
+    return o.aby||'';}
   function onSnap(s){
-    var d=s&&s.exists?(s.data()||{}):{},nx=d.orders||{},fresh=[],canc=false;DEPS=d.deps||[];MSGS=d.msgs||{};EXPH=(+d.exp>0)?+d.exp:5;
+    var d=s&&s.exists?(s.data()||{}):{},nx=d.orders||{},fresh=[],taken=[],canc=false;DEPS=d.deps||[];MSGS=d.msgs||{};EXPH=(+d.exp>0)?+d.exp:5;
     Object.keys(nx).forEach(function(k){var q=nx[k];if(q&&typeof q==='object'){if(!q.id)q.id=k;if(!q.st)q.st='new';}});
     Object.keys(nx).forEach(function(k){var o=nx[k];if(!SEEN[k]){SEEN[k]=1;if(o.st==='new'&&!FIRST&&Date.now()-o.ts<10*60000&&!view(o).hide)fresh.push(o);}
       else if(o.st==='new'&&ORD[k]&&ORD[k].st!=='new'&&ORD[k].ts!==o.ts&&!view(o).hide)fresh.push(o);
-      if(ORD[k]&&o.st==='cancelled'&&ORD[k].st!=='cancelled'&&!view(o).hide)canc=true;});
+      if(ORD[k]&&o.st==='cancelled'&&ORD[k].st!=='cancelled'&&!view(o).hide)canc=true;
+      if(ORD[k]&&ME&&o.st!=='cancelled'){var a1=accBy(ORD[k]),a2=accBy(o);if(!a1&&a2&&a2!==ME.name)taken.push('\u2705 Order #'+o.no+' ko '+a2+' ne accept kar liya');}});
     ORD=nx;FIRST=false;setStat('on');render();
     if(ME){if(fresh.length){beep('new');announce(fresh);}else if(canc)beep('cancel');
+    if(taken.length){toast(taken.join('  |  '));try{sfx('tab');}catch(e){}}
     try{msgCheck();}catch(e){}}
   }
 
@@ -639,6 +644,6 @@ body:not([data-role=staff]) #pwb{display:none}
 (function(){var last='',ld='',lt='',lv='';setInterval(function(){try{if(!window.AndroidKitchen)return;var c=localStorage.getItem('hr12-dhaba-fbcfg');if(c&&c!==last){last=c;AndroidKitchen.setConfig(c);}var d=localStorage.getItem('hr12-k-dep')||'[]';try{var da=JSON.parse(d)||[],ss=JSON.parse(localStorage.getItem('hr12-k-sess')||'null');if(ss&&ss.u&&da[0]!=='__logout__'){da.push('@@'+(localStorage.getItem('hr12-k-role')==='admin'?'*':ss.u));d=JSON.stringify(da);}}catch(e){}if(d!==ld){ld=d;AndroidKitchen.setDeps(d);}var t=localStorage.getItem('hr12-k-tone')||'t3';if(t!==lt){lt=t;AndroidKitchen.setTone(t);}var v=localStorage.getItem('hr12-k-voice')||'';if(v!==lv){lv=v;var o={};try{o=JSON.parse(v||'{}')||{};}catch(e){}AndroidKitchen.setVoice(o.on!==false);if(AndroidKitchen.setVoiceOpt)AndroidKitchen.setVoiceOpt(o.rate||0.7,o.male!==false);}}catch(e){}},3000);})();
 </script>
 <script>(function(){function f(t){try{var d=new Date(t);return d.toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})+', '+d.toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'});}catch(e){return '';}}
-var kk='hr12-kvseen-21',t;try{t=+localStorage.getItem(kk);if(!t){t=Date.now();localStorage.setItem(kk,String(t));}}catch(e){t=Date.now();}
-var el=document.getElementById('vtag');if(el)el.textContent='Kitchen v21 \u00B7 Update: '+'23 Dec 2026'+' \u00B7 Phone par laga: '+f(t);})();</script>
+var kk='hr12-kvseen-22',t;try{t=+localStorage.getItem(kk);if(!t){t=Date.now();localStorage.setItem(kk,String(t));}}catch(e){t=Date.now();}
+var el=document.getElementById('vtag');if(el)el.textContent='Kitchen v22 \u00B7 Update: '+'23 Dec 2026'+' \u00B7 Phone par laga: '+f(t);})();</script>
 </body></html>
