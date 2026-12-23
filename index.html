@@ -1,7 +1,7 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <script>
 /* Self-update stub: BUILD is this file's version. A newer downloaded copy (Settings > App update) runs instead. */
-var BUILD=435;
+var BUILD=436;
 (function(){
   if(window.__ovr){try{localStorage.removeItem('hr12-ovr-boot');}catch(e){}return;}
   try{
@@ -1287,7 +1287,7 @@ header.brand .zoomctl{justify-content:center}
     <div class="si-extra" id="si-pk" hidden style="display:grid;gap:8px"><input id="si-pm" type="tel" inputmode="numeric" maxlength="10" placeholder="Mobile no." autocomplete="off" aria-label="Mobile" hidden><input id="si-pn" type="text" placeholder="Customer name" autocomplete="off" aria-label="Customer name" hidden><input id="si-pa" type="text" placeholder="Address (saved in this bill only)" autocomplete="off" aria-label="Address"><button type="button" class="btn small primary" id="si-pkok">Set</button></div>
     <div class="si-body"><nav class="si-cats" id="si-cats" aria-label="Sections"></nav><div class="si-grid" id="si-grid"></div></div>
     <div class="si-pay" id="si-old" hidden><label class="si-chk"><input type="checkbox" id="si-ochk" checked><span id="si-ot">Old balance bill me jodein</span></label></div>
-    <div class="si-pay" id="si-kit"><label class="si-chk"><input type="checkbox" id="si-kchk" checked><span>\uD83D\uDC68\u200D\uD83C\uDF73 Order kitchen ko bhejo</span></label><select id="si-kto" aria-label="Kisko bhejna hai" style="margin-left:8px;padding:8px;border:1px solid var(--line);border-radius:10px;font:inherit;max-width:60%"></select></div>
+    <div class="si-pay" id="si-kit"><label class="si-chk"><input type="checkbox" id="si-kchk" checked><span>👨‍🍳 Order kitchen ko bhejo</span></label><select id="si-kto" aria-label="Kisko bhejna hai" style="margin-left:8px;padding:8px;border:1px solid var(--line);border-radius:10px;font:inherit;max-width:60%"></select></div>
     <div class="si-pay" id="si-pay"><label class="si-chk"><input type="checkbox" id="si-rchk"><span>Received</span></label><div class="amt si-amt"><span>&#8377;</span><input id="si-rcv" type="number" inputmode="decimal" min="0" step="1" aria-label="Amount received"></div><button type="button" class="si-m" data-sm="cash" aria-pressed="false">Cash</button><button type="button" class="si-m" data-sm="online" aria-pressed="false">Online</button><button type="button" class="si-m" data-sm="credit" aria-pressed="false">Credit</button></div>
     <div class="si-bar"><div class="tot">Total<b id="si-tot">&#8377;0</b></div><button type="button" class="btn" id="si-det">Details</button><button type="button" class="btn" id="si-kot">KOT</button><button type="button" class="btn primary" id="si-save">Save</button></div>
   </div>
@@ -2872,7 +2872,7 @@ function showSaveErr(m,id){
 /* ---------- Kitchen link (orders go to the Kitchen app; its OK comes back here) ---------- */
 var KCK='hr12-kitchen-v1',KC={on:true},kRef=null,KO={},kQ=[],kSeen=false,KBS='display:block;width:100%;box-sizing:border-box;text-align:center;margin:0 0 8px;padding:13px 10px;font-weight:700';
 try{var _kc=JSON.parse(localStorage.getItem(KCK)||'null');if(_kc&&typeof _kc==='object')KC.on=_kc.on!==false;}catch(e){}
-function kSig(r){return (r.items||[]).map(function(x){return x.name+'|'+(x.portion||'')+'|'+x.qty;}).join(';')+'#'+billOt(r)+'#'+(r.tbl||0)+'#'+(r.mob||'')+'#'+(r.addr||'')+'#'+(r.pay||0)+'#'+(r.rcv||0);}
+function kSig(r){return (r.items||[]).map(function(x){return x.name+'|'+(x.portion||'')+'|'+x.qty;}).join(';')+'#'+billOt(r)+'#'+(r.tbl||0)+'#'+(r.mob||'')+'#'+(r.addr||'')+'#'+(r.pay||0)+'#'+(r.rcv||0)+'#'+(r.kt||'');}
 function kPush(o){
   KO[o.id]=Object.assign({},KO[o.id]||{},o);
   if(!kRef){kQ.push(o);return;}
@@ -2939,8 +2939,12 @@ function kRenameDept(oldN,newN){
   });
 }
 function kPublishDeps(){if(kRef)try{kRef.set({deps:depNames()},{merge:true}).then(null,function(){});}catch(e){}}
-function kToFill(){var el=document.getElementById('si-kto');if(!el)return;var names=depNames();if(S.kto&&names.indexOf(S.kto)<0)names.push(S.kto);
-  el.innerHTML='<option value="">Department ke hisaab se</option>'+names.map(function(n){return '<option value="'+esc(n)+'"'+(n===S.kto?' selected':'')+'>Poora order: '+esc(n)+'</option>';}).join('');el.hidden=S.kit===false;}
+var KST=[];
+function kToFill(){var el=document.getElementById('si-kto');if(!el)return;var dn=depNames(),sn=KST.slice();
+  if(S.kto&&S.kto.slice(0,2)==='s:'&&sn.indexOf(S.kto.slice(2))<0)sn.push(S.kto.slice(2));
+  if(S.kto&&S.kto!=='*'&&S.kto.slice(0,2)!=='s:'&&dn.indexOf(S.kto)<0)dn.push(S.kto);
+  var op=function(v,t){return '<option value="'+esc(v)+'"'+(v===S.kto?' selected':'')+'>'+esc(t)+'</option>';};
+  el.innerHTML=op('','Department ke hisaab se')+op('*','\uD83D\uDCE2 Sabhi ko bhejo')+(sn.length?'<optgroup label="Staff ko poora order">'+sn.map(function(n){return op('s:'+n,'\uD83D\uDC64 '+n);}).join('')+'</optgroup>':'')+(dn.length?'<optgroup label="Department ko poora order">'+dn.map(function(n){return op(n,'Poora order: '+n);}).join('')+'</optgroup>':'');el.hidden=S.kit===false;}
 document.addEventListener('change',function(e){if(!e.target)return;if(e.target.id==='si-kchk'){S.kit=e.target.checked;kToFill();}if(e.target.id==='si-kto')S.kto=e.target.value;});
 setTimeout(function(){try{kToFill();}catch(e){}},1500);
 function kSend(rec,force){
@@ -2948,9 +2952,9 @@ function kSend(rec,force){
   var ex=KO[rec.id],sig=kSig(rec);
   var KNOWN={'new':1,accepted:1,ready:1,rejected:1,done:1};
   if(ex&&ex.sig===sig&&KNOWN[ex.st]&&!force)return;
-  var dm=rec.kt?function(){return rec.kt;}:kDeptMap(),its=rec.items.filter(function(x){return dm(x.name);});
+  var kt=rec.kt||'',whole=kt==='*'||kt.slice(0,2)==='s:',to=kt.slice(0,2)==='s:'?kt.slice(2):'',dm0=kt?function(){return kt;}:kDeptMap(),dm=whole?function(){return '';}:dm0,its=rec.items.filter(function(x){return whole?true:dm0(x.name);});
   if(!its.length){if(ex&&KNOWN[ex.st])kCancel(rec.id);return;} /* no dish has a department: nothing goes to the kitchen */
-  kPush({id:rec.id,no:rec.no,ot:billOt(rec),tbl:rec.tbl||0,name:rec.name||'',items:its.map(function(x){return {n:x.name+(x.portion?' ('+x.portion+')':''),q:x.qty,d:dm(x.name)};}),mob:String(rec.mob||'').replace(/\D/g,'').slice(-10),addr:rec.addr||'',tot:rec.pay||0,dvn:kDv(rec).n,dvm:kDv(rec).m,dvt:kDvText(rec),ts:Date.now(),bts:rec.ts,st:'new',at:0,rt:0,aby:'',ds:(function(){var z={};its.forEach(function(x){z[dm(x.name)]={st:'new',t:0,rr:'',hd:0,by:''};});return z;})(),sig:sig,ed:(ex&&KNOWN[ex.st])?1:0});
+  kPush({id:rec.id,no:rec.no,ot:billOt(rec),tbl:rec.tbl||0,name:rec.name||'',items:its.map(function(x){return {n:x.name+(x.portion?' ('+x.portion+')':''),q:x.qty,d:dm(x.name)};}),to:to,mob:String(rec.mob||'').replace(/\D/g,'').slice(-10),addr:rec.addr||'',tot:rec.pay||0,dvn:kDv(rec).n,dvm:kDv(rec).m,dvt:kDvText(rec),ts:Date.now(),bts:rec.ts,st:'new',at:0,rt:0,aby:'',ds:(function(){var z={};its.forEach(function(x){var dd=dm(x.name);if(dd)z[dd]={st:'new',t:0,rr:'',hd:0,by:''};});return z;})(),sig:sig,ed:(ex&&KNOWN[ex.st])?1:0});
 }
 function kCancel(id){var ex=KO[id];if(ex&&ex.st!=='cancelled'&&ex.st!=='done')kPush({id:id,st:'cancelled',ct:Date.now()});}
 function kDur(ms){var s=Math.max(0,Math.round(ms/1000)),m=Math.floor(s/60);s=s%60;return m>0?m+' min'+(s?' '+s+' sec':''):s+' sec';}
@@ -3032,6 +3036,7 @@ if(window.claude&&window.claude.use)window.claude.use('db').then(function(db){
   if(!db)return;kRef=db.doc('config/kitchen');kPublishDeps();
   kRef.onSnapshot(function(sn){
     var data=sn&&sn.exists?(sn.data()||{}):{},nx=data.orders||{},nm=data.msgs||{};
+    if(Array.isArray(data.staff)){var sj=JSON.stringify(data.staff);if(sj!==JSON.stringify(KST)){KST=data.staff.slice();try{kToFill();}catch(e){}}}
     if(kSeen)Object.keys(nm).forEach(function(k){var a=nm[k],b=KM[k];if(a&&a.ak&&b&&!b.ak){say('\u2714 '+(a.akb||'Kitchen')+' ne message dekha: '+a.txt);kBeep();}});
     var keepM={};Object.keys(KM).forEach(function(k){if(!nm[k]&&KM[k]&&Date.now()-(KM[k].ts||0)<60000)keepM[k]=KM[k];});KM=Object.assign({},nm,keepM);kmRefresh();
     if(kSeen)kNotify(KO,nx);
