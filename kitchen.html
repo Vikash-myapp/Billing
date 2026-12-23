@@ -135,14 +135,20 @@ header h1{min-width:0;white-space:normal;font-size:.95rem;flex:1 1 130px}
 #adm .bx,#ldb .bx{width:100%;max-width:560px;overflow-wrap:anywhere}
 #adm select,#adm input,#ldb select,#ldb input{max-width:100%}
 #ldb .bx>*{max-width:100%}
+body:not([data-role=staff]) #pwb{display:none}
+#pwm{position:fixed;inset:0;z-index:89;background:rgba(0,0,0,.7);overflow:auto;padding:10px;overflow-x:hidden}#pwm[hidden]{display:none}
+#pwm .bx{background:#16222B;border-radius:18px;padding:14px;max-width:520px;width:100%;margin:40px auto 0}
+#pwm input{width:100%;box-sizing:border-box;padding:13px;border-radius:12px;border:1px solid #2E4352;background:#0B1116;color:#fff;font:inherit;margin-top:8px}
+#pwm .pb{width:100%;border:0;border-radius:12px;padding:14px;font:inherit;font-weight:800;margin-top:10px;background:#2E9E5B;color:#fff}
+#pwm .pb.g{background:#24394a}
 </style></head><body>
-<header><h1><span class="dot" id="dot"></span>HR 12 Kitchen</h1><button class="hb" id="snd" type="button">🔔 Awaaz ON</button><button class="hb" id="tnb" type="button">🎵 / 👥</button><button class="hb" id="adb" type="button">👤</button><button class="hb" id="ptb" type="button">🏆</button><button class="hb" id="cfgb" type="button">⚙️</button><button class="hb" id="lgo" type="button">🚪</button><div id="tones" hidden></div></header><div id="depbar" hidden style="padding:6px 12px;background:#1C2A34;color:#9fd8ff;font-weight:700;font-size:.85rem"></div><div id="lock" hidden style="background:#B3261E;color:#fff;padding:10px 12px;font-weight:700;text-align:center">🔇 Awaaz abhi band hai — screen par kahin ek baar dabao (phir order aate hi bajegi)</div>
+<header><h1><span class="dot" id="dot"></span>HR 12 Kitchen</h1><button class="hb" id="snd" type="button">🔔 Awaaz ON</button><button class="hb" id="tnb" type="button">🎵 / 👥</button><button class="hb" id="adb" type="button">👤</button><button class="hb" id="ptb" type="button">🏆</button><button class="hb" id="cfgb" type="button">⚙️</button><button class="hb" id="pwb" type="button">🔑</button><button class="hb" id="lgo" type="button">🚪</button><div id="tones" hidden></div></header><div id="depbar" hidden style="padding:6px 12px;background:#1C2A34;color:#9fd8ff;font-weight:700;font-size:.85rem"></div><div id="lock" hidden style="background:#B3261E;color:#fff;padding:10px 12px;font-weight:700;text-align:center">🔇 Awaaz abhi band hai — screen par kahin ek baar dabao (phir order aate hi bajegi)</div>
 <div id="setup" class="setup" hidden></div>
-<div id="lg" hidden></div><div id="adm" hidden></div><div id="ldb" hidden></div><div id="msgm" hidden></div><div id="flash"></div><div id="toast"></div><div id="rjm" hidden><div class="bx"><b style="font-size:1.1rem">❌ Reject ka karan batao</b><div class="rs" id="rjs"></div><input id="rjt" type="text" placeholder="Ya apna karan likho..." maxlength="80"><div style="display:flex;gap:8px;margin-top:12px"><button type="button" class="btn gr" id="rjx">Wapas</button><button type="button" class="btn no" id="rjok" style="flex:1;background:#E5484D">Reject karo</button></div></div></div><div class="tabs" id="tabs"></div>
+<div id="lg" hidden></div><div id="adm" hidden></div><div id="ldb" hidden></div><div id="pwm" hidden></div><div id="msgm" hidden></div><div id="flash"></div><div id="toast"></div><div id="rjm" hidden><div class="bx"><b style="font-size:1.1rem">❌ Reject ka karan batao</b><div class="rs" id="rjs"></div><input id="rjt" type="text" placeholder="Ya apna karan likho..." maxlength="80"><div style="display:flex;gap:8px;margin-top:12px"><button type="button" class="btn gr" id="rjx">Wapas</button><button type="button" class="btn no" id="rjok" style="flex:1;background:#E5484D">Reject karo</button></div></div></div><div class="tabs" id="tabs"></div>
 <div id="list"></div>
 <script>
 (function(){
-  var KBUILD=18,EXPH=5,NEEDUNL=false,CLR=0,CLRARM=0;try{CLR=+localStorage.getItem('hr12-k-clr')||0;}catch(e){}
+  var KBUILD=19,EXPH=5,NEEDUNL=false,CLR=0,CLRARM=0;try{CLR=+localStorage.getItem('hr12-k-clr')||0;}catch(e){}
   var TABS_A=[['new','🆕','Naye','OK dabao'],['acc','🔥','Ban rahe','Ready karo'],['rdy','✅','Ready','Hide karo'],['all','📋','Sab KOT','sab orders']],TABS_S=[['new','🆕','Naya order','OK dabao'],['acc','🔥','Ban raha','Ready karo'],['rdy','✅','Order ready','Complete karo'],['done','📦','Order complete','ho chuke']],TABS=TABS_A,PREVCNT={},PREVTAB='new';
   var LASTSTAFF='',ME=null,ROLE='',KUR=null,USERS=null,UL=false,TRIES=0,LOCKT=0,SESSK='hr12-k-sess',ADMV='',ADMPW='',DELARM='',PTS={},KPR=null;
   var ORD={},TAB='new',REF=null,SEEN={},FIRST=true,SOUND=true,AC=null,STAT='';
@@ -467,9 +473,25 @@ header h1{min-width:0;white-space:normal;font-size:.95rem;flex:1 1 130px}
     else if(ROLE==='staff')applyCfg(u);
     $('#lg').hidden=true;render();try{msgCheck();}catch(e){}try{resultCheck();}catch(e){}
   }
+  function pwOpen(){
+    var el=$('#pwm');el.innerHTML='<div class="bx"><b style="font-size:1.15rem">🔑 Apna password badlo</b><input id="pw-o" type="password" placeholder="Abhi ka password" autocomplete="off"><input id="pw-n" type="password" placeholder="Naya password (kam se kam 4)" autocomplete="off"><input id="pw-c" type="password" placeholder="Naya password dobara" autocomplete="off"><div id="pw-e" style="color:#ff9c9c;font-weight:700;margin-top:8px" hidden></div><button class="pb" data-pw="ok" type="button">Password badlo</button><button class="pb g" data-pw="close" type="button">Band karo</button></div>';el.hidden=false;
+  }
+  function pwSave(){
+    var u=ME&&USERS&&USERS[ME.name],er=$('#pw-e'),bad=function(t){er.hidden=false;er.textContent=t;};
+    if(!u){bad('Login dobara karo');return;}
+    var o=$('#pw-o').value,n=$('#pw-n').value,c=$('#pw-c').value;
+    if(!o){bad('Abhi ka password likho');return;}
+    if(n.length<4){bad('Naya password kam se kam 4 akshar ka rakho');return;}
+    if(n!==c){bad('Dono naye password same nahi hain');return;}
+    if(n===o){bad('Naya password purane se alag rakho');return;}
+    hashPw(o,u.s).then(function(h){
+      if(h!==u.h){bad('Abhi ka password galat hai');return;}
+      var salt=rndSalt();return hashPw(n,salt).then(function(nh){u.h=nh;u.s=salt;saveUsers();try{localStorage.setItem(SESSK,JSON.stringify({u:ME.name,h:nh}));}catch(e){}$('#pwm').hidden=true;toast('🔑 Password badal gaya');});
+    }).then(null,function(){bad('Nahi hua — dobara try karo');});
+  }
   function logout(){
     ME=null;ROLE='';try{localStorage.removeItem(SESSK);localStorage.setItem('hr12-k-dep','["__logout__"]');}catch(e){}
-    setRoleUi();$('#adm').hidden=true;$('#tones').hidden=true;render();authShow();
+    setRoleUi();$('#adm').hidden=true;$('#tones').hidden=true;$('#pwm').hidden=true;render();authShow();
   }
   function onUsers(sn){
     var d=sn&&sn.exists?(sn.data()||{}):{};USERS=d.users||{};UL=true;
@@ -578,6 +600,8 @@ header h1{min-width:0;white-space:normal;font-size:.95rem;flex:1 1 130px}
     if(e.target.id==='lg-go'){doLogin();return;}if(e.target.id==='lg-mk'){doFirst();return;}
     if(e.target.id==='lgo'){logout();return;}
     if(e.target.id==='ptb'||(e.target.closest&&e.target.closest('#depbar'))){if(ME){var lb=$('#ldb');lb.hidden=!lb.hidden;if(!lb.hidden)drawLdb();}return;}
+    if(e.target.id==='pwb'){if(ME&&ROLE==='staff')pwOpen();return;}
+    var pwc=e.target.closest&&e.target.closest('[data-pw]');if(pwc){if(pwc.getAttribute('data-pw')==='ok')pwSave();else $('#pwm').hidden=true;return;}
     var lbc=e.target.closest&&e.target.closest('[data-lb]');if(lbc){$('#ldb').hidden=true;return;}
     if(e.target.id==='adb'){if(ROLE==='admin'){var ad=$('#adm');ad.hidden=!ad.hidden;if(!ad.hidden)drawAdm();}return;}
     var ua=e.target.closest&&e.target.closest('[data-ua]');if(ua&&ROLE==='admin'){var uak=ua.getAttribute('data-ua'),un=ua.getAttribute('data-n');
