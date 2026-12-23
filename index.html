@@ -1,7 +1,7 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <script>
 /* Self-update stub: BUILD is this file's version. A newer downloaded copy (Settings > App update) runs instead. */
-var BUILD=438;
+var BUILD=439,BDATE="23 Dec 2026";
 (function(){
   if(window.__ovr){try{localStorage.removeItem('hr12-ovr-boot');}catch(e){}return;}
   try{
@@ -765,7 +765,7 @@ header.brand .zoomctl{justify-content:center}
 <div class="wrap" id="appwrap">
   <header class="brand">
     <h1><span class="mark">North Indian HR 12 Dhaba</span></h1>
-    <p>Mob: 9050071223</p>
+    <p>Mob: 9050071223</p><div id="vtag" style="font-size:.78rem;color:var(--muted);margin-top:2px"></div>
     <div class="zoomctl" role="group" aria-label="Page size"><span class="lbl" style="margin:0">Page size</span><button type="button" class="btn small" id="z-out" aria-label="Smaller">A−</button><button type="button" class="btn small" id="z-val" aria-label="Reset size">100%</button><button type="button" class="btn small" id="z-in" aria-label="Larger">A+</button><span style="display:flex;gap:8px;align-items:center;flex-wrap:nowrap"><span class="lbl" style="margin:0 0 0 6px">Animation</span><button type="button" class="btn small primary" id="an-tog">Chalu</button><select id="an-sel" aria-label="Animation style" style="width:auto;min-height:36px;padding:2px 8px;font-size:.9rem"><option value="type">Typewriter</option><option value="slide">Slide</option><option value="zoom">Zoom</option><option value="fade">Fade</option><option value="rise">Rise</option><option value="drop">Drop</option><option value="bounce">Bounce</option><option value="flip">Flip</option><option value="blur">Blur</option><option value="pop">Pop</option><option value="glide">Glide</option><option value="curtain">Curtain</option><option value="spin">Spin</option><option value="swing">Swing</option></select></span></div>
   </header>
   <nav class="nav" aria-label="Sections">
@@ -8310,4 +8310,11 @@ window.__goHome=function(){if(OM)return;CURV='home';try{showView('home');}catch(
   },true);
 })();
 </script>
-</body></html>
+<script>/* Version tag */
+(function(){
+  function f(t){try{var d=new Date(t);return d.toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})+', '+d.toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'});}catch(e){return '';}}
+  var k='hr12-vseen-'+BUILD,t;try{t=+localStorage.getItem(k);if(!t){t=Date.now();localStorage.setItem(k,String(t));}}catch(e){t=Date.now();}
+  var el=document.getElementById('vtag');if(!el)return;
+  el.textContent='Version '+BUILD+' \u00B7 Last update: '+BDATE+' \u00B7 Phone par laga: '+f(t);
+})();
+</script></body></html>
