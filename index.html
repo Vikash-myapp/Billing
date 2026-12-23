@@ -1,7 +1,7 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <script>
 /* Self-update stub: BUILD is this file's version. A newer downloaded copy (Settings > App update) runs instead. */
-var BUILD=441,BDATE="23 Dec 2026";
+var BUILD=442,BDATE="23 Dec 2026";
 (function(){
   if(window.__ovr){try{localStorage.removeItem('hr12-ovr-boot');}catch(e){}return;}
   try{
@@ -2894,16 +2894,48 @@ function depNames(){
   return l;
 }
 function depSave(l){try{localStorage.setItem(DEPK,JSON.stringify(l));}catch(e){}try{kPublishDeps();}catch(e){}}
-var depArm='',depBulk='';
+var depArm='';
+function depCount(n){var c=0;Object.keys(M.dp||{}).forEach(function(k){if(M.dp[k]===n&&!M.del[k])c++;});return c;}
+function depItems(dep,done){
+  if(!dep)return;
+  var rows=[];
+  allCats().forEach(function(c){entriesFor(c).forEach(function(e){rows.push({key:e.key,name:e.name,cat:c.title,cur:(M.dp&&M.dp[e.key])||''});});});
+  var old=document.getElementById('dpi-ov');if(old)old.remove();
+  var ov=document.createElement('div');ov.id='dpi-ov';ov.style.cssText='position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center';
+  function row(r,own){return '<label style="display:flex;gap:10px;align-items:center;padding:9px 4px;border-bottom:1px solid var(--line)" data-nm="'+esc(r.name.toLowerCase())+'"><input type="checkbox" data-k="'+esc(r.key)+'"'+(own?' checked data-own="1"':'')+' style="width:22px;height:22px;flex:none"><span style="flex:1">'+esc(r.name)+'<small style="display:block;color:var(--muted)">'+esc(r.cat)+(r.cur&&!own?' \u00B7 abhi: '+esc(r.cur):'')+'</small></span></label>';}
+  var mine=rows.filter(function(r){return r.cur===dep;}),free=rows.filter(function(r){return !r.cur;}),oth=rows.filter(function(r){return r.cur&&r.cur!==dep;});
+  ov.innerHTML='<div style="background:var(--bg,#fff);color:inherit;width:100%;max-width:560px;max-height:88vh;border-radius:18px 18px 0 0;display:flex;flex-direction:column;padding:14px">'+
+   '<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:1.1rem">\uD83C\uDFF7 '+esc(dep)+' \u2014 items</b><button type="button" class="btn" id="dpi-x">\u2715</button></div>'+
+   '<input id="dpi-q" placeholder="Item dhundo..." style="margin:10px 0;padding:10px;border:1px solid var(--line);border-radius:10px;font:inherit">'+
+   '<div id="dpi-l" style="overflow:auto;flex:1">'+
+   '<details id="dpi-m"><summary style="font-weight:700;padding:8px 0">\u2705 Is department me hain ('+mine.length+') \u2014 dabao dekhne ko</summary>'+(mine.map(function(r){return row(r,true);}).join('')||'<div style="color:var(--muted);padding:6px">Abhi koi nahi</div>')+'</details>'+
+   '<div style="font-weight:700;padding:10px 0 2px">\u2795 Jo kisi department me nahi ('+free.length+') \u2014 tick karo</div>'+(free.map(function(r){return row(r,false);}).join('')||'<div style="color:var(--muted);padding:6px">Sab items kisi na kisi department me hain</div>')+
+   (oth.length?'<details id="dpi-o"><summary style="font-weight:700;padding:12px 0 4px">\u21AA Dusre department me ('+oth.length+') \u2014 yahan le aane ke liye</summary>'+oth.map(function(r){return row(r,false);}).join('')+'</details>':'')+
+   '</div><div id="dpi-m2" style="margin:8px 0;font-size:.88rem;color:var(--muted)"></div>'+
+   '<div style="display:flex;gap:8px"><button type="button" class="btn primary" id="dpi-s" style="flex:1">Save karo</button><button type="button" class="btn" id="dpi-c">Cancel</button></div></div>';
+  document.body.appendChild(ov);
+  function close(){ov.remove();}
+  ov.querySelector('#dpi-x').onclick=close;ov.querySelector('#dpi-c').onclick=close;
+  ov.addEventListener('click',function(e){if(e.target===ov)close();});
+  var q=ov.querySelector('#dpi-q');
+  q.oninput=function(){var t=q.value.trim().toLowerCase();[].forEach.call(ov.querySelectorAll('label[data-nm]'),function(l){l.style.display=!t||l.getAttribute('data-nm').indexOf(t)>=0?'flex':'none';});if(t){[].forEach.call(ov.querySelectorAll('details'),function(d){d.open=true;});}};
+  function cnt(){var a=0,r=0;[].forEach.call(ov.querySelectorAll('input[data-k]'),function(c){var own=c.getAttribute('data-own')==='1';if(c.checked&&!own)a++;if(!c.checked&&own)r++;});ov.querySelector('#dpi-m2').textContent=(a?a+' jodenge':'')+(a&&r?', ':'')+(r?r+' hatenge':'')||'Koi badlav nahi';}
+  ov.addEventListener('change',cnt);cnt();
+  ov.querySelector('#dpi-s').onclick=function(){
+    var a=0,r=0;if(!M.dp)M.dp={};
+    [].forEach.call(ov.querySelectorAll('input[data-k]'),function(c){var k=c.getAttribute('data-k'),own=c.getAttribute('data-own')==='1';if(c.checked&&!own){M.dp[k]=dep;a++;}else if(!c.checked&&own){delete M.dp[k];r++;}});
+    if(a||r)persistMenu();close();try{renderMenu();}catch(e){}
+    if(done)done();var m=document.getElementById('dep-msg');if(m){m.textContent='\u2714 '+dep+': '+a+' item jude'+(r?', '+r+' hate':'');m.style.color='#1a7f37';}
+  };
+}
+
 window.depDraw=function(b){depDraw(b);};
 function depDraw(box){
   var el=box.querySelector('#dep-box');if(!el)return;var l=depNames();
-  el.innerHTML=l.map(function(n,i){return '<div style="display:flex;gap:6px;margin-top:6px;align-items:center"><input type="checkbox" data-dk="'+i+'" style="width:22px;height:22px;flex:none"><input data-dn="'+i+'" value="'+esc(n)+'" maxlength="20" style="flex:1;min-width:0;padding:9px;border:1px solid var(--line);border-radius:10px;font:inherit"><button type="button" class="btn" data-dr="'+i+'">Naam badlo</button><button type="button" class="btn" data-dx="'+i+'">'+(depArm===n?'Pakka?':'\uD83D\uDDD1')+'</button></div>';}).join('')+(l.length?'':'<div style="color:var(--muted);font-size:.85rem;margin-top:6px">Abhi koi department nahi.</div>')+(l.length?'<div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap"><button type="button" class="btn" id="dep-all">\u2611 Sab chuno</button><button type="button" class="btn" id="dep-bdel">\uD83D\uDDD1 Chune hue hatao</button></div>':'')+'<button type="button" class="btn" id="dep-clean" style="margin-top:10px">\uD83E\uDDF9 Jo menu me use nahi ho rahe wo naam hatao</button><div style="display:flex;gap:6px;margin-top:8px"><input id="dep-new" placeholder="Naya department (jaise Tawa, Pizza)" maxlength="20" style="flex:1;min-width:0;padding:9px;border:1px solid var(--line);border-radius:10px;font:inherit"><button type="button" class="btn primary" id="dep-add">+ Jodo</button></div><textarea id="dep-bulk" rows="3" placeholder="Bahut saare ek saath jodo: har naam nayi line me ya comma se alag (jaise Tawa, Pizza, Chinese)" style="width:100%;box-sizing:border-box;margin-top:8px;padding:9px;border:1px solid var(--line);border-radius:10px;font:inherit"></textarea><button type="button" class="btn primary" id="dep-badd" style="margin-top:6px">+ Sab jodo</button><div id="dep-msg" style="margin-top:6px;font-size:.88rem"></div>';
+  el.innerHTML=l.map(function(n,i){return '<div style="display:flex;gap:6px;margin-top:6px;align-items:center;flex-wrap:wrap"><input data-dn="'+i+'" value="'+esc(n)+'" maxlength="20" style="flex:1 1 140px;min-width:0;padding:9px;border:1px solid var(--line);border-radius:10px;font:inherit"><button type="button" class="btn" data-di="'+i+'">\uD83D\uDCCB Items ('+depCount(n)+')</button><button type="button" class="btn" data-dr="'+i+'">Naam badlo</button><button type="button" class="btn" data-dx="'+i+'">'+(depArm===n?'Pakka?':'\uD83D\uDDD1')+'</button></div>';}).join('')+(l.length?'':'<div style="color:var(--muted);font-size:.85rem;margin-top:6px">Abhi koi department nahi.</div>')+'<button type="button" class="btn" id="dep-clean" style="margin-top:10px">\uD83E\uDDF9 Jo menu me use nahi ho rahe wo naam hatao</button><div style="display:flex;gap:6px;margin-top:8px"><input id="dep-new" placeholder="Naya department (jaise Tawa, Pizza)" maxlength="20" style="flex:1;min-width:0;padding:9px;border:1px solid var(--line);border-radius:10px;font:inherit"><button type="button" class="btn primary" id="dep-add">+ Jodo</button></div><div id="dep-msg" style="margin-top:6px;font-size:.88rem"></div>';
   var dm=function(t,bad){var q=el.querySelector('#dep-msg');if(q){q.textContent=t;q.style.color=bad?'#c0392b':'#1a7f37';}};
   el.querySelector('#dep-clean').onclick=function(){var used={};Object.keys(M.dp||{}).forEach(function(k){used[M.dp[k]]=1;});var l2=depNames(),gone=l2.filter(function(n){return !used[n];});if(!gone.length){dm('Sab department menu me use ho rahe hain',1);return;}depSave(l2.filter(function(n){return used[n];}));depDraw(box);var q=box.querySelector('#dep-msg');if(q){q.textContent='\u2714 Hata diye: '+gone.join(', ');q.style.color='#1a7f37';}};
-  var ba=el.querySelector('#dep-all');if(ba)ba.onclick=function(){var cs=[].slice.call(el.querySelectorAll('[data-dk]')),on=cs.some(function(c){return !c.checked;});cs.forEach(function(c){c.checked=on;});ba.textContent=on?'\u2610 Koi nahi':'\u2611 Sab chuno';};
-  var bd=el.querySelector('#dep-bdel');if(bd)bd.onclick=function(){var l2=depNames(),pick=[].slice.call(el.querySelectorAll('[data-dk]')).filter(function(c){return c.checked;}).map(function(c){return l2[+c.getAttribute('data-dk')];});if(!pick.length){dm('Pehle checkbox se naam chuno',1);return;}if(depBulk!==pick.join('|')){depBulk=pick.join('|');bd.textContent='Pakka? '+pick.length+' hatao';setTimeout(function(){if(depBulk===pick.join('|')){depBulk='';if(bd.isConnected)bd.textContent='\uD83D\uDDD1 Chune hue hatao';}},4000);return;}depBulk='';depSave(l2.filter(function(n){return pick.indexOf(n)<0;}));var c=0;if(M.dp)Object.keys(M.dp).forEach(function(k){if(pick.indexOf(M.dp[k])>=0){delete M.dp[k];c++;}});if(c)persistMenu();depDraw(box);var q=box.querySelector('#dep-msg');if(q){q.textContent='\u2714 Hata diye: '+pick.join(', ')+(c?' ('+c+' item ab kitchen ko nahi jayenge)':'');q.style.color='#1a7f37';}};
-  el.querySelector('#dep-badd').onclick=function(){var arr=el.querySelector('#dep-bulk').value.split(/[\n,;]+/).map(function(x){return x.trim().slice(0,20);}).filter(Boolean),l2=depNames(),add=[],dup=[];arr.forEach(function(n){if(l2.indexOf(n)>=0||add.indexOf(n)>=0)dup.push(n);else add.push(n);});if(!add.length){dm(arr.length?'Ye sab pehle se hain':'Naam likho',1);return;}depSave(l2.concat(add));depDraw(box);var q=box.querySelector('#dep-msg');if(q){q.textContent='\u2714 '+add.length+' jode: '+add.join(', ')+(dup.length?' (pehle se the: '+dup.join(', ')+')':'');q.style.color='#1a7f37';}};
+  [].forEach.call(el.querySelectorAll('[data-di]'),function(b){b.onclick=function(){depItems(depNames()[+b.getAttribute('data-di')],function(){depDraw(box);});};});
   el.querySelector('#dep-add').onclick=function(){var v=el.querySelector('#dep-new').value.trim();if(!v){dm('Naam likho',1);return;}var l2=depNames();if(l2.indexOf(v)>=0){dm('Ye department pehle se hai',1);return;}l2.push(v);depSave(l2);depDraw(box);};
   [].forEach.call(el.querySelectorAll('[data-dr]'),function(b){b.onclick=function(){var i=+b.getAttribute('data-dr'),l2=depNames(),o=l2[i],v=el.querySelector('[data-dn="'+i+'"]').value.trim();if(!v){dm('Naam likho',1);return;}if(v===o){dm('Naam wahi hai',1);return;}if(l2.indexOf(v)>=0){dm('Ye naam pehle se hai',1);return;}l2[i]=v;depSave(l2);kRenameDept(o,v);depDraw(box);var q=box.querySelector('#dep-msg');if(q){q.textContent='\u2714 '+o+' \u2192 '+v+' ho gaya (menu aur kitchen dono me)';q.style.color='#1a7f37';}};});
   [].forEach.call(el.querySelectorAll('[data-dx]'),function(b){b.onclick=function(){var i=+b.getAttribute('data-dx'),l2=depNames(),o=l2[i];if(depArm!==o){depArm=o;depDraw(box);setTimeout(function(){if(depArm===o){depArm='';depDraw(box);}},4000);return;}depArm='';l2.splice(i,1);depSave(l2);var c=0;if(M.dp)Object.keys(M.dp).forEach(function(k){if(M.dp[k]===o){delete M.dp[k];c++;}});if(c)persistMenu();depDraw(box);var q=box.querySelector('#dep-msg');if(q){q.textContent=o+' hata diya'+(c?' ('+c+' item ab kitchen ko nahi jayenge)':'');}};});
