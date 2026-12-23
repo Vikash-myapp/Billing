@@ -1,7 +1,7 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <script>
 /* Self-update stub: BUILD is this file's version. A newer downloaded copy (Settings > App update) runs instead. */
-var BUILD=436;
+var BUILD=437;
 (function(){
   if(window.__ovr){try{localStorage.removeItem('hr12-ovr-boot');}catch(e){}return;}
   try{
@@ -3034,9 +3034,10 @@ document.addEventListener('click',function(e){if(e.target&&e.target.id==='h-kmsg
 function kBeep(){try{if(navigator.vibrate)navigator.vibrate([200,100,200]);}catch(e){}}
 if(window.claude&&window.claude.use)window.claude.use('db').then(function(db){
   if(!db)return;kRef=db.doc('config/kitchen');kPublishDeps();
+  try{db.doc('config/kusers').onSnapshot(function(sn){var us=sn&&sn.exists?(sn.data()||{}).users:null;if(!us)return;var nm=Object.keys(us).filter(function(n){return us[n]&&us[n].role==='staff';});if(JSON.stringify(nm)!==JSON.stringify(KST)){KST=nm;try{kToFill();}catch(e){}}},function(){});}catch(e){}
   kRef.onSnapshot(function(sn){
     var data=sn&&sn.exists?(sn.data()||{}):{},nx=data.orders||{},nm=data.msgs||{};
-    if(Array.isArray(data.staff)){var sj=JSON.stringify(data.staff);if(sj!==JSON.stringify(KST)){KST=data.staff.slice();try{kToFill();}catch(e){}}}
+    if(Array.isArray(data.staff)&&!KST.length){KST=data.staff.slice();try{kToFill();}catch(e){}}
     if(kSeen)Object.keys(nm).forEach(function(k){var a=nm[k],b=KM[k];if(a&&a.ak&&b&&!b.ak){say('\u2714 '+(a.akb||'Kitchen')+' ne message dekha: '+a.txt);kBeep();}});
     var keepM={};Object.keys(KM).forEach(function(k){if(!nm[k]&&KM[k]&&Date.now()-(KM[k].ts||0)<60000)keepM[k]=KM[k];});KM=Object.assign({},nm,keepM);kmRefresh();
     if(kSeen)kNotify(KO,nx);
