@@ -142,7 +142,7 @@ header h1{min-width:0;white-space:normal;font-size:.95rem;flex:1 1 130px}
 <div id="list"></div>
 <script>
 (function(){
-  var KBUILD=17,EXPH=5,NEEDUNL=false,CLR=0,CLRARM=0;try{CLR=+localStorage.getItem('hr12-k-clr')||0;}catch(e){}
+  var KBUILD=18,EXPH=5,NEEDUNL=false,CLR=0,CLRARM=0;try{CLR=+localStorage.getItem('hr12-k-clr')||0;}catch(e){}
   var TABS_A=[['new','🆕','Naye','OK dabao'],['acc','🔥','Ban rahe','Ready karo'],['rdy','✅','Ready','Hide karo'],['all','📋','Sab KOT','sab orders']],TABS_S=[['new','🆕','Naya order','OK dabao'],['acc','🔥','Ban raha','Ready karo'],['rdy','✅','Order ready','Complete karo'],['done','📦','Order complete','ho chuke']],TABS=TABS_A,PREVCNT={},PREVTAB='new';
   var LASTSTAFF='',ME=null,ROLE='',KUR=null,USERS=null,UL=false,TRIES=0,LOCKT=0,SESSK='hr12-k-sess',ADMV='',ADMPW='',DELARM='',PTS={},KPR=null;
   var ORD={},TAB='new',REF=null,SEEN={},FIRST=true,SOUND=true,AC=null,STAT='';
@@ -232,10 +232,10 @@ header h1{min-width:0;white-space:normal;font-size:.95rem;flex:1 1 130px}
     try{if(navigator.vibrate)navigator.vibrate([400,150,400,150,400]);}catch(e){}
   }
   function drawTones(){
-    var all=DEPS.slice();Object.keys(ORD).forEach(function(k){involved(ORD[k]).forEach(function(d){if(d&&all.indexOf(d)<0)all.push(d);});});
-    var h='';
+    var all=DEPS.slice();if(!all.length)Object.keys(ORD).forEach(function(k){involved(ORD[k]).forEach(function(d){if(d&&all.indexOf(d)<0)all.push(d);});});
+    var stale=SEL.filter(function(d){return all.indexOf(d)<0;});var h='';
     if(all.length){h+='<b>Mera department</b> (kai chun sakte ho)<button type="button" class="tn'+(SEL.length?'':' on')+'" data-dep="*">'+(SEL.length?'':'✔ ')+'Sab (poora order)</button>';
-      all.forEach(function(d){var on=SEL.indexOf(d)>=0;h+='<button type="button" class="tn'+(on?' on':'')+'" data-dep="'+esc(d)+'">'+(on?'✔ ':'')+esc(d)+'</button>';});h+='<div style="height:14px"></div>';}
+      all.forEach(function(d){var on=SEL.indexOf(d)>=0;h+='<button type="button" class="tn'+(on?' on':'')+'" data-dep="'+esc(d)+'">'+(on?'✔ ':'')+esc(d)+'</button>';});stale.forEach(function(d){h+='<button type="button" class="tn on" data-dep="'+esc(d)+'" style="opacity:.7">✔ '+esc(d)+' ⚠️ purana — dabao hatane ke liye</button>';});h+='<div style="height:14px"></div>';}
     h+='<b>Awaaz settings</b><div class="sub" style="text-align:left;margin:4px 0 8px">Har awaaz alag chuno ya band (mute) karo. ▶ dabakar sun lo.</div>';
     var opts=function(cur){return '<option value="off"'+(cur==='off'?' selected':'')+'>🔇 Band (mute)</option>'+TONES.map(function(t){return '<option value="'+t.id+'"'+(t.id===cur?' selected':'')+'>'+t.n+'</option>';}).join('')+QUICK.map(function(t){return '<option value="'+t.id+'"'+(t.id===cur?' selected':'')+'>'+t.n+'</option>';}).join('');};
     EVS.forEach(function(e){h+='<div class="sr"><div>'+e[1]+'</div><div class="sr2"><select data-ev="'+e[0]+'">'+opts(SND[e[0]])+'</select><button type="button" class="hb" data-pl="'+e[0]+'">▶</button></div></div>';});
