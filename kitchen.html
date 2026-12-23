@@ -148,7 +148,7 @@ body:not([data-role=staff]) #pwb{display:none}
 <div id="list"></div>
 <script>
 (function(){
-  var KBUILD=19,EXPH=5,NEEDUNL=false,CLR=0,CLRARM=0;try{CLR=+localStorage.getItem('hr12-k-clr')||0;}catch(e){}
+  var KBUILD=20,EXPH=5,NEEDUNL=false,CLR=0,CLRARM=0;try{CLR=+localStorage.getItem('hr12-k-clr')||0;}catch(e){}
   var TABS_A=[['new','🆕','Naye','OK dabao'],['acc','🔥','Ban rahe','Ready karo'],['rdy','✅','Ready','Hide karo'],['all','📋','Sab KOT','sab orders']],TABS_S=[['new','🆕','Naya order','OK dabao'],['acc','🔥','Ban raha','Ready karo'],['rdy','✅','Order ready','Complete karo'],['done','📦','Order complete','ho chuke']],TABS=TABS_A,PREVCNT={},PREVTAB='new';
   var LASTSTAFF='',ME=null,ROLE='',KUR=null,USERS=null,UL=false,TRIES=0,LOCKT=0,SESSK='hr12-k-sess',ADMV='',ADMPW='',DELARM='',PTS={},KPR=null;
   var ORD={},TAB='new',REF=null,SEEN={},FIRST=true,SOUND=true,AC=null,STAT='';
@@ -266,7 +266,7 @@ body:not([data-role=staff]) #pwb{display:none}
     if(!o)return o;
     if(o.to&&ROLE==='staff'&&ME&&o.to!==ME.name){var hv=Object.assign({},o);hv.hide=true;return hv;}
     var inv=involved(o);
-    if(!inv.some(function(d){return d;}))return o;            /* no departments: old behaviour */
+    if(!inv.some(function(d){return d;})){if(o.st==='rejected'&&o.hd){var hv2=Object.assign({},o);hv2.st='done';return hv2;}return o;}            /* no departments: old behaviour */
     var my=inv.filter(function(d){return !d||!SEL.length||SEL.indexOf(d)>=0;});
     var v=Object.assign({},o);v.items=(o.items||[]).filter(function(i){return my.indexOf(i.d||'')>=0;});v.hide=!my.length;v._my=my;
     v.others=inv.filter(function(d){return my.indexOf(d)<0;});
@@ -363,7 +363,8 @@ body:not([data-role=staff]) #pwb{display:none}
       if(!live.length){o.st='rejected';m[id].st='rejected';o.xt=now;m[id].xt=now;var rs=inv.map(function(d){return o.ds[d]&&o.ds[d].rr;}).filter(Boolean).join(', ');o.rr=rs;m[id].rr=rs;o.rby=(ME&&ME.name)||SEL.join(', ');m[id].rby=o.rby;}
       var mn=3;live.forEach(function(d){mn=Math.min(mn,RANK[(o.ds[d]&&o.ds[d].st)||'new']);});
       var all=RN[mn];if(live.length&&all!==o.st&&all!=='new'){o.st=all;m[id].st=all;m[id][all==='accepted'?'at':all==='ready'?'rt':'dt']=now;o[all==='accepted'?'at':all==='ready'?'rt':'dt']=now;}
-    }else{if(st==='accepted'&&ME){o.aby=ME.name;m[id].aby=ME.name;}o.st=st;m[id].st=st;m[id][f]=now;o[f]=now;if(st==='rejected'){o.rr=reason||'';m[id].rr=o.rr;o.rby=(ME&&ME.name)||SEL.join(', ');m[id].rby=o.rby;}}
+    }else if(st==='done'&&o.st==='rejected'){o.hd=1;m[id].hd=1;o.dt=now;m[id].dt=now;}
+    else{if(st==='accepted'&&ME){o.aby=ME.name;m[id].aby=ME.name;}o.st=st;m[id].st=st;m[id][f]=now;o[f]=now;if(st==='rejected'){o.rr=reason||'';m[id].rr=o.rr;o.rby=(ME&&ME.name)||SEL.join(', ');m[id].rby=o.rby;}}
     if(st==='accepted')award(id);
     if(st==='ready')toast('⏱ Order #'+o.no+' — '+fmtDur(now-(o.ts||now))+' lage');
     sfx(st==='accepted'?'ok':st==='ready'?'rdy':st==='done'?'hide':'rej');
