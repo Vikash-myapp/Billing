@@ -148,7 +148,7 @@ body:not([data-role=staff]) #pwb{display:none}
 <div id="list"></div>
 <script>
 (function(){
-  var KBUILD=26,KDATE="23 Dec 2026",EXPH=5,NEEDUNL=false,CLR=0,CLRARM=0;try{CLR=+localStorage.getItem('hr12-k-clr')||0;}catch(e){}
+  var KBUILD=27,KDATE="23 Dec 2026",EXPH=5,NEEDUNL=false,CLR=0,CLRARM=0;try{CLR=+localStorage.getItem('hr12-k-clr')||0;}catch(e){}
   var TABS_A=[['new','🆕','Naye','OK dabao'],['acc','🔥','Ban rahe','Ready karo'],['rdy','✅','Ready','Hide karo'],['all','📋','Sab KOT','sab orders']],TABS_S=[['new','🆕','Naya order','OK dabao'],['acc','🔥','Ban raha','Ready karo'],['rdy','✅','Order ready','Complete karo'],['done','📦','Order complete','ho chuke']],TABS=TABS_A,PREVCNT={},PREVTAB='new';
   var LASTSTAFF='',ME=null,ROLE='',KUR=null,USERS=null,UL=false,TRIES=0,LOCKT=0,SESSK='hr12-k-sess',ADMV='',ADMPW='',DELARM='',PTS={},KPR=null;
   var ORD={},TAB='new',REF=null,SEEN={},FIRST=true,SOUND=true,AC=null,STAT='';
@@ -319,6 +319,7 @@ body:not([data-role=staff]) #pwb{display:none}
   function card(o){
     var late=(Date.now()-o.ts)>15*60000&&(o.st==='new'||o.st==='accepted');
     var b='';
+    if(o.pd==='paid')b+='<span class="badge b-ok">💰 Payment mil gaya</span>';else if(o.pd==='part')b+='<span class="badge b-bad">◐ Aadha paid — baaki ₹'+esc(o.pdue)+'</span>';else if(o.pd==='due')b+='<span class="badge">⏳ Payment baaki ₹'+esc(o.pdue)+'</span>';
     if(o.to&&ROLE==='admin')b+='<span class="badge">🎯 Sirf '+esc(o.to)+' ke liye</span>';
     if(isStale(o))b+='<span class="badge b-bad">⌛ Purana order — apne aap hat gaya</span>';
     if(o.ed&&(o.st==='new'))b+='<span class="badge b-ed">✏️ Order badla gaya</span>';
