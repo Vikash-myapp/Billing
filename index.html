@@ -1,7 +1,7 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <script>
 /* Self-update stub: BUILD is this file's version. A newer downloaded copy (Settings > App update) runs instead. */
-var BUILD=457,BDATE="23 Dec 2026";
+var BUILD=458,BDATE="23 Dec 2026";
 (function(){
   if(window.__ovr){try{localStorage.removeItem('hr12-ovr-boot');}catch(e){}return;}
   try{
@@ -3116,7 +3116,7 @@ function kSend(rec,force){
   if(ex&&ex.sig===sig&&KNOWN[ex.st]&&!force)return;
   var kt=rec.kt||'',whole=kt==='*'||kt.slice(0,2)==='s:',to=kt.slice(0,2)==='s:'?kt.slice(2):'',dm0=kt?function(){return kt;}:kDeptMap(),dm=whole?function(){return '';}:dm0,its=rec.items.filter(function(x){return whole?true:dm0(x.name);});
   if(!its.length){if(ex&&KNOWN[ex.st])kCancel(rec.id);return;} /* no dish has a department: nothing goes to the kitchen */
-  kPush({id:rec.id,no:rec.no,ot:billOt(rec),tbl:rec.tbl||0,name:rec.name||'',items:its.map(function(x){return {n:(KHI()?hiOf(x.name):x.name)+(x.portion?' ('+x.portion+')':''),q:x.qty,d:dm(x.name),nt:x.nt||''};}),bn:rec.bn||'',to:to,mob:String(rec.mob||'').replace(/\D/g,'').slice(-10),addr:rec.addr||'',tot:rec.pay||0,dvn:kDv(rec).n,dvm:kDv(rec).m,dvt:kDvText(rec),ts:Date.now(),bts:rec.ts,st:'new',at:0,rt:0,aby:'',ds:(function(){var z={};its.forEach(function(x){var dd=dm(x.name);if(dd)z[dd]={st:'new',t:0,rr:'',hd:0,by:''};});return z;})(),hd:0,sig:sig,pd:kPd(rec).pd,pdue:kPd(rec).pdue,ed:(ex&&KNOWN[ex.st])?1:0});
+  kPush({id:rec.id,no:rec.no,ot:billOt(rec),tbl:rec.tbl||0,name:rec.name||'',items:its.map(function(x){return {n:(KHI()?hiOf(x.name):x.name)+(x.portion?' ('+x.portion+')':''),q:x.qty,d:dm(x.name),nt:x.nt||''};}),bn:rec.bn||'',to:to,mob:String(rec.mob||'').replace(/\D/g,'').slice(-10),addr:rec.addr||'',tot:rec.pay||0,dvn:kDv(rec).n,dvm:kDv(rec).m,dvt:kDvText(rec),ts:Date.now(),bts:rec.ts,st:'new',at:0,rt:0,aby:'',ds:(function(){var z={};its.forEach(function(x){var dd=dm(x.name);if(dd)z[dd]={st:'new',t:0,rr:'',hd:0,by:''};});return z;})(),hd:0,sig:sig,pd:kPd(rec).pd,pdue:kPd(rec).pdue,ed:(ex&&KNOWN[ex.st])?1:0,ch:(ex&&KNOWN[ex.st]&&ex.items&&ex.st!=='cancelled')?{f:ex.items.map(function(x){return x.q+' x '+x.n;}).join(', '),t:its.map(function(x){return x.qty+' x '+x.name+(x.portion?' ('+x.portion+')':'');}).join(', '),at:Date.now()}:null});
 }
 function kCancel(id){var ex=KO[id];if(ex&&ex.st!=='cancelled'&&ex.st!=='done')kPush({id:id,st:'cancelled',ct:Date.now()});}
 function kDur(ms){var s=Math.max(0,Math.round(ms/1000)),m=Math.floor(s/60);s=s%60;return m>0?m+' min'+(s?' '+s+' sec':''):s+' sec';}
