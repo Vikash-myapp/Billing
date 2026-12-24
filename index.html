@@ -1,7 +1,7 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <script>
 /* Self-update stub: BUILD is this file's version. A newer downloaded copy (Settings > App update) runs instead. */
-var BUILD=458,BDATE="23 Dec 2026";
+var BUILD=459,BDATE="23 Dec 2026";
 (function(){
   if(window.__ovr){try{localStorage.removeItem('hr12-ovr-boot');}catch(e){}return;}
   try{
@@ -3041,15 +3041,17 @@ function kPublishDeps(){if(kRef)try{kRef.set({deps:depNames()},{merge:true}).the
 var KST=[],KAD=[];
 /* ===== Points: delivery / table service / fast bonus / head cook (billing side) ===== */
 var KP={cfg:{},extra:{}},kPtsRef=null;
-function ptCfg(){var c=KP.cfg||{};function n(v,d){v=parseFloat(v);return isNaN(v)?d:v;}return {per:n(c.per,1),dl:n(c.dl,3),tb:n(c.tb,1),fast:n(c.fast,1),fm:n(c.fm,10),hp:n(c.hp,1),head:c.head||''};}
+function ptCfg(){var c=KP.cfg||{};function n(v,d){v=parseFloat(v);return isNaN(v)?d:v;}return {per:n(c.per,1),dl:n(c.dl,3),tb:n(c.tb,1),fast:n(c.fast,1),fm:n(c.fm,10),hp:n(c.hp,1),head:c.head||'',since:n(c.since,0)};}
 function ptMk(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2);}
 function ptStaff(n){n=String(n||'').trim().toLowerCase();if(!n)return '';var L=KST.concat(KAD);for(var i=0;i<L.length;i++)if(String(L[i]).toLowerCase()===n)return L[i];return '';}
 function ptScan(){
   if(!kPtsRef||!KP.loaded||!KST.length||PT_BUSY)return;
   var cfg=ptCfg(),now=Date.now(),W=3*864e5,add={},ch=[],ko=[];
+  if(!cfg.since){KP.cfg=Object.assign({},KP.cfg,{since:now});try{kPtsRef.set({cfg:{since:now}},{merge:true}).then(null,function(){});}catch(e){}return;}
+  var SN=cfg.since;
   function give(n,p){if(!n||!(p>0))return;add[n]=(add[n]||0)+p;}
   (D.bills||[]).forEach(function(b){
-    if(b.pt||b.canc||b.d==='opening'||!(b.ts>now-W)||!(b.pay>0))return;
+    if(b.pt||b.canc||b.d==='opening'||!(b.ts>now-W)||b.ts<SN||!(b.pay>0))return;
     if(!(b.hid||billDue(b)<=0.004))return;
     var nm='',p=0,ot=billOt(b);
     if(ot==='delivery'){var dv=null;try{dv=dlvOf(b);}catch(e){}nm=ptStaff(dv&&dv.n);p=cfg.dl;}
@@ -3058,7 +3060,7 @@ function ptScan(){
   });
   var seen=[];try{seen=JSON.parse(localStorage.getItem('hr12-pt-ko')||'[]')||[];}catch(e){}
   Object.keys(KO||{}).forEach(function(id){
-    var o=KO[id];if(!o||(o.st!=='ready'&&o.st!=='done')||!o.rt||!(o.rt>now-W)||seen.indexOf(id)>=0)return;
+    var o=KO[id];if(!o||(o.st!=='ready'&&o.st!=='done')||!o.rt||!(o.rt>now-W)||o.rt<SN||seen.indexOf(id)>=0)return;
     var who={};if(o.aby)who[o.aby]=1;Object.keys(o.ds||{}).forEach(function(d){var e=o.ds[d];if(e&&e.by&&(e.st==='ready'||e.st==='done'))who[e.by]=1;});
     if(cfg.fast>0&&o.ts&&(o.rt-o.ts)<=cfg.fm*60000)Object.keys(who).forEach(function(w){give(ptStaff(w),cfg.fast);});
     if(cfg.hp>0&&cfg.head)give(ptStaff(cfg.head),cfg.hp);
@@ -3085,7 +3087,16 @@ function ptBox(){
    +num('pt-per','Banane par (har accept)',c.per)+num('pt-fast','Jaldi ready ka bonus',c.fast)+num('pt-fm','Jaldi = kitne minute me',c.fm)+num('pt-dl','Delivery par',c.dl)+num('pt-tb','Table service par',c.tb)
    +'<label style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin:6px 0">Head cook<select id="pt-head" style="max-width:55%;padding:8px;border:1px solid var(--line);border-radius:10px;font:inherit"><option value="">\u2014 koi nahi \u2014</option>'+KAD.concat(KST).concat(c.head&&KST.indexOf(c.head)<0&&KAD.indexOf(c.head)<0?[c.head]:[]).map(function(n){return '<option value="'+esc(n)+'"'+(n===c.head?' selected':'')+'>'+esc(n)+'</option>';}).join('')+'</select></label>'
    +num('pt-hp','Head cook ko har ready order par',c.hp)
-   +'<button type="button" class="btn primary" id="pt-save" style="margin-top:8px">Save karo</button><div id="pt-msg" style="margin-top:6px;font-size:.88rem"></div>';
+   +'<button type="button" class="btn primary" id="pt-save" style="margin-top:8px">Save karo</button><div id="pt-msg" style="margin-top:6px;font-size:.88rem"></div>'
+  +'<div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--line)"><b>\uD83D\uDEE0 Points sudharo</b><div style="display:flex;gap:6px;margin:6px 0"><select id="pt-ad-n" style="flex:1;padding:8px;border:1px solid var(--line);border-radius:10px;font:inherit">'+KAD.concat(KST).map(function(n){return '<option value="'+esc(n)+'">'+esc(n)+'</option>';}).join('')+'</select><input id="pt-ad-v" type="number" inputmode="decimal" placeholder="+5 ya -10" style="width:100px;padding:8px;border:1px solid var(--line);border-radius:10px;font:inherit"></div><button type="button" class="btn small" id="pt-ad">Jodo / ghatao</button> <button type="button" class="btn small" id="pt-rs">Billing wale points zero karo (aaj se naya)</button><div id="pt-ad-m" style="margin-top:6px;font-size:.85rem"></div></div>';
+  box.querySelector('#pt-ad').onclick=function(){var nm=box.querySelector('#pt-ad-n').value,v=parseFloat(box.querySelector('#pt-ad-v').value),mm=box.querySelector('#pt-ad-m');
+    if(!kPtsRef||!nm||isNaN(v)||!v){mm.textContent='Naam aur number (+/-) daalo.';mm.style.color='#c0392b';return;}
+    var m=ptMk(),cur=(KP.extra&&KP.extra[m])||{},nv=r2((+cur[nm]||0)+v),pl={extra:{}};pl.extra[m]={};pl.extra[m][nm]=nv;KP.extra=KP.extra||{};KP.extra[m]=Object.assign({},cur,pl.extra[m]);
+    try{kPtsRef.set(pl,{merge:true}).then(null,function(){});}catch(e){}mm.textContent='\u2714 '+nm+': '+(v>0?'+':'')+v+' point';mm.style.color='#1a7f37';box.querySelector('#pt-ad-v').value='';};
+  box.querySelector('#pt-rs').onclick=function(){var mm=box.querySelector('#pt-ad-m');if(!kPtsRef)return;
+    if(!confirm('Billing se mile (delivery / table / jaldi / head cook) saare points is mahine ke zero ho jayenge. Kitchen me accept ke points nahi hatenge. Aage se sirf naye orders ke points judenge. Pakka?'))return;
+    var m=ptMk(),cur=(KP.extra&&KP.extra[m])||{},z={},pl={extra:{},cfg:{since:Date.now()}};Object.keys(cur).forEach(function(n){z[n]=0;});pl.extra[m]=z;KP.extra=KP.extra||{};KP.extra[m]=z;KP.cfg=Object.assign({},KP.cfg,pl.cfg);
+    try{kPtsRef.set(pl,{merge:true}).then(null,function(){});}catch(e){}mm.textContent='\u2714 Zero ho gaya. Ab se naya hisaab.';mm.style.color='#1a7f37';};
   box.querySelector('#pt-save').onclick=function(){
     var g=function(i){return parseFloat(box.querySelector('#'+i).value)||0;},msg=box.querySelector('#pt-msg');
     if(!kPtsRef){msg.textContent='Kitchen sync chalu nahi hai.';msg.style.color='#c0392b';return;}
