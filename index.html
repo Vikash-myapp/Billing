@@ -1,7 +1,7 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <script>
 /* Self-update stub: BUILD is this file's version. A newer downloaded copy (Settings > App update) runs instead. */
-var BUILD=446,BDATE="23 Dec 2026";
+var BUILD=447,BDATE="23 Dec 2026";
 (function(){
   if(window.__ovr){try{localStorage.removeItem('hr12-ovr-boot');}catch(e){}return;}
   try{
@@ -2522,6 +2522,47 @@ function askSend(msg,fn,fn2,lab2){
   d.querySelector('#as-y').onclick=function(){d.remove();fn();};
   if(fn2){var b2=d.querySelector('#as-2');b2.textContent=lab2||'Send';b2.onclick=function(){d.remove();fn2();};}
 }
+function otPop(bid){
+  var b=getRec('bills',bid);if(!b)return;
+  var old=document.getElementById('otpop');if(old)old.remove();
+  var cur=b.ot==='table'?'table':(b.ot==='delivery'||(!b.ot&&(b.cust||b.addr)))?'delivery':'walk',pick=cur,tb=b.tbl||0,tmp={n:b.name||'',m:b.mob||'',a:b.addr||''};
+  var d=document.createElement('div');d.id='otpop';d.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center';
+  var IS='width:100%;box-sizing:border-box;padding:10px;margin:6px 0';
+  function grab(){var n=d.querySelector('#ot-n');if(n){tmp.n=n.value;tmp.m=d.querySelector('#ot-m').value;tmp.a=d.querySelector('#ot-a').value;}}
+  function draw(){
+    var tbs='';for(var i=1;i<=7;i++)tbs+='<button type="button" class="btn small'+(tb===i?' primary':'')+'" data-t="'+i+'" style="margin:3px">Table '+i+'</button>';
+    d.innerHTML='<div style="background:var(--card,#fff);color:var(--text,#222);border-radius:18px 18px 0 0;padding:16px;width:100%;max-width:480px;max-height:92vh;overflow:auto">'
+     +'<div style="display:flex;justify-content:space-between;align-items:center"><b>Order type \u2014 Bill #'+esc(b.no)+'</b><button type="button" class="btn small" data-o="x">Close</button></div>'
+     +'<div style="display:flex;gap:6px;margin:12px 0">'+[['table','Table'],['delivery','Delivery'],['walk','Walk-in']].map(function(x){return '<button type="button" class="btn'+(pick===x[0]?' primary':'')+'" data-o="'+x[0]+'" style="flex:1">'+x[1]+(cur===x[0]?' (abhi)':'')+'</button>';}).join('')+'</div>'
+     +(pick==='table'?'<div>'+tbs+'</div>':'')
+     +(pick==='delivery'?'<input id="ot-n" placeholder="Customer naam" value="'+esc(tmp.n)+'" style="'+IS+'"><input id="ot-m" type="tel" inputmode="numeric" placeholder="Mobile (10 digit)" value="'+esc(tmp.m)+'" style="'+IS+'"><input id="ot-a" placeholder="Address" value="'+esc(tmp.a)+'" style="'+IS+'">':'')
+     +'<div id="ot-e" class="err" hidden style="margin-top:6px"></div>'
+     +'<button type="button" class="btn primary" data-o="save" style="width:100%;margin-top:12px">Save karo</button></div>';
+  }
+  draw();document.body.appendChild(d);
+  d.addEventListener('input',function(e){if(e.target.type==='tel')e.target.value=e.target.value.replace(/\D/g,'').slice(-10);});
+  d.addEventListener('click',function(e){
+    if(e.target===d){d.remove();return;}
+    var t=e.target.closest('[data-t]');if(t){grab();tb=parseInt(t.getAttribute('data-t'),10);draw();return;}
+    var o=e.target.closest('[data-o]');if(!o)return;var k=o.getAttribute('data-o');
+    if(k==='x'){d.remove();return;}
+    if(k==='table'||k==='delivery'||k==='walk'){grab();pick=k;draw();return;}
+    if(k==='save'){
+      grab();
+      var er=function(m){var x=d.querySelector('#ot-e');x.hidden=!m;x.textContent=m||'';};
+      if(pick==='table'&&!tb){er('Table number chuno (1 se 7).');return;}
+      if(pick==='delivery'&&tmp.m&&tmp.m.length!==10){er('Mobile 10 digit ka hona chahiye.');return;}
+      var nb=clean(getRec('bills',bid)||b);
+      nb.ot=pick;nb.tbl=pick==='table'?tb:0;
+      if(pick==='delivery'){nb.name=tmp.n.trim();nb.mob=tmp.m||'';nb.addr=tmp.a.trim();try{if(!nb.cust&&(nb.name||nb.mob)){var uc=upsertCust(nb.name,nb.mob,nb.addr);if(uc)nb.cust=uc.id;}}catch(x){}}
+      else if(pick==='walk')nb.addr='';
+      put('bills',nb);
+      try{if(kRef){var m={};m[bid]={ot:billOt(nb),tbl:nb.tbl||0};kRef.set({orders:m},{merge:true}).then(null,function(){});}}catch(x){}
+      d.remove();try{renderAll();}catch(x){}
+      say('Order type badal gaya: '+(pick==='table'?'Table '+tb:pick==='delivery'?'Delivery':'Walk-in'));
+    }
+  });
+}
 function custPop(bid){
   var b=getRec('bills',bid);if(!b||!b.cust)return;var c=getRec('custs',b.cust);if(!c)return;
   var old=document.getElementById('cpop');if(old)old.remove();
@@ -3428,7 +3469,7 @@ function homeRow(b){
     return '<li data-bid="'+id+'" class="hbill'+(isPart(b,bal)?' part':(bal>0?' due':''))+(b.rdy?' rdy':'')+(HM.open[b.id]?' open':'')+'"><div class="hr"><span class="hname">'+esc(who)+'</span><span class="hmeta">'+otTag(b)+' #'+esc(b.no)+' | '+shortDate(b.ts)+(b.rdy?' <span class="rdytag">\u2713 Ready</span>':'')+kChip(b)+'</span></div>'+
       '<div class="hr"><span class="hsale">Sale: '+money(b.pay)+'</span><span class="hin">Money in: '+money(billIn(b))+'</span></div>'+((b.items&&b.items.length)?'<div class="hitems" style="margin:6px 0 2px;padding:6px 8px;border-radius:8px;background:rgba(0,0,0,.05);font-size:.85rem;line-height:1.45">'+b.items.map(function(x){return '<div style="display:flex;justify-content:space-between;gap:8px"><span>'+esc(x.qty+' x '+x.name+(x.portion?' ('+x.portion+')':''))+'</span><span>'+money(r2((x.rate||0)*(x.qty||0)))+'</span></div>';}).join('')+'</div>':'')+((b.disc>0||b.sv>0)?'<div class="hr"><small>'+(b.sv>0?'Service +'+money(b.sv):'')+(b.sv>0&&b.disc>0?' \u00B7 ':'')+(b.disc>0?'Discount \u2212'+money(b.disc):'')+'</small></div>':'')+(bal>0?'<div class="hr"><span class="hbal">Balance: '+money(bal)+'</span></div>':'')+(function(){var od=b.cust?Math.max(r2(custBal(b.cust)-billDue(b)),0):0;return od>0?'<div class="hr"><span class="hbal" style="color:#B26A00">Purana baaki: '+money(od)+'</span><span class="hmeta"><b>Total: '+money(Math.max(bal,0)+od)+'</b></span></div>':'';})()+
       '<div class="hbtn">'+act+'</div>'+recvForm(b,bal)+
-      '<div class="mini">'+(!b.canc?'<button type="button" class="btn small primary" data-act="msg" data-id="'+id+'">\uD83D\uDCE8 Welcome / Msg</button>':'')+(/^\d{10}$/.test(String(b.mob||'').replace(/\D/g,'').slice(-10))&&!b.canc?'<button type="button" class="btn small primary" data-act="ready" data-id="'+id+'">'+(b.rdy?'Ready \u2713 \u00B7 dobara bhejo':'Order Ready')+'</button>'+(b.rdy?'<button type="button" class="btn small" data-act="unready" data-id="'+id+'">Ready hatao</button>':'')+(!b.rdy?'<button type="button" class="btn small" data-act="late" data-id="'+id+'">Late</button>':''):'')+(/^\d{10}$/.test(String(b.mob||'').replace(/\D/g,'').slice(-10))?'<a class="btn small" style="text-decoration:none" href="tel:+91'+String(b.mob).replace(/\D/g,'').slice(-10)+'" aria-label="Call customer">Call</a>':'')+(bal>0&&b.cust&&!b.hid?'<button type="button" class="btn small" data-act="credit" data-id="'+id+'">Credit</button>':'')+(b.hid?'<button type="button" class="btn small" data-act="unhide" data-id="'+id+'">Unhide</button>':'')+(b.cust&&getRec('custs',b.cust)&&b.d!=='opening'?'<button type="button" class="btn small" data-act="cledger" data-id="'+id+'">Customer ledger</button><button type="button" class="btn small" data-act="cedit" data-id="'+id+'">Customer details badlo</button>':'')+'<button type="button" class="btn small" data-act="cancelord" data-id="'+id+'">Cancel order</button><button type="button" class="btn small" data-act="delbill" data-id="'+id+'">Delete</button></div></li>';
+      '<div class="mini">'+(!b.canc?'<button type="button" class="btn small primary" data-act="msg" data-id="'+id+'">\uD83D\uDCE8 Welcome / Msg</button>':'')+(/^\d{10}$/.test(String(b.mob||'').replace(/\D/g,'').slice(-10))&&!b.canc?'<button type="button" class="btn small primary" data-act="ready" data-id="'+id+'">'+(b.rdy?'Ready \u2713 \u00B7 dobara bhejo':'Order Ready')+'</button>'+(b.rdy?'<button type="button" class="btn small" data-act="unready" data-id="'+id+'">Ready hatao</button>':'')+(!b.rdy?'<button type="button" class="btn small" data-act="late" data-id="'+id+'">Late</button>':''):'')+(/^\d{10}$/.test(String(b.mob||'').replace(/\D/g,'').slice(-10))?'<a class="btn small" style="text-decoration:none" href="tel:+91'+String(b.mob).replace(/\D/g,'').slice(-10)+'" aria-label="Call customer">Call</a>':'')+(bal>0&&b.cust&&!b.hid?'<button type="button" class="btn small" data-act="credit" data-id="'+id+'">Credit</button>':'')+(b.hid?'<button type="button" class="btn small" data-act="unhide" data-id="'+id+'">Unhide</button>':'')+(!b.canc&&b.d!=='opening'?'<button type="button" class="btn small" data-act="otchg" data-id="'+id+'">\uD83D\uDD01 Order type badlo</button>':'')+(b.cust&&getRec('custs',b.cust)&&b.d!=='opening'?'<button type="button" class="btn small" data-act="cledger" data-id="'+id+'">Customer ledger</button><button type="button" class="btn small" data-act="cedit" data-id="'+id+'">Customer details badlo</button>':'')+'<button type="button" class="btn small" data-act="cancelord" data-id="'+id+'">Cancel order</button><button type="button" class="btn small" data-act="delbill" data-id="'+id+'">Delete</button></div></li>';
 }
 var TB={f:0,sel:0};
 function renderTable(){
@@ -4084,6 +4125,7 @@ function onAct(e){
   else if(act==='msg'){bSheet(id);}
   else if(act==='cledger'){var cb2=getRec('bills',id);if(cb2&&cb2.cust)custOpenLedger(cb2.cust);}
   else if(act==='cedit'){custPop(id);}
+  else if(act==='otchg'){otPop(id);}
   else if(act==='ready'){
     var rb=getRec('bills',id);if(rb){var rm=String(rb.mob||'').replace(/\D/g,'').slice(-10);READYTXT=readyText(rb);LASTBILL=rb;
       var rn=JSON.parse(JSON.stringify(rb));rn.rdy=Date.now();put('bills',rn);renderHome();
