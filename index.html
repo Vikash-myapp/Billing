@@ -1,7 +1,7 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <script>
 /* Self-update stub: BUILD is this file's version. A newer downloaded copy (Settings > App update) runs instead. */
-var BUILD=448,BDATE="23 Dec 2026";
+var BUILD=450,BDATE="23 Dec 2026";
 (function(){
   if(window.__ovr){try{localStorage.removeItem('hr12-ovr-boot');}catch(e){}return;}
   try{
@@ -1288,7 +1288,7 @@ header.brand .zoomctl{justify-content:center}
     <div class="si-extra" id="si-pk" hidden style="display:grid;gap:8px"><input id="si-pm" type="tel" inputmode="numeric" maxlength="10" placeholder="Mobile no." autocomplete="off" aria-label="Mobile" hidden><input id="si-pn" type="text" placeholder="Customer name" autocomplete="off" aria-label="Customer name" hidden><input id="si-pa" type="text" placeholder="Address (saved in this bill only)" autocomplete="off" aria-label="Address"><button type="button" class="btn small primary" id="si-pkok">Set</button></div>
     <div class="si-body"><nav class="si-cats" id="si-cats" aria-label="Sections"></nav><div class="si-grid" id="si-grid"></div></div>
     <div class="si-pay" id="si-old" hidden><label class="si-chk"><input type="checkbox" id="si-ochk" checked><span id="si-ot">Old balance bill me jodein</span></label></div>
-    <div class="si-pay" id="si-kit"><button type="button" class="btn small" id="si-bn" style="margin-right:8px;white-space:nowrap;flex:none">📝 Bill note</button><label class="si-chk"><input type="checkbox" id="si-kchk" checked><span>👨‍🍳 Order kitchen ko bhejo</span></label><select id="si-kto" aria-label="Kisko bhejna hai" style="margin-left:8px;padding:8px;border:1px solid var(--line);border-radius:10px;font:inherit;max-width:60%"></select></div>
+    <div class="si-pay" id="si-kit" style="flex-wrap:wrap;row-gap:6px"><button type="button" class="btn small" id="si-bn" style="margin-right:8px;white-space:nowrap;flex:none">📝 Bill note</button><button type="button" class="btn small" id="si-hi" style="margin-right:8px;white-space:nowrap;flex:none" aria-pressed="false"></button><label class="si-chk"><input type="checkbox" id="si-kchk" checked><span>👨‍🍳 Order kitchen ko bhejo</span></label><select id="si-kto" aria-label="Kisko bhejna hai" style="margin-left:8px;padding:8px;border:1px solid var(--line);border-radius:10px;font:inherit;max-width:60%"></select></div>
     <div class="si-pay" id="si-pay"><label class="si-chk"><input type="checkbox" id="si-rchk"><span>Received</span></label><div class="amt si-amt"><span>&#8377;</span><input id="si-rcv" type="number" inputmode="decimal" min="0" step="1" aria-label="Amount received"></div><button type="button" class="si-m" data-sm="cash" aria-pressed="false">Cash</button><button type="button" class="si-m" data-sm="online" aria-pressed="false">Online</button><button type="button" class="si-m" data-sm="credit" aria-pressed="false">Credit</button></div>
     <div class="si-bar"><div class="tot">Total<b id="si-tot">&#8377;0</b></div><button type="button" class="btn" id="si-det">Details</button><button type="button" class="btn" id="si-kot">KOT</button><button type="button" class="btn primary" id="si-save">Save</button></div>
   </div>
@@ -2920,7 +2920,7 @@ function showSaveErr(m,id){
 /* ---------- Kitchen link (orders go to the Kitchen app; its OK comes back here) ---------- */
 var KCK='hr12-kitchen-v1',KC={on:true},kRef=null,KO={},kQ=[],kSeen=false,KBS='display:block;width:100%;box-sizing:border-box;text-align:center;margin:0 0 8px;padding:13px 10px;font-weight:700';
 try{var _kc=JSON.parse(localStorage.getItem(KCK)||'null');if(_kc&&typeof _kc==='object')KC.on=_kc.on!==false;}catch(e){}
-function kSig(r){return (r.items||[]).map(function(x){return x.name+'|'+(x.portion||'')+'|'+x.qty+'|'+(x.nt||'');}).join(';')+'#'+(r.bn||'')+'#'+billOt(r)+'#'+(r.tbl||0)+'#'+(r.mob||'')+'#'+(r.addr||'')+'#'+(r.pay||0)+'#'+(r.rcv||0)+'#'+(r.kt||'');}
+function kSig(r){return (r.items||[]).map(function(x){return x.name+'|'+(x.portion||'')+'|'+x.qty+'|'+(x.nt||'');}).join(';')+'#'+(r.bn||'')+(KHI()?'#hi':'')+'#'+billOt(r)+'#'+(r.tbl||0)+'#'+(r.mob||'')+'#'+(r.addr||'')+'#'+(r.pay||0)+'#'+(r.rcv||0)+'#'+(r.kt||'');}
 function kPush(o){
   KO[o.id]=Object.assign({},KO[o.id]||{},o);
   if(!kRef){kQ.push(o);return;}
@@ -3040,6 +3040,13 @@ function kToFill(){var el=document.getElementById('si-kto');if(!el)return;var dn
   el.innerHTML=op('','Department ke hisaab se')+op('*','\uD83D\uDCE2 Sabhi ko bhejo')+(sn.length?'<optgroup label="Staff ko poora order">'+sn.map(function(n){return op('s:'+n,'\uD83D\uDC64 '+n);}).join('')+'</optgroup>':'')+(dn.length?'<optgroup label="Department ko poora order">'+dn.map(function(n){return op(n,'Poora order: '+n);}).join('')+'</optgroup>':'');el.hidden=S.kit===false;}
 document.addEventListener('change',function(e){if(!e.target)return;if(e.target.id==='si-kchk'){S.kit=e.target.checked;kToFill();}if(e.target.id==='si-kto')S.kto=e.target.value;});
 setTimeout(function(){try{kToFill();}catch(e){}},1500);
+
+function KHI(){try{return localStorage.getItem('hr12-khi')==='1';}catch(e){return false;}}
+function hiOf(name){
+  var mp={};try{allCats().forEach(function(c){entriesFor(c).forEach(function(e){if(e.hi)mp[String(e.name).toLowerCase()]=e.hi;});});}catch(e){}
+  return mp[String(name).toLowerCase()]||name;
+}
+function siHi(){var b=$('#si-hi');if(b){var on=KHI();b.textContent=on?'\u0939\u093F\u0902\u0926\u0940 KOT \u2713':'\u0939\u093F\u0902\u0926\u0940 KOT';b.setAttribute('aria-pressed',String(on));if(on)b.classList.add('primary');else b.classList.remove('primary');}}
 function kSend(rec,force){
   if(!KC.on||!rec||rec.canc||rec.d==='opening'||!rec.items||!rec.items.length)return;
   var ex=KO[rec.id],sig=kSig(rec);
@@ -3047,7 +3054,7 @@ function kSend(rec,force){
   if(ex&&ex.sig===sig&&KNOWN[ex.st]&&!force)return;
   var kt=rec.kt||'',whole=kt==='*'||kt.slice(0,2)==='s:',to=kt.slice(0,2)==='s:'?kt.slice(2):'',dm0=kt?function(){return kt;}:kDeptMap(),dm=whole?function(){return '';}:dm0,its=rec.items.filter(function(x){return whole?true:dm0(x.name);});
   if(!its.length){if(ex&&KNOWN[ex.st])kCancel(rec.id);return;} /* no dish has a department: nothing goes to the kitchen */
-  kPush({id:rec.id,no:rec.no,ot:billOt(rec),tbl:rec.tbl||0,name:rec.name||'',items:its.map(function(x){return {n:x.name+(x.portion?' ('+x.portion+')':''),q:x.qty,d:dm(x.name),nt:x.nt||''};}),bn:rec.bn||'',to:to,mob:String(rec.mob||'').replace(/\D/g,'').slice(-10),addr:rec.addr||'',tot:rec.pay||0,dvn:kDv(rec).n,dvm:kDv(rec).m,dvt:kDvText(rec),ts:Date.now(),bts:rec.ts,st:'new',at:0,rt:0,aby:'',ds:(function(){var z={};its.forEach(function(x){var dd=dm(x.name);if(dd)z[dd]={st:'new',t:0,rr:'',hd:0,by:''};});return z;})(),hd:0,sig:sig,ed:(ex&&KNOWN[ex.st])?1:0});
+  kPush({id:rec.id,no:rec.no,ot:billOt(rec),tbl:rec.tbl||0,name:rec.name||'',items:its.map(function(x){return {n:(KHI()?hiOf(x.name):x.name)+(x.portion?' ('+x.portion+')':''),q:x.qty,d:dm(x.name),nt:x.nt||''};}),bn:rec.bn||'',to:to,mob:String(rec.mob||'').replace(/\D/g,'').slice(-10),addr:rec.addr||'',tot:rec.pay||0,dvn:kDv(rec).n,dvm:kDv(rec).m,dvt:kDvText(rec),ts:Date.now(),bts:rec.ts,st:'new',at:0,rt:0,aby:'',ds:(function(){var z={};its.forEach(function(x){var dd=dm(x.name);if(dd)z[dd]={st:'new',t:0,rr:'',hd:0,by:''};});return z;})(),hd:0,sig:sig,ed:(ex&&KNOWN[ex.st])?1:0});
 }
 function kCancel(id){var ex=KO[id];if(ex&&ex.st!=='cancelled'&&ex.st!=='done')kPush({id:id,st:'cancelled',ct:Date.now()});}
 function kDur(ms){var s=Math.max(0,Math.round(ms/1000)),m=Math.floor(s/60);s=s%60;return m>0?m+' min'+(s?' '+s+' sec':''):s+' sec';}
@@ -4967,7 +4974,7 @@ async function drawKot(rec){
   var tot=0;
   rec.items.forEach(function(x){
     tot+=x.qty;
-    var nm=x.name+(x.portion?' ('+x.portion+')':'');
+    var nm=(KHI()?hiOf(x.name):x.name)+(x.portion?' ('+x.portion+')':'');
     g.font=F(800,32);
     var lines=wrap(nm,W-2*M-92);
     if(x.nw>0){g.fillStyle='#FFE81A';g.fillRect(M-8,y-38,W-2*M+16,(lines.length-1)*38+56);}
@@ -5432,12 +5439,13 @@ $('#si-rchk').addEventListener('change',function(){
 $('#si-pay').addEventListener('click',function(e){var b=e.target.closest('button[data-sm]');if(!b)return;siModeSet(b.getAttribute('data-sm'));siPaySync();});
 $('#si-rcv').addEventListener('input',function(){var r=$('#rcv');r.value=this.value;r.dispatchEvent(new Event('input',{bubbles:true}));});
 function saleTotal(){
-  try{siBn();}catch(x){}
+  try{siBn();siHi();}catch(x){}
   var c=calc();$('#si-tot').textContent=money(c.pay);$('#si-save').textContent=(SALE.editing?'Update (':'Save (')+money(c.pay)+')';
   siPaySync();
   var pcu=readCust();$('#si-parcel').textContent=(pcu.nm||pcu.mob||pcu.ad)?'Parcel ✓':'Parcel';var rp=num($('#rapido').value);$('#si-rapido').textContent=rp>0?'Rapido ₹'+rp:'Rapido';var cc_=calc();$('#si-dc').textContent=(cc_.disc>0||cc_.sv>0)?((cc_.disc>0?'Disc −₹'+cc_.disc:'')+(cc_.disc>0&&cc_.sv>0?' · ':'')+(cc_.sv>0?'Svc ₹'+cc_.sv:'')):'Disc / Svc';
 }
 $('#si-bn').addEventListener('click',billNotePop);
+$('#si-hi').addEventListener('click',function(){try{localStorage.setItem('hr12-khi',KHI()?'0':'1');}catch(e){}siHi();say(KHI()?'KOT ab Hindi me jayega (kitchen aur KOT image)':'KOT ab English me jayega');});
 var RP=null;
 function ratePop(e,p){
   var pop=$('#rate-pop');
@@ -8304,6 +8312,18 @@ window.__goHome=function(){if(OM)return;CURV='home';try{showView('home');}catch(
   function g(k){try{return localStorage.getItem(k)||'';}catch(e){return '';}}
   var box=document.createElement('div');box.id='upd-box';box.style.cssText='padding:12px;border:1px solid var(--line);border-radius:14px;margin-bottom:14px';
   function cur(){var o=parseInt(g(KB)||'0',10);return Math.max(o,window.BUILD||0);}
+  function runUpd(u,m){
+    m('Download ho raha hai...');
+    fetch(u+(u.indexOf('?')<0?'?':'&')+'t='+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.text();}).then(function(t){
+      var mm=t.match(/var BUILD=(\d+)/);
+      if(!mm||t.indexOf('</html>')<0||t.length<100000)throw new Error('Ye sahi app file nahi lagti');
+      var nb=parseInt(mm[1],10);
+      if(nb<=cur()){m('Pehle se latest hai (v'+cur()+')');return;}
+      localStorage.setItem(K,t);localStorage.setItem(KB,String(nb));
+      m('v'+nb+' ready \u2014 app restart ho raha hai...');setTimeout(function(){location.reload();},700);
+    }).catch(function(e){m('Update nahi hua: '+e.message,1);});
+  }
+  window.updNow=function(m){runUpd(g(KU)||DEFU,m);};
   function draw(){
     box.innerHTML='<b>App update</b><div style="color:var(--muted);font-size:.85rem;margin:4px 0 8px">Version <b>v'+cur()+'</b>'+(g(K)&&parseInt(g(KB)||'0',10)>(window.BUILD||0)?' (downloaded update)':' (built-in)')+'. Naya index.html ka link daalo (GitHub raw link), phir Update dabao. Data safe rehta hai.</div>'+
     '<input id="upd-url" type="url" inputmode="url" placeholder="https://raw.githubusercontent.com/.../index.html" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid var(--line);border-radius:10px;font:inherit" value="">'+
@@ -8321,15 +8341,7 @@ window.__goHome=function(){if(OM)return;CURV='home';try{showView('home');}catch(
       var u=box.querySelector('#upd-url').value.trim();
       if(!/^https:\/\//.test(u)){m('https:// wala link daalo',1);return;}
       try{localStorage.setItem(KU,u);}catch(e){}
-      m('Download ho raha hai...');
-      fetch(u+(u.indexOf('?')<0?'?':'&')+'t='+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.text();}).then(function(t){
-        var mm=t.match(/var BUILD=(\d+)/);
-        if(!mm||t.indexOf('</html>')<0||t.length<100000)throw new Error('Ye sahi app file nahi lagti');
-        var nb=parseInt(mm[1],10);
-        if(nb<=cur()){m('Pehle se latest hai (v'+cur()+')');return;}
-        localStorage.setItem(K,t);localStorage.setItem(KB,String(nb));
-        m('v'+nb+' ready — app restart ho raha hai...');setTimeout(function(){location.reload();},700);
-      }).catch(function(e){m('Update nahi hua: '+e.message,1);});
+      runUpd(u,m);
     };
     box.querySelector('#upd-reset').onclick=function(){try{localStorage.removeItem(K);localStorage.removeItem(KB);}catch(e){}m('Built-in version par wapas...');setTimeout(function(){location.reload();},500);};
   }
@@ -8442,5 +8454,9 @@ window.__goHome=function(){if(OM)return;CURV='home';try{showView('home');}catch(
   var k='hr12-vseen-'+BUILD,t;try{t=+localStorage.getItem(k);if(!t){t=Date.now();localStorage.setItem(k,String(t));}}catch(e){t=Date.now();}
   var el=document.getElementById('vtag');if(!el)return;
   el.textContent='Version '+BUILD+' \u00B7 Last update: '+BDATE+' \u00B7 Phone par laga: '+f(t);
+  var ub=document.createElement('button');ub.type='button';ub.className='btn small';ub.textContent='\uD83D\uDD04 Update';ub.style.cssText='margin:6px auto 0;display:block';
+  var um=document.createElement('div');um.style.cssText='margin-top:4px;font-weight:600';
+  ub.onclick=function(){if(!window.updNow){um.textContent='Update abhi taiyar nahi, thodi der me try karo';return;}um.style.color='';window.updNow(function(x,bad){um.textContent=x;um.style.color=bad?'#c0392b':'#1a7f37';});};
+  el.appendChild(ub);el.appendChild(um);
 })();
 </script></body></html>
