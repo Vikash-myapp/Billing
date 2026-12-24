@@ -1,7 +1,7 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <script>
 /* Self-update stub: BUILD is this file's version. A newer downloaded copy (Settings > App update) runs instead. */
-var BUILD=451,BDATE="23 Dec 2026";
+var BUILD=452,BDATE="23 Dec 2026";
 (function(){
   if(window.__ovr){try{localStorage.removeItem('hr12-ovr-boot');}catch(e){}return;}
   try{
@@ -878,6 +878,7 @@ header.brand .zoomctl{justify-content:center}
         <span class="lbl">Order type</span>
         <div class="seg" id="otype" role="group" aria-label="Order type" style="margin-bottom:10px"><button type="button" data-o="delivery" aria-pressed="true">Delivery order</button><button type="button" data-o="table" aria-pressed="false">Table order</button><button type="button" data-o="walk" aria-pressed="false">Walk-in order</button></div>
         <div class="catpick" id="tblrow" hidden style="margin:0 0 10px"></div>
+        <div id="wtbox" hidden style="margin:0 0 10px"><label for="wt">\u2B50 Table service kisne kiya (point ke liye)</label><select id="wt" style="width:100%;box-sizing:border-box;padding:10px"><option value="">\u2014 koi nahi \u2014</option></select></div>
         <div class="fields" id="custfields">
           <div class="cn-wrap"><label for="cname">Customer name</label><div class="cn-row"><input id="cname" type="text" autocomplete="off"><button type="button" class="btn small" id="custbtn" aria-expanded="false" aria-controls="custdd" aria-label="Saved customers">Saved ▾</button></div><div class="cn-dd" id="custdd" role="listbox" hidden></div></div>
           <div><label for="cmob">Mobile no.</label><input id="cmob" type="tel" inputmode="numeric" maxlength="10" autocomplete="off"></div>
@@ -1847,10 +1848,12 @@ var OTL={delivery:'Delivery',table:'Table',walk:'Walk-in'};
 function whoOf(r){return r.ot==='table'&&r.tbl?'Table '+r.tbl:(r.name||r.mob||(r.ot==='delivery'?'Delivery order':'Walk-in'));}
 function otTag(r){return r.ot?'<span class="pill">'+OTL[r.ot]+'</span>':'';}
 function tblChips(box,cur){var h='';for(var i=1;i<=7;i++)h+='<button type="button" class="btn small'+(cur===i?' primary':'')+'" data-tb="'+i+'" aria-pressed="'+(cur===i)+'">Table '+i+'</button>';box.innerHTML=h;}
+function wtFill(keep){var el=$('#wt');if(!el)return;var cur=keep!==undefined?keep:el.value;var l=KST.slice();if(cur&&l.indexOf(cur)<0)l.push(cur);el.innerHTML='<option value="">\u2014 koi nahi \u2014</option>'+l.map(function(n){return '<option value="'+esc(n)+'">'+esc(n)+'</option>';}).join('');el.value=cur||'';}
 function applyOt(){
   setSeg('#otype','o',S.ot);
   var t=S.ot==='table';
   $('#tblrow').hidden=!t;if(t)tblChips($('#tblrow'),S.tbl);
+  try{$('#wtbox').hidden=!t;if(t)wtFill();}catch(e){}
   $('#custfields').hidden=t;$('#caddrbox').hidden=S.ot!=='delivery';
   if(t)$('#oldbal').hidden=true;else updateOldBal();
   if(SALE&&SALE.open&&SALE.step==='i')saleHead();
@@ -1867,7 +1870,7 @@ function snapshot(cid){
   var c=calc(),cu=readCust(),ts=S.ts||Date.now();
   return {id:S.id,no:S.no,d:dateKey(new Date(ts)),ts:ts,cust:cid||'',name:cu.nm,mob:cu.mob,addr:cu.ad,
     items:S.items.map(function(x){return {name:x.name,portion:x.portion||'',rate:x.rate,qty:x.qty,nt:x.nt||''};}),
-    sub:c.sub,dl:c.dl,pk:c.pk,rp:c.rp,sv:c.sv,disc:c.disc,pay:c.pay,rcv:c.rcv,prev:c.prev,mode:c.rcv>0?S.mode:'',cr:(S.credit&&!(c.rcv>0))?1:0,ot:S.ot,tbl:S.tbl,kk:S.kit===false?0:1,kt:S.kto||'',bn:(($('#bnote')||{}).value||'').trim().slice(0,200)};
+    sub:c.sub,dl:c.dl,pk:c.pk,rp:c.rp,sv:c.sv,disc:c.disc,pay:c.pay,rcv:c.rcv,prev:c.prev,mode:c.rcv>0?S.mode:'',cr:(S.credit&&!(c.rcv>0))?1:0,ot:S.ot,tbl:S.tbl,kk:S.kit===false?0:1,kt:S.kto||'',bn:(($('#bnote')||{}).value||'').trim().slice(0,200),wt:S.ot==='table'?(($('#wt')||{}).value||''):''};
 }
 var modeName=function(m){return m==='online'?'Online':(m==='disc'?'Discount':'Cash');};
 function recText(rec){
@@ -3033,6 +3036,62 @@ function kRenameDept(oldN,newN){
 }
 function kPublishDeps(){if(kRef)try{kRef.set({deps:depNames()},{merge:true}).then(null,function(){});}catch(e){}}
 var KST=[];
+/* ===== Points: delivery / table service / fast bonus / head cook (billing side) ===== */
+var KP={cfg:{},extra:{}},kPtsRef=null;
+function ptCfg(){var c=KP.cfg||{};function n(v,d){v=parseFloat(v);return isNaN(v)?d:v;}return {per:n(c.per,1),dl:n(c.dl,3),tb:n(c.tb,1),fast:n(c.fast,1),fm:n(c.fm,10),hp:n(c.hp,1),head:c.head||''};}
+function ptMk(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2);}
+function ptStaff(n){n=String(n||'').trim().toLowerCase();if(!n)return '';for(var i=0;i<KST.length;i++)if(String(KST[i]).toLowerCase()===n)return KST[i];return '';}
+function ptScan(){
+  if(!kPtsRef||!KP.loaded||!KST.length||PT_BUSY)return;
+  var cfg=ptCfg(),now=Date.now(),W=3*864e5,add={},ch=[],ko=[];
+  function give(n,p){if(!n||!(p>0))return;add[n]=(add[n]||0)+p;}
+  (D.bills||[]).forEach(function(b){
+    if(b.pt||b.canc||b.d==='opening'||!(b.ts>now-W)||!(b.pay>0))return;
+    if(!(b.hid||billDue(b)<=0.004))return;
+    var nm='',p=0,ot=billOt(b);
+    if(ot==='delivery'){var dv=null;try{dv=dlvOf(b);}catch(e){}nm=ptStaff(dv&&dv.n);p=cfg.dl;}
+    else if(ot==='table'){nm=ptStaff(b.wt);p=cfg.tb;}
+    if(nm&&p>0){give(nm,p);ch.push({id:b.id,n:nm,p:p});}
+  });
+  var seen=[];try{seen=JSON.parse(localStorage.getItem('hr12-pt-ko')||'[]')||[];}catch(e){}
+  Object.keys(KO||{}).forEach(function(id){
+    var o=KO[id];if(!o||(o.st!=='ready'&&o.st!=='done')||!o.rt||!(o.rt>now-W)||seen.indexOf(id)>=0)return;
+    var who={};if(o.aby)who[o.aby]=1;Object.keys(o.ds||{}).forEach(function(d){var e=o.ds[d];if(e&&e.by&&(e.st==='ready'||e.st==='done'))who[e.by]=1;});
+    if(cfg.fast>0&&o.ts&&(o.rt-o.ts)<=cfg.fm*60000)Object.keys(who).forEach(function(w){give(ptStaff(w),cfg.fast);});
+    if(cfg.hp>0&&cfg.head)give(ptStaff(cfg.head),cfg.hp);
+    ko.push(id);
+  });
+  if(!ko.length&&!ch.length)return;
+  var m=ptMk(),cur=(KP.extra&&KP.extra[m])||{},o2={};Object.keys(add).forEach(function(n){o2[n]=r2((+cur[n]||0)+add[n]);});
+  PT_BUSY=true;
+  try{
+    if(Object.keys(o2).length){var pl={extra:{}};pl.extra[m]=o2;KP.extra=KP.extra||{};KP.extra[m]=Object.assign({},cur,o2);kPtsRef.set(pl,{merge:true}).then(null,function(){});}
+    ch.forEach(function(c){var nb=clean(getRec('bills',c.id));if(nb){nb.pt={n:c.n,p:c.p,t:now};put('bills',nb);}});
+    seen=seen.concat(ko).slice(-1500);try{localStorage.setItem('hr12-pt-ko',JSON.stringify(seen));}catch(e){}
+  }catch(e){}
+  PT_BUSY=false;
+}
+var PT_BUSY=false;
+setInterval(function(){try{ptScan();}catch(e){}},20000);
+function ptBox(){
+  var box=document.getElementById('pt-box');
+  if(!box){box=document.createElement('div');box.id='pt-box';box.style.cssText='padding:12px;border:1px solid var(--line);border-radius:14px;margin-bottom:14px';var sb=document.getElementById('set-body');if(sb)sb.appendChild(box);}
+  var c=ptCfg();
+  function num(id,l,v){return '<label style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin:6px 0">'+l+'<input id="'+id+'" type="number" inputmode="decimal" min="0" step="any" value="'+v+'" style="width:90px;padding:8px;border:1px solid var(--line);border-radius:10px;font:inherit"></label>';}
+  box.innerHTML='<b>\u2B50 Staff points ke rules</b><div style="color:var(--muted);font-size:.85rem;margin:4px 0 6px">Kitchen app ki leaderboard me ye sab jud kar dikhta hai. Delivery boy ka naam Round me chuno, table ka waiter bill me chuno. Naam staff list se match hona chahiye.</div>'
+   +num('pt-per','Banane par (har accept)',c.per)+num('pt-fast','Jaldi ready ka bonus',c.fast)+num('pt-fm','Jaldi = kitne minute me',c.fm)+num('pt-dl','Delivery par',c.dl)+num('pt-tb','Table service par',c.tb)
+   +'<label style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin:6px 0">Head cook<select id="pt-head" style="max-width:55%;padding:8px;border:1px solid var(--line);border-radius:10px;font:inherit"><option value="">\u2014 koi nahi \u2014</option>'+KST.concat(c.head&&KST.indexOf(c.head)<0?[c.head]:[]).map(function(n){return '<option value="'+esc(n)+'"'+(n===c.head?' selected':'')+'>'+esc(n)+'</option>';}).join('')+'</select></label>'
+   +num('pt-hp','Head cook ko har ready order par',c.hp)
+   +'<button type="button" class="btn primary" id="pt-save" style="margin-top:8px">Save karo</button><div id="pt-msg" style="margin-top:6px;font-size:.88rem"></div>';
+  box.querySelector('#pt-save').onclick=function(){
+    var g=function(i){return parseFloat(box.querySelector('#'+i).value)||0;},msg=box.querySelector('#pt-msg');
+    if(!kPtsRef){msg.textContent='Kitchen sync chalu nahi hai.';msg.style.color='#c0392b';return;}
+    var cfg={per:Math.max(1,g('pt-per')),fast:g('pt-fast'),fm:Math.max(1,g('pt-fm')),dl:g('pt-dl'),tb:g('pt-tb'),hp:g('pt-hp'),head:box.querySelector('#pt-head').value};
+    KP.cfg=Object.assign({},KP.cfg,cfg);try{kPtsRef.set({cfg:cfg},{merge:true}).then(null,function(){});}catch(e){}
+    msg.textContent='\u2714 Save ho gaya';msg.style.color='#1a7f37';
+  };
+}
+
 function kToFill(){var el=document.getElementById('si-kto');if(!el)return;var dn=depNames(),sn=KST.slice();
   if(S.kto&&S.kto.slice(0,2)==='s:'&&sn.indexOf(S.kto.slice(2))<0)sn.push(S.kto.slice(2));
   if(S.kto&&S.kto!=='*'&&S.kto.slice(0,2)!=='s:'&&dn.indexOf(S.kto)<0)dn.push(S.kto);
@@ -3134,7 +3193,8 @@ document.addEventListener('click',function(e){if(e.target&&e.target.id==='h-kmsg
 function kBeep(){try{if(navigator.vibrate)navigator.vibrate([200,100,200]);}catch(e){}}
 if(window.claude&&window.claude.use)window.claude.use('db').then(function(db){
   if(!db)return;kRef=db.doc('config/kitchen');kPublishDeps();
-  try{db.doc('config/kusers').onSnapshot(function(sn){var us=sn&&sn.exists?(sn.data()||{}).users:null;if(!us)return;var nm=Object.keys(us).filter(function(n){return us[n]&&us[n].role==='staff';});if(JSON.stringify(nm)!==JSON.stringify(KST)){KST=nm;try{kToFill();}catch(e){}}},function(){});}catch(e){}
+  try{kPtsRef=db.doc('config/kpts');kPtsRef.onSnapshot(function(sn){var d=sn&&sn.exists?(sn.data()||{}):{};KP={cfg:d.cfg||{},extra:d.extra||{},loaded:1};try{ptScan();ptBox();}catch(e){}},function(){});}catch(e){}
+  try{db.doc('config/kusers').onSnapshot(function(sn){var us=sn&&sn.exists?(sn.data()||{}).users:null;if(!us)return;var nm=Object.keys(us).filter(function(n){return us[n]&&us[n].role==='staff';});if(JSON.stringify(nm)!==JSON.stringify(KST)){KST=nm;try{ptBox();wtFill();}catch(e){}try{kToFill();}catch(e){}}},function(){});}catch(e){}
   kRef.onSnapshot(function(sn){
     var data=sn&&sn.exists?(sn.data()||{}):{},nx=data.orders||{},nm=data.msgs||{};
     if(Array.isArray(data.staff)&&!KST.length){KST=data.staff.slice();try{kToFill();}catch(e){}}
@@ -3182,7 +3242,7 @@ function saveBill(){
 function resetBill(){
   $('#dateform').hidden=true;$('#unmatched').hidden=true;
   S.kit=true;S.kto='';try{$('#si-kchk').checked=true;kToFill();}catch(e){}S.addOld=true;S.once=false;S.editId='';S.items=[];S.estId='';S.ot='delivery';S.tbl=0;S.saved=false;S.ts=0;S.dtype='amt';S.mode='';S.credit=false;S.recvAuto=true;
-  ['#cname','#cmob','#caddr','#bnote','#delivery','#packing','#rapido','#service','#discount','#rcv'].forEach(function(s){$(s).value='';});
+  ['#cname','#cmob','#caddr','#bnote','#wt','#delivery','#packing','#rapido','#service','#discount','#rcv'].forEach(function(s){$(s).value='';});
   setSeg('#dtype','t','amt');setSeg('#mode','m','');$('#dsym').textContent='₹';
   $('#saveerr').hidden=true;$('#copybox').hidden=true;
   $('#dt').textContent=fmtStamp(Date.now());
@@ -3191,7 +3251,7 @@ function resetBill(){
 function editBill(id){
   var r=getRec('bills',id);if(!r)return;
   S.items=r.items.map(function(x){return {name:x.name,portion:x.portion||'',rate:x.rate,qty:x.qty,nt:x.nt||''};});
-  $('#cname').value=r.name||'';$('#cmob').value=r.mob||'';$('#caddr').value=r.addr||'';$('#bnote').value=r.bn||'';
+  $('#cname').value=r.name||'';$('#cmob').value=r.mob||'';$('#caddr').value=r.addr||'';$('#bnote').value=r.bn||'';try{wtFill(r.wt||'');}catch(e){}
   $('#delivery').value=r.dl?String(r.dl):'';$('#packing').value=r.pk?String(r.pk):'';$('#rapido').value=r.rp?String(r.rp):'';$('#service').value=r.sv?String(r.sv):'';$('#discount').value=r.disc?String(r.disc):'';
   S.dtype='amt';setSeg('#dtype','t','amt');$('#dsym').textContent='₹';
   S.mode=r.rcv>0?(r.mode||'cash'):'';S.credit=!!r.cr&&!(r.rcv>0);S.recvAuto=r.rcv===r.pay;S.addOld=!!r.prev||prevBalRaw()===0||(r.ot&&r.ot!=='delivery');

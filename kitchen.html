@@ -148,7 +148,7 @@ body:not([data-role=staff]) #pwb{display:none}
 <div id="list"></div>
 <script>
 (function(){
-  var KBUILD=24,KDATE="23 Dec 2026",EXPH=5,NEEDUNL=false,CLR=0,CLRARM=0;try{CLR=+localStorage.getItem('hr12-k-clr')||0;}catch(e){}
+  var KBUILD=25,KDATE="23 Dec 2026",EXPH=5,NEEDUNL=false,CLR=0,CLRARM=0;try{CLR=+localStorage.getItem('hr12-k-clr')||0;}catch(e){}
   var TABS_A=[['new','🆕','Naye','OK dabao'],['acc','🔥','Ban rahe','Ready karo'],['rdy','✅','Ready','Hide karo'],['all','📋','Sab KOT','sab orders']],TABS_S=[['new','🆕','Naya order','OK dabao'],['acc','🔥','Ban raha','Ready karo'],['rdy','✅','Order ready','Complete karo'],['done','📦','Order complete','ho chuke']],TABS=TABS_A,PREVCNT={},PREVTAB='new';
   var LASTSTAFF='',ME=null,ROLE='',KUR=null,USERS=null,UL=false,TRIES=0,LOCKT=0,SESSK='hr12-k-sess',ADMV='',ADMPW='',DELARM='',PTS={},KPR=null;
   var ORD={},TAB='new',REF=null,SEEN={},FIRST=true,SOUND=true,AC=null,STAT='';
@@ -412,7 +412,8 @@ body:not([data-role=staff]) #pwb{display:none}
   function prevMk(){var d=new Date();d.setDate(1);d.setMonth(d.getMonth()-1);return mkey(d);}
   var MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
   function mLabel(k){var a=k.split('-');return MN[(+a[1])-1]+' '+a[0];}
-  function myPts(){return ((PTS.months||{})[mkey()]||{})[ME&&ME.name]||0;}
+  function ptv(mk,n){return (+(((PTS.months||{})[mk]||{})[n])||0)+(+(((PTS.extra||{})[mk]||{})[n])||0);}
+  function myPts(){return ME?ptv(mkey(),ME.name):0;}
   function award(id){
     if(ROLE!=='staff'||!KPR||!ME)return;
     var m=mkey(),lk='hr12-k-awd-'+m,a=[];try{a=JSON.parse(localStorage.getItem(lk)||'[]')||[];}catch(e){}
@@ -424,8 +425,8 @@ body:not([data-role=staff]) #pwb{display:none}
   }
   function onPts(sn){PTS=sn&&sn.exists?(sn.data()||{}):{};render();if(!$('#ldb').hidden)drawLdb();resultCheck();}
   function rank(mk){
-    var mo=(PTS.months||{})[mk]||{},names={};Object.keys(mo).forEach(function(n){names[n]=1;});Object.keys(USERS||{}).forEach(function(n){if(USERS[n].role!=='admin')names[n]=1;});
-    return Object.keys(names).map(function(n){return [n,+mo[n]||0];}).sort(function(a,b){return b[1]-a[1]||(a[0]<b[0]?-1:1);});
+    var mo=(PTS.months||{})[mk]||{},ex=(PTS.extra||{})[mk]||{},names={};Object.keys(mo).forEach(function(n){names[n]=1;});Object.keys(ex).forEach(function(n){names[n]=1;});Object.keys(USERS||{}).forEach(function(n){if(USERS[n].role!=='admin')names[n]=1;});
+    return Object.keys(names).map(function(n){return [n,ptv(mk,n)];}).sort(function(a,b){return b[1]-a[1]||(a[0]<b[0]?-1:1);});
   }
   function rows(mk){
     var md=['🥇','🥈','🥉'],r=rank(mk);if(!r.length)return '<div class="sub">Abhi koi staff nahi</div>';
@@ -433,14 +434,14 @@ body:not([data-role=staff]) #pwb{display:none}
   }
   function drawLdb(){
     var el=$('#ldb');var h='<div class="bx"><div style="display:flex;align-items:center;gap:8px"><b style="font-size:1.2rem;flex:1">🏆 Points</b><button class="sm" data-lb="close" type="button" style="border:0;border-radius:10px;padding:9px 12px;background:#2A3D4A;color:#fff;font:inherit;font-weight:700">✖ Band</button></div>';
-    h+='<div class="sub" style="text-align:left;margin-top:8px"><b>'+mLabel(mkey())+'</b> (chal raha hai) — har accept par '+((PTS.cfg&&+PTS.cfg.per)||1)+' point. Har mahine ki 1 tarikh ko naya hisaab shuru.</div>'+rows(mkey());
-    var ks=Object.keys(PTS.months||{}).filter(function(k){return k!==mkey();}).sort().reverse().slice(0,ROLE==='admin'?11:2);
+    h+='<div class="sub" style="text-align:left;margin-top:8px"><b>'+mLabel(mkey())+'</b> (chal raha hai) — banane par '+((PTS.cfg&&+PTS.cfg.per)||1)+' point (har accept)'+(PTS.cfg&&+PTS.cfg.fast>0?', jaldi ready par +'+PTS.cfg.fast:'')+(PTS.cfg&&PTS.cfg.dl!=null?', delivery par '+PTS.cfg.dl:', delivery par 3')+(PTS.cfg&&PTS.cfg.tb!=null?', table service par '+PTS.cfg.tb:', table service par 1')+(PTS.cfg&&PTS.cfg.head&&+PTS.cfg.hp>0?', '+esc(PTS.cfg.head)+' (head cook) ko har ready order par '+PTS.cfg.hp:'')+'. Har mahine ki 1 tarikh ko naya hisaab shuru.</div>'+rows(mkey());
+    var ks=Object.keys(Object.assign({},PTS.months||{},PTS.extra||{})).filter(function(k){return k!==mkey();}).sort().reverse().slice(0,ROLE==='admin'?11:2);
     ks.forEach(function(k){h+='<div class="sub" style="text-align:left;margin-top:14px"><b>'+mLabel(k)+' ka result</b></div>'+rows(k);});
     if(ROLE==='admin')h+='<div class="sr" style="margin-top:14px"><b>Har accept par kitne point</b><div class="sr2"><select id="pt-per">'+[1,2,3,5,10].map(function(n){return '<option value="'+n+'"'+(((PTS.cfg&&+PTS.cfg.per)||1)===n?' selected':'')+'>'+n+' point</option>';}).join('')+'</select></div></div>';
     el.innerHTML=h+'</div>';
   }
   function resultCheck(){
-    if(!ME||ROLE==='')return;var pk=prevMk(),mo=(PTS.months||{})[pk];if(!mo||!Object.keys(mo).length)return;
+    if(!ME||ROLE==='')return;var pk=prevMk(),mo=Object.assign({},(PTS.months||{})[pk]||{},(PTS.extra||{})[pk]||{});if(!Object.keys(mo).length)return;
     var sk='hr12-k-res-'+pk;try{if(localStorage.getItem(sk))return;localStorage.setItem(sk,'1');}catch(e){}
     var r=rank(pk);if(r.length&&r[0][1]>0){var el=$('#ldb');el.hidden=false;drawLdb();toast('🏆 '+mLabel(pk)+' ka result: '+r[0][0]+' (⭐ '+r[0][1]+') — naya mahina shuru!');}
   }
@@ -645,6 +646,6 @@ body:not([data-role=staff]) #pwb{display:none}
 (function(){var last='',ld='',lt='',lv='';setInterval(function(){try{if(!window.AndroidKitchen)return;var c=localStorage.getItem('hr12-dhaba-fbcfg');if(c&&c!==last){last=c;AndroidKitchen.setConfig(c);}var d=localStorage.getItem('hr12-k-dep')||'[]';try{var da=JSON.parse(d)||[],ss=JSON.parse(localStorage.getItem('hr12-k-sess')||'null');if(ss&&ss.u&&da[0]!=='__logout__'){da.push('@@'+(localStorage.getItem('hr12-k-role')==='admin'?'*':ss.u));d=JSON.stringify(da);}}catch(e){}if(d!==ld){ld=d;AndroidKitchen.setDeps(d);}var t=localStorage.getItem('hr12-k-tone')||'t3';if(t!==lt){lt=t;AndroidKitchen.setTone(t);}var v=localStorage.getItem('hr12-k-voice')||'';if(v!==lv){lv=v;var o={};try{o=JSON.parse(v||'{}')||{};}catch(e){}AndroidKitchen.setVoice(o.on!==false);if(AndroidKitchen.setVoiceOpt)AndroidKitchen.setVoiceOpt(o.rate||0.7,o.male!==false);}}catch(e){}},3000);})();
 </script>
 <script>(function(){function f(t){try{var d=new Date(t);return d.toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})+', '+d.toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'});}catch(e){return '';}}
-var kk='hr12-kvseen-24',t;try{t=+localStorage.getItem(kk);if(!t){t=Date.now();localStorage.setItem(kk,String(t));}}catch(e){t=Date.now();}
-var el=document.getElementById('vtag');if(el)el.textContent='Kitchen v24 \u00B7 Update: '+'23 Dec 2026'+' \u00B7 Phone par laga: '+f(t);})();</script>
+var kk='hr12-kvseen-25',t;try{t=+localStorage.getItem(kk);if(!t){t=Date.now();localStorage.setItem(kk,String(t));}}catch(e){t=Date.now();}
+var el=document.getElementById('vtag');if(el)el.textContent='Kitchen v25 \u00B7 Update: '+'23 Dec 2026'+' \u00B7 Phone par laga: '+f(t);})();</script>
 </body></html>
