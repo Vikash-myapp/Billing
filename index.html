@@ -1,7 +1,7 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <script>
 /* Self-update stub: BUILD is this file's version. A newer downloaded copy (Settings > App update) runs instead. */
-var BUILD=454,BDATE="23 Dec 2026";
+var BUILD=455,BDATE="23 Dec 2026";
 (function(){
   if(window.__ovr){try{localStorage.removeItem('hr12-ovr-boot');}catch(e){}return;}
   try{
@@ -3127,7 +3127,9 @@ function kDeptLines(o){
     return '<div><b>'+esc(d)+'</b>: '+(st==='ready'||st==='done'?'\uD83C\uDF7D Ready ('+kTm(x.t)+(x.t&&o.ts?' \u00B7 '+kDur(x.t-o.ts)+' lage':'')+')':st==='accepted'?'\u2705 Accept kiya ('+kTm(x.t)+')':st==='rejected'?'<span style="color:#B3261E">\u26D4 Reject kiya'+(x.rr?' \u2014 '+esc(x.rr):'')+' ('+kTm(x.t)+')</span>':'\u23F3 abhi wait')+'</div>';}).join('')+'</div>';
 }
 function kChip(b){
-  if(!KC.on)return '';var o=KO[b.id];if(!o||!o.sig||o.st==='done'||o.st==='cancelled')return '';
+  if(!KC.on)return '';var o=KO[b.id];if(!o||o.st==='cancelled')return '';
+  if(o.st==='done')return ' <span class="rdytag">\u2705 Kitchen: complete</span>';
+  if(o.ds&&o.st!=='rejected'){var dk=Object.keys(o.ds).filter(function(d){return o.ds[d]&&o.ds[d].st!=='rejected';});if(dk.length&&dk.every(function(d){var z=o.ds[d].st;return z==='ready'||z==='done';})){o=Object.assign({},o,{st:'ready'});}}
   var rjd=o.ds?Object.keys(o.ds).filter(function(d){return o.ds[d]&&o.ds[d].st==='rejected';}).join(', '):'';
   var w=kWho(o),t=(rjd&&o.st!=='rejected')?'\u26D4 '+rjd+' reject'+(w?' \u00B7 \u2705 '+w:''):o.st==='new'?(w?'\u2705 '+w+' OK, baaki wait':'\uD83D\uDC68\u200D\uD83C\uDF73 Kitchen: wait'):o.st==='accepted'?'\u2705 Kitchen OK'+(w?' ('+w+')':''):o.st==='ready'?'\uD83C\uDF7D Kitchen: ready':o.st==='rejected'?'\u274C Kitchen: reject':'';
   return t?' <span class="rdytag" style="'+(o.st==='new'?'background:#FFF1D6;color:#7A4A00':o.st==='rejected'?'background:#FDECEA;color:#B3261E':'')+'">'+t+'</span>':'';
