@@ -1,7 +1,7 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <script>
 /* Self-update stub: BUILD is this file's version. A newer downloaded copy (Settings > App update) runs instead. */
-var BUILD=445,BDATE="23 Dec 2026";
+var BUILD=446,BDATE="23 Dec 2026";
 (function(){
   if(window.__ovr){try{localStorage.removeItem('hr12-ovr-boot');}catch(e){}return;}
   try{
@@ -1288,7 +1288,7 @@ header.brand .zoomctl{justify-content:center}
     <div class="si-extra" id="si-pk" hidden style="display:grid;gap:8px"><input id="si-pm" type="tel" inputmode="numeric" maxlength="10" placeholder="Mobile no." autocomplete="off" aria-label="Mobile" hidden><input id="si-pn" type="text" placeholder="Customer name" autocomplete="off" aria-label="Customer name" hidden><input id="si-pa" type="text" placeholder="Address (saved in this bill only)" autocomplete="off" aria-label="Address"><button type="button" class="btn small primary" id="si-pkok">Set</button></div>
     <div class="si-body"><nav class="si-cats" id="si-cats" aria-label="Sections"></nav><div class="si-grid" id="si-grid"></div></div>
     <div class="si-pay" id="si-old" hidden><label class="si-chk"><input type="checkbox" id="si-ochk" checked><span id="si-ot">Old balance bill me jodein</span></label></div>
-    <div class="si-pay" id="si-kit"><label class="si-chk"><input type="checkbox" id="si-kchk" checked><span>👨‍🍳 Order kitchen ko bhejo</span></label><select id="si-kto" aria-label="Kisko bhejna hai" style="margin-left:8px;padding:8px;border:1px solid var(--line);border-radius:10px;font:inherit;max-width:60%"></select></div>
+    <div class="si-pay" id="si-kit"><button type="button" class="btn small" id="si-bn" style="margin-right:8px;white-space:nowrap;flex:none">📝 Bill note</button><label class="si-chk"><input type="checkbox" id="si-kchk" checked><span>👨‍🍳 Order kitchen ko bhejo</span></label><select id="si-kto" aria-label="Kisko bhejna hai" style="margin-left:8px;padding:8px;border:1px solid var(--line);border-radius:10px;font:inherit;max-width:60%"></select></div>
     <div class="si-pay" id="si-pay"><label class="si-chk"><input type="checkbox" id="si-rchk"><span>Received</span></label><div class="amt si-amt"><span>&#8377;</span><input id="si-rcv" type="number" inputmode="decimal" min="0" step="1" aria-label="Amount received"></div><button type="button" class="si-m" data-sm="cash" aria-pressed="false">Cash</button><button type="button" class="si-m" data-sm="online" aria-pressed="false">Online</button><button type="button" class="si-m" data-sm="credit" aria-pressed="false">Credit</button></div>
     <div class="si-bar"><div class="tot">Total<b id="si-tot">&#8377;0</b></div><button type="button" class="btn" id="si-det">Details</button><button type="button" class="btn" id="si-kot">KOT</button><button type="button" class="btn primary" id="si-save">Save</button></div>
   </div>
@@ -5259,6 +5259,26 @@ function confirmPop(msg,okLabel,cb){
   d.querySelector('#cf-c').onclick=function(){d.remove();};
   d.querySelector('#cf-ok').onclick=function(){d.remove();cb&&cb();};
 }
+
+function ntLines(name){return S.items.filter(function(x){return x.name===name||x.base===name;});}
+function ntLabel(name){var ns=ntLines(name).map(function(x){return x.nt;}).filter(Boolean);return ns.length?'\uD83D\uDCDD '+esc(ns.join(' / ').slice(0,40)):'\uD83D\uDCDD Note';}
+function notePop(title,fields,onSave){
+  var old=document.getElementById('ntpop');if(old)old.remove();
+  var d=document.createElement('div');d.id='ntpop';d.setAttribute('role','dialog');
+  d.style.cssText='position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px';
+  d.innerHTML='<div class="card" style="max-width:420px;width:100%;padding:16px"><h3 style="margin:0 0 10px">'+esc(title)+'</h3>'+fields.map(function(f,i){return '<label style="display:block;margin:0 0 4px;font-weight:700">'+esc(f.label||'')+'</label><textarea data-f="'+i+'" rows="'+(f.rows||2)+'" maxlength="'+(f.max||80)+'" placeholder="'+esc(f.ph||'')+'" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid var(--line);border-radius:10px;font:inherit;margin:0 0 10px">'+esc(f.val||'')+'</textarea>';}).join('')+'<div class="actions" style="margin:6px 0 0"><button type="button" class="btn" data-nt="c">Cancel</button><button type="button" class="btn primary" data-nt="ok">Save note</button></div></div>';
+  d.addEventListener('click',function(e){if(e.target===d){d.remove();return;}var b=e.target.closest('button[data-nt]');if(!b)return;if(b.getAttribute('data-nt')==='ok')onSave([].map.call(d.querySelectorAll('textarea'),function(t){return t.value.trim();}));d.remove();});
+  document.body.appendChild(d);var t=d.querySelector('textarea');if(t)setTimeout(function(){t.focus();},50);
+}
+function itemNotePop(e){
+  var ls=ntLines(e.name);if(!ls.length){say('Pehle item add karo, phir note likho');return;}
+  notePop('\uD83D\uDCDD '+e.name+' \u2014 note',ls.map(function(x){return {label:(x.portion||'Item')+' \u00D7 '+x.qty,val:x.nt||'',ph:'Jaise: kam teekha, bina pyaz',max:80};}),function(v){ls.forEach(function(x,i){x.nt=v[i]||'';});touch();renderCart();renderSaleGrid();});
+}
+function billNotePop(){
+  var el=$('#bnote');
+  notePop('\uD83D\uDCDD Bill note',[{label:'Poore bill ka note',val:el.value,ph:'Jaise: 8 baje tak chahiye',rows:3,max:200}],function(v){el.value=v[0]||'';el.dispatchEvent(new Event('input',{bubbles:true}));touch();try{siBn();}catch(x){}say(v[0]?'Bill note save ho gaya':'Bill note hata diya');});
+}
+function siBn(){var b=$('#si-bn');if(b){var t=($('#bnote').value||'').trim();b.textContent=t?'\uD83D\uDCDD Note \u2713':'\uD83D\uDCDD Bill note';b.title=t;}}
 function itemPop(en){
   var tob=isTob(en.cat),hasH=en.h!=null,PL=pLbl(en,tob),rows=hasH?[[PL[0],effRate(en,'Full')],[PL[1],effRate(en,'Half')]]:[['',effRate(en,'Full')]];
   if(!hasH&&!isThali(en)){addItem(en.name,'',rows[0][1],1);renderSaleGrid();saleTotal();say('Added 1 x '+en.name);return;}
@@ -5346,7 +5366,7 @@ function renderSaleGrid(){
       });
       if(SALE.sel&&!tq)return;
       if(SALE.cat==='fav'&&!q&&!SALE.sel&&!FAV[e.key])return;
-      out+='<div class="sc'+(tq?' sel':'')+'" data-ck="'+esc(e.key)+'"><button type="button" class="fv'+(FAV[e.key]?' on':'')+'" data-fav="'+esc(e.key)+'" aria-label="Favorite" aria-pressed="'+(!!FAV[e.key])+'">'+(FAV[e.key]?'\u2605':'\u2606')+'</button>'+imgTag(e.name)+'<div class="sc-n">'+esc(e.name)+'</div>'+''+r+'</div>';
+      out+='<div class="sc'+(tq?' sel':'')+'" data-ck="'+esc(e.key)+'"><button type="button" class="fv'+(FAV[e.key]?' on':'')+'" data-fav="'+esc(e.key)+'" aria-label="Favorite" aria-pressed="'+(!!FAV[e.key])+'">'+(FAV[e.key]?'\u2605':'\u2606')+'</button>'+imgTag(e.name)+'<div class="sc-n">'+esc(e.name)+'</div>'+''+r+(tq?'<button type="button" class="btn small" data-ntk="'+esc(e.key)+'" style="margin-top:2px;text-align:left;white-space:normal">'+ntLabel(e.name)+'</button>':'')+'</div>';
     });
   });
   g.innerHTML=out||(SALE.cat==='fav'&&!q&&!SALE.sel?'<p class="empty" style="grid-column:1/-1">No favorites yet. Go to "All" and tap the \u2606 on any dish.</p>':'<p class="empty" style="grid-column:1/-1">No dish found. Use + Item for a custom dish.</p>');
@@ -5370,10 +5390,12 @@ $('#si-rchk').addEventListener('change',function(){
 $('#si-pay').addEventListener('click',function(e){var b=e.target.closest('button[data-sm]');if(!b)return;siModeSet(b.getAttribute('data-sm'));siPaySync();});
 $('#si-rcv').addEventListener('input',function(){var r=$('#rcv');r.value=this.value;r.dispatchEvent(new Event('input',{bubbles:true}));});
 function saleTotal(){
+  try{siBn();}catch(x){}
   var c=calc();$('#si-tot').textContent=money(c.pay);$('#si-save').textContent=(SALE.editing?'Update (':'Save (')+money(c.pay)+')';
   siPaySync();
   var pcu=readCust();$('#si-parcel').textContent=(pcu.nm||pcu.mob||pcu.ad)?'Parcel ✓':'Parcel';var rp=num($('#rapido').value);$('#si-rapido').textContent=rp>0?'Rapido ₹'+rp:'Rapido';var cc_=calc();$('#si-dc').textContent=(cc_.disc>0||cc_.sv>0)?((cc_.disc>0?'Disc −₹'+cc_.disc:'')+(cc_.disc>0&&cc_.sv>0?' · ':'')+(cc_.sv>0?'Svc ₹'+cc_.sv:'')):'Disc / Svc';
 }
+$('#si-bn').addEventListener('click',billNotePop);
 var RP=null;
 function ratePop(e,p){
   var pop=$('#rate-pop');
@@ -5414,6 +5436,8 @@ $('#si-grid').addEventListener('click',function(e){
   if(fb){var fk=fb.getAttribute('data-fav');if(FAV[fk]){var fen=SENT[fk];confirmPop('Remove '+(fen?fen.name:'this item')+' from Favorites?','Remove',function(){delete FAV[fk];favSave();renderSaleGrid();});return;}FAV[fk]=1;favSave();renderSaleGrid();return;}
   var cd=e.target.closest('.sc[data-ck]');
   if(cd&&!e.target.closest('button,input,select,a')){var ce=SENT[cd.getAttribute('data-ck')];if(ce){itemPop(ce);return;}}
+  var nb=e.target.closest('button[data-ntk]');
+  if(nb){var ne=SENT[nb.getAttribute('data-ntk')];if(ne)itemNotePop(ne);return;}
   var rb=e.target.closest('button[data-rate]');
   if(rb){var re=SENT[rb.getAttribute('data-rate')];if(re)ratePop(re,rb.getAttribute('data-p'));return;}
   var b=e.target.closest('button[data-k]');if(!b)return;
