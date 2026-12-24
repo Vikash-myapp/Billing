@@ -97,7 +97,7 @@ header h1{font-size:1rem;margin:0;flex:1;white-space:nowrap}
 .tag{display:inline-block;background:#2A3D4A;border-radius:999px;padding:3px 10px;font-weight:800;font-size:.95rem;margin-top:2px}
 .ago{color:var(--mut);font-weight:700;white-space:nowrap}.ago.late{color:var(--bad)}
 .items{margin:10px 0;display:grid;gap:6px}
-.it{display:flex;gap:10px;font-size:1.35rem;font-weight:800;line-height:1.25}
+.it{display:flex;flex-wrap:wrap;gap:10px;font-size:1.35rem;font-weight:800;line-height:1.25}
 .it .q{min-width:2.6em;color:var(--new)}
 .badge{display:inline-block;border-radius:8px;padding:3px 9px;font-weight:800;margin:0 6px 6px 0}
 .b-ed{background:#5A3B00;color:#FFD27A}.b-bad{background:#4B1A1C;color:#FF9EA1}.b-ok{background:#16422A;color:#8EE3B0}
@@ -148,7 +148,7 @@ body:not([data-role=staff]) #pwb{display:none}
 <div id="list"></div>
 <script>
 (function(){
-  var KBUILD=22,KDATE="23 Dec 2026",EXPH=5,NEEDUNL=false,CLR=0,CLRARM=0;try{CLR=+localStorage.getItem('hr12-k-clr')||0;}catch(e){}
+  var KBUILD=23,KDATE="23 Dec 2026",EXPH=5,NEEDUNL=false,CLR=0,CLRARM=0;try{CLR=+localStorage.getItem('hr12-k-clr')||0;}catch(e){}
   var TABS_A=[['new','🆕','Naye','OK dabao'],['acc','🔥','Ban rahe','Ready karo'],['rdy','✅','Ready','Hide karo'],['all','📋','Sab KOT','sab orders']],TABS_S=[['new','🆕','Naya order','OK dabao'],['acc','🔥','Ban raha','Ready karo'],['rdy','✅','Order ready','Complete karo'],['done','📦','Order complete','ho chuke']],TABS=TABS_A,PREVCNT={},PREVTAB='new';
   var LASTSTAFF='',ME=null,ROLE='',KUR=null,USERS=null,UL=false,TRIES=0,LOCKT=0,SESSK='hr12-k-sess',ADMV='',ADMPW='',DELARM='',PTS={},KPR=null;
   var ORD={},TAB='new',REF=null,SEEN={},FIRST=true,SOUND=true,AC=null,STAT='';
@@ -215,7 +215,7 @@ body:not([data-role=staff]) #pwb{display:none}
       if(pick)u.voice=pick;speechSynthesis.speak(u);}}catch(e){}
   }
   function speechOf(o){
-    var v=view(o),its=(v.items||[]).map(function(i){return i.q+' '+i.n.replace(/\s*\((Full|Half)\)/i,function(m,a){return a.toLowerCase()==='half'?' हाफ':' फुल';});});
+    var v=view(o),its=(v.items||[]).map(function(i){return i.q+' '+i.n.replace(/\s*\((Full|Half)\)/i,function(m,a){return a.toLowerCase()==='half'?' हाफ':' फुल';})+(i.nt?' ('+i.nt+')':'');});
     return its.join(', ')+'।';
   }
   function announce(list){
@@ -343,7 +343,7 @@ body:not([data-role=staff]) #pwb{display:none}
     if(ROLE==='staff'&&ME&&(o.st==='accepted'||o.st==='ready')&&o.accBy&&o.accBy!==ME.name)acts='<div class="sub" style="text-align:left;font-weight:700;color:#FFD27A">🔒 '+esc(o.accBy)+' ne accept kiya — wahi ready / complete karega</div>';
     if(TAB==='all'||TAB==='done')acts='';
     return '<div class="card '+esc(o.st)+'"><div class="top"><div><div class="no">#'+esc(o.no)+((TAB==='all'||TAB==='done')?'<span class="stl">'+SL[o.st]+'</span>':'')+'</div><span class="tag">'+esc(otLabel(o))+'</span>'+(o.name?' <span style="color:var(--mut)">'+esc(o.name)+'</span>':'')+'</div><div class="ago'+(late?' late':'')+'">'+esc(ago(o.ts))+'</div></div>'+
-      cu+dstHtml(o)+'<div class="items">'+(o.items||[]).map(function(i){var x=o.rejd&&o.rejd.indexOf(i.d||'')>=0&&o.st!=='rejected';return '<div class="it"'+(x?' style="opacity:.6"':'')+'><span class="q">'+esc(i.q)+' x</span><span'+(x?' style="text-decoration:line-through"':'')+'>'+esc(i.n)+'</span>'+(x?'<span class="rsn" style="margin-left:8px">⛔ Reject'+(o.rjr[i.d||'']?': '+esc(o.rjr[i.d||'']):'')+'</span>':'')+'</div>';}).join('')+'</div>'+b+fw+'<div class="acts">'+acts+'</div></div>';
+      cu+dstHtml(o)+(o.bn?'<div style="margin:6px 0;padding:8px 10px;border-radius:10px;background:#FFF1D6;color:#7A4A00;font-weight:700">\uD83D\uDCDD Note: '+esc(o.bn)+'</div>':'')+'<div class="items">'+(o.items||[]).map(function(i){var x=o.rejd&&o.rejd.indexOf(i.d||'')>=0&&o.st!=='rejected';return '<div class="it"'+(x?' style="opacity:.6"':'')+'><span class="q">'+esc(i.q)+' x</span><span'+(x?' style="text-decoration:line-through"':'')+'>'+esc(i.n)+'</span>'+(i.nt?'<div style="flex-basis:100%;margin:2px 0 0 34px;color:#b25a00;font-weight:700;font-size:.9rem">\uD83D\uDCDD '+esc(i.nt)+'</div>':'')+(x?'<span class="rsn" style="margin-left:8px">⛔ Reject'+(o.rjr[i.d||'']?': '+esc(o.rjr[i.d||'']):'')+'</span>':'')+'</div>';}).join('')+'</div>'+b+fw+'<div class="acts">'+acts+'</div></div>';
   }
   function act(id,st,reason){
     var o=ORD[id];if(!o)return;
@@ -644,6 +644,6 @@ body:not([data-role=staff]) #pwb{display:none}
 (function(){var last='',ld='',lt='',lv='';setInterval(function(){try{if(!window.AndroidKitchen)return;var c=localStorage.getItem('hr12-dhaba-fbcfg');if(c&&c!==last){last=c;AndroidKitchen.setConfig(c);}var d=localStorage.getItem('hr12-k-dep')||'[]';try{var da=JSON.parse(d)||[],ss=JSON.parse(localStorage.getItem('hr12-k-sess')||'null');if(ss&&ss.u&&da[0]!=='__logout__'){da.push('@@'+(localStorage.getItem('hr12-k-role')==='admin'?'*':ss.u));d=JSON.stringify(da);}}catch(e){}if(d!==ld){ld=d;AndroidKitchen.setDeps(d);}var t=localStorage.getItem('hr12-k-tone')||'t3';if(t!==lt){lt=t;AndroidKitchen.setTone(t);}var v=localStorage.getItem('hr12-k-voice')||'';if(v!==lv){lv=v;var o={};try{o=JSON.parse(v||'{}')||{};}catch(e){}AndroidKitchen.setVoice(o.on!==false);if(AndroidKitchen.setVoiceOpt)AndroidKitchen.setVoiceOpt(o.rate||0.7,o.male!==false);}}catch(e){}},3000);})();
 </script>
 <script>(function(){function f(t){try{var d=new Date(t);return d.toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})+', '+d.toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'});}catch(e){return '';}}
-var kk='hr12-kvseen-22',t;try{t=+localStorage.getItem(kk);if(!t){t=Date.now();localStorage.setItem(kk,String(t));}}catch(e){t=Date.now();}
-var el=document.getElementById('vtag');if(el)el.textContent='Kitchen v22 \u00B7 Update: '+'23 Dec 2026'+' \u00B7 Phone par laga: '+f(t);})();</script>
+var kk='hr12-kvseen-23',t;try{t=+localStorage.getItem(kk);if(!t){t=Date.now();localStorage.setItem(kk,String(t));}}catch(e){t=Date.now();}
+var el=document.getElementById('vtag');if(el)el.textContent='Kitchen v23 \u00B7 Update: '+'23 Dec 2026'+' \u00B7 Phone par laga: '+f(t);})();</script>
 </body></html>
