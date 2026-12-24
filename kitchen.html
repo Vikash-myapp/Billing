@@ -148,7 +148,7 @@ body:not([data-role=staff]) #pwb{display:none}
 <div id="list"></div>
 <script>
 (function(){
-  var KBUILD=25,KDATE="23 Dec 2026",EXPH=5,NEEDUNL=false,CLR=0,CLRARM=0;try{CLR=+localStorage.getItem('hr12-k-clr')||0;}catch(e){}
+  var KBUILD=26,KDATE="23 Dec 2026",EXPH=5,NEEDUNL=false,CLR=0,CLRARM=0;try{CLR=+localStorage.getItem('hr12-k-clr')||0;}catch(e){}
   var TABS_A=[['new','🆕','Naye','OK dabao'],['acc','🔥','Ban rahe','Ready karo'],['rdy','✅','Ready','Hide karo'],['all','📋','Sab KOT','sab orders']],TABS_S=[['new','🆕','Naya order','OK dabao'],['acc','🔥','Ban raha','Ready karo'],['rdy','✅','Order ready','Complete karo'],['done','📦','Order complete','ho chuke']],TABS=TABS_A,PREVCNT={},PREVTAB='new';
   var LASTSTAFF='',ME=null,ROLE='',KUR=null,USERS=null,UL=false,TRIES=0,LOCKT=0,SESSK='hr12-k-sess',ADMV='',ADMPW='',DELARM='',PTS={},KPR=null;
   var ORD={},TAB='new',REF=null,SEEN={},FIRST=true,SOUND=true,AC=null,STAT='';
@@ -373,13 +373,13 @@ body:not([data-role=staff]) #pwb{display:none}
     if(REF)REF.set({orders:m},{merge:true}).then(null,function(){setStat('err');});
   }
   var MSGS={},MSEEN={};try{MSEEN=JSON.parse(localStorage.getItem('hr12-k-mseen')||'{}')||{};}catch(e){}
-  function msgMine(m){return !m.to||!SEL.length||SEL.indexOf(m.to)>=0;}
+  function msgMine(m){if(!m.to)return true;if(m.to.slice(0,2)==='s:')return !!(ME&&ME.name&&ME.name.toLowerCase()===m.to.slice(2).toLowerCase());return !SEL.length||SEL.indexOf(m.to)>=0;}
   function msgPend(){return Object.keys(MSGS).map(function(k){var m=MSGS[k];if(m&&!m.id)m.id=k;return m;}).filter(function(m){return m&&m.txt&&!m.ak&&msgMine(m)&&Date.now()-(m.ts||0)<12*3600*1000;}).sort(function(a,b){return (a.ts||0)-(b.ts||0);});}
   function msgCheck(){
     var P=msgPend(),box=$('#msgm');if(!box)return;
     if(!P.length){box.hidden=true;box.innerHTML='';return;}
     var fresh=P.filter(function(m){return !MSEEN[m.id];});
-    box.innerHTML='<div class="mb"><b style="font-size:1.15rem;color:#F5B700">💬 Billing se message</b>'+P.map(function(m){return '<div class="mx"><div class="mt">'+esc(m.txt)+'</div><div class="ms">'+(m.to?esc(m.to)+' ke liye · ':'Sabke liye · ')+new Date(m.ts||Date.now()).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})+'</div><button class="btn ok" type="button" data-mk="'+esc(m.id)+'" style="width:100%">✔ Samajh gaya</button></div>';}).join('')+'</div>';
+    box.innerHTML='<div class="mb"><b style="font-size:1.15rem;color:#F5B700">💬 Billing se message</b>'+P.map(function(m){return '<div class="mx"><div class="mt">'+esc(m.txt)+'</div><div class="ms">'+(m.to?esc(m.to.replace(/^s:/,''))+' ke liye · ':'Sabke liye · ')+new Date(m.ts||Date.now()).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})+'</div><button class="btn ok" type="button" data-mk="'+esc(m.id)+'" style="width:100%">✔ Samajh gaya</button></div>';}).join('')+'</div>';
     box.hidden=false;
     if(fresh.length){fresh.forEach(function(m){MSEEN[m.id]=1;});try{localStorage.setItem('hr12-k-mseen',JSON.stringify(MSEEN));}catch(e){}
       beep('new');var tx=fresh.map(function(m){return m.txt;}).join('. ');setTimeout(function(){for(var r=0;r<(VOICE.rep||1);r++)say('मैसेज। '+tx);},SND['new']&&SND['new']!=='off'&&SOUND?1900:200);}

@@ -1,7 +1,7 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <script>
 /* Self-update stub: BUILD is this file's version. A newer downloaded copy (Settings > App update) runs instead. */
-var BUILD=452,BDATE="23 Dec 2026";
+var BUILD=454,BDATE="23 Dec 2026";
 (function(){
   if(window.__ovr){try{localStorage.removeItem('hr12-ovr-boot');}catch(e){}return;}
   try{
@@ -3166,7 +3166,7 @@ function kNotify(prev,nx){
 var KM={},kQM=[],KMQ=['Table order lelo','Andar roti de do','Order jaldi karo','Packing pehle karo','Gas / saaman dekho'];
 function kmTime(x){return x?new Date(x).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}):'';}
 function kmList(){var a=Object.keys(KM).map(function(k){return KM[k];}).filter(function(m){return m&&m.txt;}).sort(function(x,y){return (y.ts||0)-(x.ts||0);}).slice(0,6);
-  return a.length?a.map(function(m){return '<div style="padding:7px 0;border-top:1px solid rgba(128,128,128,.25);font-size:.9rem"><b>'+esc(m.txt)+'</b><br><small>'+(m.to?esc(m.to):'Sab')+' \u00B7 '+kmTime(m.ts)+' \u00B7 '+(m.ak?'<span style="color:#17703A">\u2714 '+esc(m.akb||'Kitchen')+' ne dekha ('+kmTime(m.ak)+')</span>':'<span style="color:#7A4A00">\u23F3 abhi dekha nahi</span>')+'</small></div>';}).join(''):'';}
+  return a.length?a.map(function(m){return '<div style="padding:7px 0;border-top:1px solid rgba(128,128,128,.25);font-size:.9rem"><b>'+esc(m.txt)+'</b><br><small>'+(m.to?esc(m.to.replace(/^s:/,'')):'Sab')+' \u00B7 '+kmTime(m.ts)+' \u00B7 '+(m.ak?'<span style="color:#17703A">\u2714 '+esc(m.akb||'Kitchen')+' ne dekha ('+kmTime(m.ak)+')</span>':'<span style="color:#7A4A00">\u23F3 abhi dekha nahi</span>')+'</small></div>';}).join(''):'';}
 function kmRefresh(){var el=document.getElementById('km-l');if(el)el.innerHTML=kmList();}
 function kmOpen(){
   var old=document.getElementById('km-ov');if(old)old.remove();
@@ -3175,7 +3175,7 @@ function kmOpen(){
   d.innerHTML='<div style="background:var(--card,#fff);color:var(--text,#222);border-radius:16px 16px 0 0;padding:16px;width:100%;max-width:480px;max-height:90vh;overflow:auto"><p style="margin:0 0 8px;font-weight:700">\uD83D\uDCAC Kitchen ko message</p>'+
   '<div id="km-q" style="display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px">'+KMQ.map(function(q){return '<button type="button" class="btn small" data-q="'+esc(q)+'">'+esc(q)+'</button>';}).join('')+'</div>'+
   '<textarea id="km-t" rows="3" placeholder="Message likho... (jaise: Table 3 ka order lelo)" style="width:100%;box-sizing:border-box;padding:10px;border-radius:10px;font:inherit"></textarea>'+
-  '<label style="display:block;margin:8px 0">Kisko bhejna hai<select id="km-to" style="width:100%;padding:10px;margin-top:4px"><option value="">Sabko</option>'+names.map(function(n){return '<option value="'+esc(n)+'">'+esc(n)+'</option>';}).join('')+'</select></label>'+
+  '<label style="display:block;margin:8px 0">Kisko bhejna hai<select id="km-to" style="width:100%;padding:10px;margin-top:4px"><option value="">Sabko</option>'+(KST.length?'<optgroup label="Staff">'+KST.map(function(n){return '<option value="s:'+esc(n)+'">\uD83D\uDC64 '+esc(n)+'</option>';}).join('')+'</optgroup>':'')+'</select></label>'+
   '<div class="actions" style="margin:0 0 8px"><button type="button" class="btn primary" id="km-s">Bhejo</button><button type="button" class="btn" id="km-x">Band karo</button></div><div id="km-l">'+kmList()+'</div></div>';
   document.body.appendChild(d);
   d.addEventListener('click',function(e){
