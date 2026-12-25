@@ -1,7 +1,7 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <script>
 /* Self-update stub: BUILD is this file's version. A newer downloaded copy (Settings > App update) runs instead. */
-var BUILD=463,BDATE="23 Dec 2026";
+var BUILD=464,BDATE="23 Dec 2026";
 (function(){
   if(window.__ovr){try{localStorage.removeItem('hr12-ovr-boot');}catch(e){}return;}
   try{
@@ -1289,7 +1289,7 @@ header.brand .zoomctl{justify-content:center}
     <div class="si-extra" id="si-pk" hidden style="display:grid;gap:8px"><input id="si-pm" type="tel" inputmode="numeric" maxlength="10" placeholder="Mobile no." autocomplete="off" aria-label="Mobile" hidden><input id="si-pn" type="text" placeholder="Customer name" autocomplete="off" aria-label="Customer name" hidden><input id="si-pa" type="text" placeholder="Address (saved in this bill only)" autocomplete="off" aria-label="Address"><button type="button" class="btn small primary" id="si-pkok">Set</button></div>
     <div class="si-body"><nav class="si-cats" id="si-cats" aria-label="Sections"></nav><div class="si-grid" id="si-grid"></div></div>
     <div class="si-pay" id="si-old" hidden><label class="si-chk"><input type="checkbox" id="si-ochk" checked><span id="si-ot">Old balance bill me jodein</span></label></div>
-    <div class="si-pay" id="si-kit" style="flex-wrap:wrap;row-gap:6px"><button type="button" class="btn small" id="si-bn" style="margin-right:8px;white-space:nowrap;flex:none">📝 Bill note</button><button type="button" class="btn small" id="si-hi" style="margin-right:8px;white-space:nowrap;flex:none" aria-pressed="false"></button><label class="si-chk"><input type="checkbox" id="si-kchk" checked><span>👨‍🍳 Order kitchen ko bhejo</span></label><select id="si-kto" aria-label="Kisko bhejna hai" style="margin-left:8px;padding:8px;border:1px solid var(--line);border-radius:10px;font:inherit;max-width:60%"></select></div>
+    <div class="si-pay" id="si-kit" style="flex-wrap:wrap;row-gap:6px"><button type="button" class="btn small" id="si-bn" style="margin-right:8px;white-space:nowrap;flex:none">📝 Bill note</button><button type="button" class="btn small" id="si-hi" style="margin-right:8px;white-space:nowrap;flex:none" aria-pressed="false"></button><label class="si-chk"><input type="checkbox" id="si-kchk" checked><span>👨‍🍳 Order kitchen ko bhejo</span></label><select id="si-wt" hidden aria-label="Table service kisne kiya" style="margin-left:8px;padding:8px;border:1px solid var(--line);border-radius:10px;font:inherit;max-width:60%"></select><select id="si-kto" aria-label="Kisko bhejna hai" style="margin-left:8px;padding:8px;border:1px solid var(--line);border-radius:10px;font:inherit;max-width:60%"></select></div>
     <div class="si-pay" id="si-pay"><label class="si-chk"><input type="checkbox" id="si-rchk"><span>Received</span></label><div class="amt si-amt"><span>&#8377;</span><input id="si-rcv" type="number" inputmode="decimal" min="0" step="1" aria-label="Amount received"></div><button type="button" class="si-m" data-sm="cash" aria-pressed="false">Cash</button><button type="button" class="si-m" data-sm="online" aria-pressed="false">Online</button><button type="button" class="si-m" data-sm="credit" aria-pressed="false">Credit</button></div>
     <div class="si-bar"><div class="tot">Total<b id="si-tot">&#8377;0</b></div><button type="button" class="btn" id="si-det">Details</button><button type="button" class="btn" id="si-kot">KOT</button><button type="button" class="btn primary" id="si-save">Save</button></div>
   </div>
@@ -3124,6 +3124,13 @@ function ptBox(){
   };
 }
 
+
+(function(){function sync(){var a=document.getElementById('si-wt'),w=document.getElementById('wt'),bx=document.getElementById('wtbox');if(!a||!w||!bx)return;
+ var on=!bx.hidden;a.hidden=!on;if(!on)return;
+ var sig=w.innerHTML;if(a.getAttribute('data-sig')!==sig){a.innerHTML=sig.replace('\u2014 koi nahi \u2014','\u2B50 Table service kisne ki').replace('— koi nahi —','⭐ Table service kisne ki');a.setAttribute('data-sig',sig);}
+ if(document.activeElement!==a&&a.value!==w.value)a.value=w.value;}
+ document.addEventListener('change',function(e){if(e.target&&e.target.id==='si-wt'){var w=document.getElementById('wt');if(w)w.value=e.target.value;}});
+ setInterval(sync,500);})();
 function kToFill(){var el=document.getElementById('si-kto');if(!el)return;var dn=depNames(),sn=KST.slice();
   if(S.kto&&S.kto.slice(0,2)==='s:'&&sn.indexOf(S.kto.slice(2))<0)sn.push(S.kto.slice(2));
   if(S.kto&&S.kto!=='*'&&S.kto.slice(0,2)!=='s:'&&dn.indexOf(S.kto)<0)dn.push(S.kto);
