@@ -1,7 +1,7 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <script>
 /* Self-update stub: BUILD is this file's version. A newer downloaded copy (Settings > App update) runs instead. */
-var BUILD=461,BDATE="23 Dec 2026";
+var BUILD=463,BDATE="23 Dec 2026";
 (function(){
   if(window.__ovr){try{localStorage.removeItem('hr12-ovr-boot');}catch(e){}return;}
   try{
@@ -878,7 +878,7 @@ header.brand .zoomctl{justify-content:center}
         <span class="lbl">Order type</span>
         <div class="seg" id="otype" role="group" aria-label="Order type" style="margin-bottom:10px"><button type="button" data-o="delivery" aria-pressed="true">Delivery order</button><button type="button" data-o="table" aria-pressed="false">Table order</button><button type="button" data-o="walk" aria-pressed="false">Walk-in order</button></div>
         <div class="catpick" id="tblrow" hidden style="margin:0 0 10px"></div>
-        <div id="wtbox" hidden style="margin:0 0 10px"><label for="wt">\u2B50 Table service kisne kiya (point ke liye)</label><select id="wt" style="width:100%;box-sizing:border-box;padding:10px"><option value="">\u2014 koi nahi \u2014</option></select></div>
+        <div id="wtbox" hidden style="margin:0 0 10px"><label for="wt">⭐ Table service kisne kiya (point ke liye)</label><select id="wt" style="width:100%;box-sizing:border-box;padding:10px"><option value="">\u2014 koi nahi \u2014</option></select></div>
         <div class="fields" id="custfields">
           <div class="cn-wrap"><label for="cname">Customer name</label><div class="cn-row"><input id="cname" type="text" autocomplete="off"><button type="button" class="btn small" id="custbtn" aria-expanded="false" aria-controls="custdd" aria-label="Saved customers">Saved ▾</button></div><div class="cn-dd" id="custdd" role="listbox" hidden></div></div>
           <div><label for="cmob">Mobile no.</label><input id="cmob" type="tel" inputmode="numeric" maxlength="10" autocomplete="off"></div>
@@ -2933,7 +2933,7 @@ function kPd(b){var d=0;try{d=billDue(b);}catch(e){}var pay=b.pay||0;return d<=0
 function kPayScan(){if(!KC.on||!kRef)return;(D.bills||[]).forEach(function(b){var o=KO[b.id];if(!o||!o.sig||o.st==='done'||o.st==='cancelled'||b.canc)return;var x=kPd(b);if(o.pd!==x.pd||o.pdue!==x.pdue)kPush({id:b.id,pd:x.pd,pdue:x.pdue});});}
 setInterval(function(){try{kPayScan();}catch(e){}},4000);
 function kDv(rec){try{var d=dlvOf(rec);return {n:d.n==='Self'?'':String(d.n||''),m:String(d.m||'').replace(/\D/g,'').slice(-10)};}catch(e){return {n:'',m:''};}}
-function kDvText(rec){try{return '\uD83D\uDEF5 *Delivery ke liye bill*\n'+recText(rec);}catch(e){return '';}}
+function kDvText(rec){try{var dn='';try{dn=dlvOf(rec).n;}catch(e){}return '\uD83D\uDEF5 *Delivery ke liye bill*\n'+recText(hsHas(dn)?hiRec(rec):rec);}catch(e){return '';}}
 function kDeptMap(){
   /* department of a dish = the staff member chosen for that dish in the menu editor */
   var nm={};try{allCats().forEach(function(c){entriesFor(c).forEach(function(e){nm[e.name]=e.key;});});}catch(e){}
@@ -3041,7 +3041,10 @@ function kPublishDeps(){if(kRef)try{kRef.set({deps:depNames()},{merge:true}).the
 var KST=[],KAD=[],KDEP={};
 /* ===== Points: delivery / table service / fast bonus / head cook (billing side) ===== */
 var KP={cfg:{},extra:{}},kPtsRef=null;
-function ptCfg(){var c=KP.cfg||{};function n(v,d){v=parseFloat(v);return isNaN(v)?d:v;}return {per:n(c.per,1),dl:n(c.dl,1),tb:n(c.tb,1),fast:n(c.fast,1),fm:n(c.fm,10),hp:n(c.hp,1),head:c.head||'',since:n(c.since,0),own:n(c.own,2),dsh:n(c.dsh,1),v2:!!c.v2};}
+function ptCfg(){var c=KP.cfg||{};function n(v,d){v=parseFloat(v);return isNaN(v)?d:v;}return {per:n(c.per,1),dl:n(c.dl,1),tb:n(c.tb,1),fast:n(c.fast,1),fm:n(c.fm,10),hp:n(c.hp,1),head:c.head||'',since:n(c.since,0),own:n(c.own,2),dsh:n(c.dsh,1),v2:!!c.v2,hs:Array.isArray(c.hs)?c.hs:['Ramesh']};}
+function hsList(){try{return ptCfg().hs.map(function(x){return String(x).trim().toLowerCase();}).filter(Boolean);}catch(e){return ['ramesh'];}}
+function hsHas(n){return !!n&&hsList().indexOf(String(n).trim().toLowerCase())>=0;}
+function hiRec(rec){var r=Object.assign({},rec);r.items=(rec.items||[]).map(function(x){return Object.assign({},x,{name:hiOf(x.name)});});return r;}
 function ptMk(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2);}
 function ptStaff(n){n=String(n||'').trim().toLowerCase();if(!n)return '';var L=KST.concat(KAD);for(var i=0;i<L.length;i++)if(String(L[i]).toLowerCase()===n)return L[i];return '';}
 function ptScan(){
@@ -3100,6 +3103,7 @@ function ptBox(){
    +num('pt-per','Accept par (dusre department ka)',c.per)+num('pt-own','Apne department ka accept kare to',c.own)+num('pt-dsh','Dusre ne accept kiya to department wale ko',c.dsh)+num('pt-fast','Jaldi ready ka bonus',c.fast)+num('pt-fm','Jaldi = kitne minute me',c.fm)+num('pt-dl','Delivery par',c.dl)+num('pt-tb','Table service par',c.tb)
    +'<label style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin:6px 0">Head cook<select id="pt-head" style="max-width:55%;padding:8px;border:1px solid var(--line);border-radius:10px;font:inherit"><option value="">\u2014 koi nahi \u2014</option>'+KAD.concat(KST).concat(c.head&&KST.indexOf(c.head)<0&&KAD.indexOf(c.head)<0?[c.head]:[]).map(function(n){return '<option value="'+esc(n)+'"'+(n===c.head?' selected':'')+'>'+esc(n)+'</option>';}).join('')+'</select></label>'
    +num('pt-hp','Head cook ko har ready order par',c.hp)
+   +'<label style="display:block;margin:8px 0">Hamesha Hindi me jaankari wale staff (comma se)<input id="pt-hs" type="text" value="'+esc(c.hs.join(', '))+'" placeholder="Ramesh" style="width:100%;box-sizing:border-box;padding:8px;margin-top:4px;border:1px solid var(--line);border-radius:10px;font:inherit"></label>'
    +'<button type="button" class="btn primary" id="pt-save" style="margin-top:8px">Save karo</button><div id="pt-msg" style="margin-top:6px;font-size:.88rem"></div>'
   +'<div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--line)"><b>\uD83D\uDEE0 Points sudharo</b><div style="display:flex;gap:6px;margin:6px 0"><select id="pt-ad-n" style="flex:1;padding:8px;border:1px solid var(--line);border-radius:10px;font:inherit">'+KAD.concat(KST).map(function(n){return '<option value="'+esc(n)+'">'+esc(n)+'</option>';}).join('')+'</select><input id="pt-ad-v" type="number" inputmode="decimal" placeholder="Kitne point (jaise 5)" style="width:100px;padding:8px;border:1px solid var(--line);border-radius:10px;font:inherit"></div><button type="button" class="btn small" id="pt-ad">\u2795 Jodo</button> <button type="button" class="btn small" id="pt-sb">\u2796 Ghatao</button> <button type="button" class="btn small" id="pt-rs">Billing wale points zero karo (aaj se naya)</button><div id="pt-ad-m" style="margin-top:6px;font-size:.85rem"></div></div>';
   function adj(sg){var nm=box.querySelector('#pt-ad-n').value,v=Math.abs(parseFloat(box.querySelector('#pt-ad-v').value))*sg,mm=box.querySelector('#pt-ad-m');
@@ -3114,7 +3118,7 @@ function ptBox(){
   box.querySelector('#pt-save').onclick=function(){
     var g=function(i){return parseFloat(box.querySelector('#'+i).value)||0;},msg=box.querySelector('#pt-msg');
     if(!kPtsRef){msg.textContent='Kitchen sync chalu nahi hai.';msg.style.color='#c0392b';return;}
-    var cfg={per:Math.max(0,g('pt-per')),own:g('pt-own'),dsh:g('pt-dsh'),fast:g('pt-fast'),fm:Math.max(1,g('pt-fm')),dl:g('pt-dl'),tb:g('pt-tb'),hp:g('pt-hp'),head:box.querySelector('#pt-head').value};
+    var cfg={per:Math.max(0,g('pt-per')),own:g('pt-own'),dsh:g('pt-dsh'),fast:g('pt-fast'),fm:Math.max(1,g('pt-fm')),dl:g('pt-dl'),tb:g('pt-tb'),hp:g('pt-hp'),head:box.querySelector('#pt-head').value,hs:box.querySelector('#pt-hs').value.split(',').map(function(x){return x.trim();}).filter(Boolean)};
     KP.cfg=Object.assign({},KP.cfg,cfg);try{kPtsRef.set({cfg:cfg},{merge:true}).then(null,function(){});}catch(e){}
     msg.textContent='\u2714 Save ho gaya';msg.style.color='#1a7f37';
   };
@@ -3141,7 +3145,7 @@ function kSend(rec,force){
   if(ex&&ex.sig===sig&&KNOWN[ex.st]&&!force)return;
   var kt=rec.kt||'',whole=kt==='*'||kt.slice(0,2)==='s:',to=kt.slice(0,2)==='s:'?kt.slice(2):'',dm0=kt?function(){return kt;}:kDeptMap(),dm=whole?function(){return '';}:dm0,its=rec.items.filter(function(x){return whole?true:dm0(x.name);});
   if(!its.length){if(ex&&KNOWN[ex.st])kCancel(rec.id);return;} /* no dish has a department: nothing goes to the kitchen */
-  kPush({id:rec.id,no:rec.no,ot:billOt(rec),tbl:rec.tbl||0,name:rec.name||'',items:its.map(function(x){return {n:(KHI()?hiOf(x.name):x.name)+(x.portion?' ('+x.portion+')':''),q:x.qty,d:dm(x.name),nt:x.nt||''};}),bn:rec.bn||'',to:to,mob:String(rec.mob||'').replace(/\D/g,'').slice(-10),addr:rec.addr||'',tot:rec.pay||0,dvn:kDv(rec).n,dvm:kDv(rec).m,dvt:kDvText(rec),ts:Date.now(),bts:rec.ts,st:'new',at:0,rt:0,aby:'',ds:(function(){var z={};its.forEach(function(x){var dd=dm(x.name);if(dd)z[dd]={st:'new',t:0,rr:'',hd:0,by:''};});return z;})(),hd:0,sig:sig,pd:kPd(rec).pd,pdue:kPd(rec).pdue,ed:(ex&&KNOWN[ex.st])?1:0,ch:(ex&&KNOWN[ex.st]&&ex.items&&ex.st!=='cancelled')?{f:ex.items.map(function(x){return x.q+' x '+x.n;}).join(', '),t:its.map(function(x){return x.qty+' x '+x.name+(x.portion?' ('+x.portion+')':'');}).join(', '),at:Date.now()}:null});
+  kPush({id:rec.id,no:rec.no,ot:billOt(rec),tbl:rec.tbl||0,name:rec.name||'',items:its.map(function(x){return {n:(KHI()?hiOf(x.name):x.name)+(x.portion?' ('+x.portion+')':''),h:hiOf(x.name)+(x.portion?' ('+x.portion+')':''),q:x.qty,d:dm(x.name),nt:x.nt||''};}),bn:rec.bn||'',to:to,mob:String(rec.mob||'').replace(/\D/g,'').slice(-10),addr:rec.addr||'',tot:rec.pay||0,dvn:kDv(rec).n,dvm:kDv(rec).m,dvt:kDvText(rec),ts:Date.now(),bts:rec.ts,st:'new',at:0,rt:0,aby:'',ds:(function(){var z={};its.forEach(function(x){var dd=dm(x.name);if(dd)z[dd]={st:'new',t:0,rr:'',hd:0,by:''};});return z;})(),hd:0,sig:sig,pd:kPd(rec).pd,pdue:kPd(rec).pdue,ed:(ex&&KNOWN[ex.st])?1:0,ch:(ex&&KNOWN[ex.st]&&ex.items&&ex.st!=='cancelled')?{f:ex.items.map(function(x){return x.q+' x '+x.n;}).join(', '),t:its.map(function(x){return x.qty+' x '+x.name+(x.portion?' ('+x.portion+')':'');}).join(', '),at:Date.now()}:null});
 }
 function kCancel(id){var ex=KO[id];if(ex&&ex.st!=='cancelled'&&ex.st!=='done')kPush({id:id,st:'cancelled',ct:Date.now()});}
 function kDur(ms){var s=Math.max(0,Math.round(ms/1000)),m=Math.floor(s/60);s=s%60;return m>0?m+' min'+(s?' '+s+' sec':''):s+' sec';}
@@ -5064,7 +5068,7 @@ async function drawKot(rec){
   var tot=0;
   rec.items.forEach(function(x){
     tot+=x.qty;
-    var nm=(KHI()?hiOf(x.name):x.name)+(x.portion?' ('+x.portion+')':'');
+    var nm=((KHI()||(rec.kt&&rec.kt.slice(0,2)==='s:'&&hsHas(rec.kt.slice(2))))?hiOf(x.name):x.name)+(x.portion?' ('+x.portion+')':'');
     g.font=F(800,32);
     var lines=wrap(nm,W-2*M-92);
     if(x.nw>0){g.fillStyle='#FFE81A';g.fillRect(M-8,y-38,W-2*M+16,(lines.length-1)*38+56);}
