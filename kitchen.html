@@ -148,7 +148,7 @@ body:not([data-role=staff]) #pwb{display:none}
 <div id="list"></div>
 <script>
 (function(){
-  var KBUILD=28,KDATE="23 Dec 2026",EXPH=5,NEEDUNL=false,CLR=0,CLRARM=0;try{CLR=+localStorage.getItem('hr12-k-clr')||0;}catch(e){}
+  var KBUILD=29,KDATE="25 Dec 2026",EXPH=5,NEEDUNL=false,CLR=0,CLRARM=0;window.KBUILD=KBUILD;window.KDATE=KDATE;try{CLR=+localStorage.getItem('hr12-k-clr')||0;}catch(e){}
   var TABS_A=[['new','🆕','Naye','OK dabao'],['acc','🔥','Ban rahe','Ready karo'],['rdy','✅','Ready','Hide karo'],['all','📋','Sab KOT','sab orders']],TABS_S=[['new','🆕','Naya order','OK dabao'],['acc','🔥','Ban raha','Ready karo'],['rdy','✅','Order ready','Complete karo'],['done','📦','Order complete','ho chuke']],TABS=TABS_A,PREVCNT={},PREVTAB='new';
   var LASTSTAFF='',ME=null,ROLE='',KUR=null,USERS=null,UL=false,TRIES=0,LOCKT=0,SESSK='hr12-k-sess',ADMV='',ADMPW='',DELARM='',PTS={},KPR=null;
   var ORD={},TAB='new',REF=null,SEEN={},FIRST=true,SOUND=true,AC=null,STAT='';
@@ -648,6 +648,14 @@ body:not([data-role=staff]) #pwb{display:none}
 (function(){var last='',ld='',lt='',lv='';setInterval(function(){try{if(!window.AndroidKitchen)return;var c=localStorage.getItem('hr12-dhaba-fbcfg');if(c&&c!==last){last=c;AndroidKitchen.setConfig(c);}var d=localStorage.getItem('hr12-k-dep')||'[]';try{var da=JSON.parse(d)||[],ss=JSON.parse(localStorage.getItem('hr12-k-sess')||'null');if(ss&&ss.u&&da[0]!=='__logout__'){da.push('@@'+(localStorage.getItem('hr12-k-role')==='admin'?'*':ss.u));d=JSON.stringify(da);}}catch(e){}if(d!==ld){ld=d;AndroidKitchen.setDeps(d);}var t=localStorage.getItem('hr12-k-tone')||'t3';if(t!==lt){lt=t;AndroidKitchen.setTone(t);}var v=localStorage.getItem('hr12-k-voice')||'';if(v!==lv){lv=v;var o={};try{o=JSON.parse(v||'{}')||{};}catch(e){}AndroidKitchen.setVoice(o.on!==false);if(AndroidKitchen.setVoiceOpt)AndroidKitchen.setVoiceOpt(o.rate||0.7,o.male!==false);}}catch(e){}},3000);})();
 </script>
 <script>(function(){function f(t){try{var d=new Date(t);return d.toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})+', '+d.toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'});}catch(e){return '';}}
-var kk='hr12-kvseen-25',t;try{t=+localStorage.getItem(kk);if(!t){t=Date.now();localStorage.setItem(kk,String(t));}}catch(e){t=Date.now();}
-var el=document.getElementById('vtag');if(el)el.textContent='Kitchen v25 \u00B7 Update: '+'23 Dec 2026'+' \u00B7 Phone par laga: '+f(t);})();</script>
+var B=window.KBUILD||0,kk='hr12-kvseen-'+B,t;try{t=+localStorage.getItem(kk);if(!t){t=Date.now();localStorage.setItem(kk,String(t));}}catch(e){t=Date.now();}
+var el=document.getElementById('vtag');if(el){el.textContent='Kitchen v'+B+' \u00B7 Update: '+(window.KDATE||'')+' \u00B7 Phone par laga: '+f(t)+' ';
+var bt=document.createElement('button');bt.type='button';bt.textContent='\uD83D\uDD04 Update';bt.style.cssText='margin-left:6px;padding:4px 10px;border-radius:10px;border:1px solid #3a4a5a;background:#1c2b38;color:#fff;font:inherit;cursor:pointer';
+var URL0='https://vikash-myapp.github.io/Billing/kitchen.html';
+bt.onclick=function(){bt.disabled=true;bt.textContent='Check ho raha hai...';
+ fetch(URL0+'?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(h){var m=/KBUILD=(\d+)/.exec(h),nb=m?+m[1]:0;
+  if(nb>B){bt.textContent='v'+nb+' mil gaya, laga raha hoon...';return fetch(URL0,{cache:'reload'}).then(function(){location.reload();});}
+  bt.textContent='\u2714 Pehle se latest (v'+B+')';setTimeout(function(){bt.disabled=false;bt.textContent='\uD83D\uDD04 Update';},2500);})
+ .catch(function(){bt.textContent='\u274C Net / GitHub nahi mila';setTimeout(function(){bt.disabled=false;bt.textContent='\uD83D\uDD04 Update';},2500);});};
+el.appendChild(bt);}})();</script>
 </body></html>
