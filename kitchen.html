@@ -145,10 +145,11 @@ body:not([data-role=staff]) #pwb{display:none}
 <header><h1><span class="dot" id="dot"></span>HR 12 Kitchen</h1><button class="hb" id="snd" type="button">🔔 Awaaz ON</button><button class="hb" id="tnb" type="button">🎵 / 👥</button><button class="hb" id="adb" type="button">👤</button><button class="hb" id="ptb" type="button">🏆</button><button class="hb" id="cfgb" type="button">⚙️</button><button class="hb" id="pwb" type="button">🔑</button><button class="hb" id="lgo" type="button">🚪</button><div id="tones" hidden></div></header><div id="vtag" style="padding:3px 12px;font-size:.72rem;color:#8aa;text-align:right"></div><div id="depbar" hidden style="padding:6px 12px;background:#1C2A34;color:#9fd8ff;font-weight:700;font-size:.85rem"></div><div id="lock" hidden style="background:#B3261E;color:#fff;padding:10px 12px;font-weight:700;text-align:center">🔇 Awaaz abhi band hai — screen par kahin ek baar dabao (phir order aate hi bajegi)</div>
 <div id="setup" class="setup" hidden></div>
 <div id="lg" hidden></div><div id="adm" hidden></div><div id="ldb" hidden></div><div id="pwm" hidden></div><div id="msgm" hidden></div><div id="flash"></div><div id="toast"></div><div id="rjm" hidden><div class="bx"><b style="font-size:1.1rem">❌ Reject ka karan batao</b><div class="rs" id="rjs"></div><input id="rjt" type="text" placeholder="Ya apna karan likho..." maxlength="80"><div style="display:flex;gap:8px;margin-top:12px"><button type="button" class="btn gr" id="rjx">Wapas</button><button type="button" class="btn no" id="rjok" style="flex:1;background:#E5484D">Reject karo</button></div></div></div><div class="tabs" id="tabs"></div>
+<div id="clbar" style="padding:8px 12px"></div>
 <div id="list"></div>
 <script>
 (function(){
-  var KBUILD=31,KDATE="25 Dec 2026",EXPH=5,NEEDUNL=false,CLR=0,CLRARM=0;window.KBUILD=KBUILD;window.KDATE=KDATE;try{CLR=+localStorage.getItem('hr12-k-clr')||0;}catch(e){}
+  var KBUILD=32,KDATE="25 Dec 2026",EXPH=5,NEEDUNL=false,CLR=0,CLRARM=0;window.KBUILD=KBUILD;window.KDATE=KDATE;try{CLR=+localStorage.getItem('hr12-k-clr')||0;}catch(e){}
   var TABS_A=[['new','🆕','Naye','OK dabao'],['acc','🔥','Ban rahe','Ready karo'],['rdy','✅','Ready','Hide karo'],['all','📋','Sab KOT','sab orders']],TABS_S=[['new','🆕','Naya order','OK dabao'],['acc','🔥','Ban raha','Ready karo'],['rdy','✅','Order ready','Complete karo'],['done','📦','Order complete','ho chuke']],TABS=TABS_A,PREVCNT={},PREVTAB='new';
   var LASTSTAFF='',ME=null,ROLE='',KUR=null,USERS=null,UL=false,TRIES=0,LOCKT=0,SESSK='hr12-k-sess',ADMV='',ADMPW='',DELARM='',PTS={},KPR=null;
   var ORD={},TAB='new',REF=null,SEEN={},FIRST=true,SOUND=true,AC=null,STAT='';
@@ -317,6 +318,30 @@ body:not([data-role=staff]) #pwb{display:none}
     return '<div class="sub" style="text-align:left;margin-top:6px"><b>Department ka haal:</b>'+rows.map(function(d){var x=o.dst[d];return '<div>'+esc(d)+' — '+IC[x.st]+(x.by?' ('+esc(x.by)+')':'')+'</div>';}).join('')+'</div>';
   }
   function iname(i){try{var hs=(PTS.cfg&&PTS.cfg.hs)||['Ramesh'];if(i.h&&ME&&hs.some(function(x){return String(x).trim().toLowerCase()===String(ME.name).toLowerCase();}))return i.h;}catch(e){}return i.n;}
+
+  var CLM={};
+  function clMine(){return Object.keys(CLM).map(function(i){return CLM[i];}).filter(function(c){return c&&c.id&&c.by&&ME&&c.by===ME.name&&Date.now()-(c.ts||0)<36*3600*1000;}).sort(function(a,b){return (b.ts||0)-(a.ts||0);}).slice(0,6);}
+  function clPend(){return Object.keys(CLM).map(function(i){return CLM[i];}).filter(function(c){return c&&c.id&&c.st==='ready'&&Date.now()-(c.ts||0)<72*3600*1000;}).sort(function(a,b){return (a.ts||0)-(b.ts||0);});}
+  function clLabel(c){return (c.ot==='table'?'Table '+(c.tbl||''):c.ot==='delivery'?'Delivery':'Walk-in')+' \u00B7 '+c.txt;}
+  function clSet(id,p){var o={};o[id]=p;if(CLM[id])Object.assign(CLM[id],p);if(REF)REF.set({claims:o},{merge:true}).then(null,function(){});clRender();}
+  function clRender(){var el=$('#clbar');if(!el)return;if(!ME){el.innerHTML='';return;}
+    var h='';
+    if(ROLE==='staff'){h+='<button type="button" class="btn ok" data-cl="new" style="width:100%">\u2795 Mera order (apne liye / khud liya)</button>';
+      clMine().forEach(function(c){var s=c.st==='new'?'<button type="button" class="btn rdy" data-cl="rdy" data-id="'+esc(c.id)+'" style="margin-top:6px">\uD83C\uDF7D Ready karo</button>':c.st==='ready'?'<div style="color:#FFD27A;font-weight:700;margin-top:4px">\u23F3 Admin approval baaki</div>':c.st==='ok'?'<div style="color:#6FDC8C;font-weight:700;margin-top:4px">\u2705 Approve hua \u2014 point mil jayenge</div>':'<div style="color:#FF8A80;font-weight:700;margin-top:4px">\u274C Admin ne reject kiya</div>';
+        h+='<div style="margin-top:8px;padding:10px;border-radius:12px;background:#1b2733"><b>'+esc(clLabel(c))+'</b>'+s+'</div>';});}
+    if(ROLE==='admin'){var P=clPend();if(P.length){h+='<div style="font-weight:800;color:#F5B700;margin:4px 0">\uD83D\uDD14 Staff ke apne order \u2014 approval chahiye</div>';
+      P.forEach(function(c){h+='<div style="margin-top:8px;padding:10px;border-radius:12px;background:#2a2410;border:1px solid #F5B700"><b>'+esc(c.by)+'</b> \u2014 '+esc(clLabel(c))+'<div style="display:flex;gap:8px;margin-top:8px"><button type="button" class="btn ok" data-cl="ok" data-id="'+esc(c.id)+'" style="flex:1">\u2705 Approve</button><button type="button" class="btn no" data-cl="no" data-id="'+esc(c.id)+'" style="flex:1">Reject</button></div></div>';});}}
+    el.innerHTML=h;}
+  function clForm(){var old=document.getElementById('clf');if(old)old.remove();var d=document.createElement('div');d.id='clf';d.style.cssText='position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center';
+    d.innerHTML='<div style="background:#16212b;color:#fff;border-radius:16px 16px 0 0;padding:16px;width:100%;max-width:480px"><b style="font-size:1.1rem">\u2795 Mera order</b><label style="display:block;margin:10px 0 4px">Kaisa order</label><select id="clt" style="width:100%;padding:10px;font:inherit"><option value="walk">Walk-in</option><option value="table">Table</option><option value="delivery">Delivery</option></select><input id="cln" type="number" inputmode="numeric" placeholder="Table number" hidden style="width:100%;box-sizing:border-box;padding:10px;margin-top:8px;font:inherit"><label style="display:block;margin:10px 0 4px">Kya order hai</label><textarea id="clx" rows="3" placeholder="Jaise: 2 roti 1 dal fry" style="width:100%;box-sizing:border-box;padding:10px;font:inherit"></textarea><div style="display:flex;gap:8px;margin-top:12px"><button type="button" class="btn gr" id="clc" style="flex:1">Wapas</button><button type="button" class="btn ok" id="cls" style="flex:1">Add karo</button></div></div>';
+    document.body.appendChild(d);d.addEventListener('change',function(e){if(e.target.id==='clt')$('#cln').hidden=e.target.value!=='table';});
+    d.addEventListener('click',function(e){if(e.target===d||e.target.id==='clc'){d.remove();return;}
+      if(e.target.id==='cls'){var tx=$('#clx').value.trim();if(!tx){$('#clx').focus();return;}var id='c'+Date.now(),ot=$('#clt').value,c={id:id,by:ME.name,txt:tx.slice(0,200),ot:ot,tbl:ot==='table'?(+$('#cln').value||0):0,ts:Date.now(),st:'new'};CLM[id]=c;var o={};o[id]=c;if(REF)REF.set({claims:o},{merge:true}).then(null,function(){});d.remove();clRender();toast('Order add ho gaya \u2014 ready hone par "Ready karo" dabao');}});}
+  document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-cl]');if(!b||!ME)return;var a=b.getAttribute('data-cl'),id=b.getAttribute('data-id');
+    if(a==='new'){clForm();return;}
+    if(a==='rdy'){clSet(id,{st:'ready',rt:Date.now()});return;}
+    if(ROLE==='admin'&&a==='ok'){clSet(id,{st:'ok',ok:Date.now(),ab:ME.name});toast('\u2705 Approve ho gaya');return;}
+    if(ROLE==='admin'&&a==='no'){clSet(id,{st:'no',ok:Date.now(),ab:ME.name});return;}});
   function card(o){
     var late=(Date.now()-o.ts)>15*60000&&(o.st==='new'||o.st==='accepted');
     var b='';
@@ -396,7 +421,7 @@ body:not([data-role=staff]) #pwb{display:none}
     if(my&&my.length){for(var i=0;i<my.length;i++){var e=ds[my[i]];if(e&&e.by&&e.st!=='rejected')return e.by;}return '';}
     return o.aby||'';}
   function onSnap(s){
-    var d=s&&s.exists?(s.data()||{}):{},nx=d.orders||{},fresh=[],taken=[],canc=false;DEPS=d.deps||[];MSGS=d.msgs||{};EXPH=(+d.exp>0)?+d.exp:5;
+    var d=s&&s.exists?(s.data()||{}):{},nx=d.orders||{},fresh=[],taken=[],canc=false;DEPS=d.deps||[];MSGS=d.msgs||{};CLM=d.claims||{};try{clRender();}catch(e){}EXPH=(+d.exp>0)?+d.exp:5;
     Object.keys(nx).forEach(function(k){var q=nx[k];if(q&&typeof q==='object'){if(!q.id)q.id=k;if(!q.st)q.st='new';}});
     Object.keys(nx).forEach(function(k){var o=nx[k];if(!SEEN[k]){SEEN[k]=1;if(o.st==='new'&&!FIRST&&Date.now()-o.ts<10*60000&&!view(o).hide)fresh.push(o);}
       else if(o.st==='new'&&ORD[k]&&ORD[k].st!=='new'&&ORD[k].ts!==o.ts&&!view(o).hide)fresh.push(o);
@@ -476,7 +501,7 @@ body:not([data-role=staff]) #pwb{display:none}
   }
   function setMe(name){
     var u=USERS&&USERS[name];if(!u)return;
-    var first=!ME;ME={name:name,role:u.role==='admin'?'admin':'staff'};ROLE=ME.role;
+    var first=!ME;ME={name:name,role:u.role==='admin'?'admin':'staff'};ROLE=ME.role;setTimeout(function(){try{clRender();}catch(e){}},50);
     try{localStorage.setItem(SESSK,JSON.stringify({u:name,h:u.h}));}catch(e){}
     setRoleUi();
     if(first){if(ROLE==='staff')applyCfg(u);else loadAdminLocal();TAB='new';}

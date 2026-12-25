@@ -1,7 +1,7 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <script>
 /* Self-update stub: BUILD is this file's version. A newer downloaded copy (Settings > App update) runs instead. */
-var BUILD=465,BDATE="23 Dec 2026";
+var BUILD=466,BDATE="23 Dec 2026";
 (function(){
   if(window.__ovr){try{localStorage.removeItem('hr12-ovr-boot');}catch(e){}return;}
   try{
@@ -3039,10 +3039,10 @@ function kRenameDept(oldN,newN){
   });
 }
 function kPublishDeps(){if(kRef)try{kRef.set({deps:depNames()},{merge:true}).then(null,function(){});}catch(e){}}
-var KST=[],KAD=[],KDEP={};
+var KST=[],KAD=[],KDEP={},KCL={};
 /* ===== Points: delivery / table service / fast bonus / head cook (billing side) ===== */
 var KP={cfg:{},extra:{}},kPtsRef=null;
-function ptCfg(){var c=KP.cfg||{};function n(v,d){v=parseFloat(v);return isNaN(v)?d:v;}return {per:n(c.per,1),dl:n(c.dl,1),tb:n(c.tb,1),fast:n(c.fast,1),fm:n(c.fm,10),hp:n(c.hp,1),head:c.head||'',since:n(c.since,0),own:n(c.own,2),dsh:n(c.dsh,1),v2:!!c.v2,hs:Array.isArray(c.hs)?c.hs:['Ramesh']};}
+function ptCfg(){var c=KP.cfg||{};function n(v,d){v=parseFloat(v);return isNaN(v)?d:v;}return {per:n(c.per,1),dl:n(c.dl,1),tb:n(c.tb,1),fast:n(c.fast,1),fm:n(c.fm,10),hp:n(c.hp,1),head:c.head||'',since:n(c.since,0),own:n(c.own,2),dsh:n(c.dsh,1),cl:n(c.cl,1),v2:!!c.v2,hs:Array.isArray(c.hs)?c.hs:['Ramesh']};}
 function hsList(){try{return ptCfg().hs.map(function(x){return String(x).trim().toLowerCase();}).filter(Boolean);}catch(e){return ['ramesh'];}}
 function hsHas(n){return !!n&&hsList().indexOf(String(n).trim().toLowerCase())>=0;}
 function hiRec(rec){var r=Object.assign({},rec);r.items=(rec.items||[]).map(function(x){return Object.assign({},x,{name:hiOf(x.name)});});return r;}
@@ -3063,6 +3063,8 @@ function ptScan(){
     else if(ot==='table'){nm=ptStaff(b.wt);p=cfg.tb;}
     if(nm&&p>0){give(nm,p);ch.push({id:b.id,n:nm,p:p});}
   });
+  var kcl=[];
+  Object.keys(KCL||{}).forEach(function(id){var c=KCL[id];if(!c||c.st!=='ok'||c.pd||!(c.ok>=SN)||!(c.ok>now-W)||cfg.cl<=0)return;var nm=ptStaff(c.by);if(nm){give(nm,cfg.cl);kcl.push(id);}});
   var sa=[];try{sa=JSON.parse(localStorage.getItem('hr12-pt-ka')||'[]')||[];}catch(e){}
   var kac=[];
   function depMembers(d){return Object.keys(KDEP).filter(function(n){return KDEP[n].indexOf(d)>=0&&ptStaff(n);});}
@@ -3082,13 +3084,14 @@ function ptScan(){
     if(cfg.hp>0&&cfg.head)give(ptStaff(cfg.head),cfg.hp);
     ko.push(id);
   });
-  if(!ko.length&&!ch.length&&!kac.length)return;
+  if(!ko.length&&!ch.length&&!kac.length&&!kcl.length)return;
   var m=ptMk(),cur=(KP.extra&&KP.extra[m])||{},o2={};Object.keys(add).forEach(function(n){o2[n]=r2((+cur[n]||0)+add[n]);});
   PT_BUSY=true;
   try{
     if(Object.keys(o2).length){var pl={extra:{}};pl.extra[m]=o2;KP.extra=KP.extra||{};KP.extra[m]=Object.assign({},cur,o2);kPtsRef.set(pl,{merge:true}).then(null,function(){});}
     ch.forEach(function(c){var nb=clean(getRec('bills',c.id));if(nb){nb.pt={n:c.n,p:c.p,t:now};put('bills',nb);}});
     sa=sa.concat(kac).slice(-3000);try{localStorage.setItem('hr12-pt-ka',JSON.stringify(sa));}catch(e){}
+    kcl.forEach(function(id){var o3={};o3[id]={pd:1};if(KCL[id])KCL[id].pd=1;try{kRef.set({claims:o3},{merge:true}).then(null,function(){});}catch(e){}});
     seen=seen.concat(ko).slice(-1500);try{localStorage.setItem('hr12-pt-ko',JSON.stringify(seen));}catch(e){}
   }catch(e){}
   PT_BUSY=false;
@@ -3101,7 +3104,7 @@ function ptBox(){
   var c=ptCfg();
   function num(id,l,v){return '<label style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin:6px 0">'+l+'<input id="'+id+'" type="number" inputmode="decimal" min="0" step="any" value="'+v+'" style="width:90px;padding:8px;border:1px solid var(--line);border-radius:10px;font:inherit"></label>';}
   box.innerHTML='<b>\u2B50 Staff points ke rules</b><div style="color:var(--muted);font-size:.85rem;margin:4px 0 6px">Kitchen app ki leaderboard me ye sab jud kar dikhta hai. Delivery boy ka naam Round me chuno, table ka waiter bill me chuno. Naam staff list se match hona chahiye.</div>'
-   +num('pt-per','Accept par (dusre department ka)',c.per)+num('pt-own','Apne department ka accept kare to',c.own)+num('pt-dsh','Dusre ne accept kiya to department wale ko',c.dsh)+num('pt-fast','Jaldi ready ka bonus',c.fast)+num('pt-fm','Jaldi = kitne minute me',c.fm)+num('pt-dl','Delivery par',c.dl)+num('pt-tb','Table service par',c.tb)
+   +num('pt-per','Accept par (dusre department ka)',c.per)+num('pt-own','Apne department ka accept kare to',c.own)+num('pt-dsh','Dusre ne accept kiya to department wale ko',c.dsh)+num('pt-fast','Jaldi ready ka bonus',c.fast)+num('pt-fm','Jaldi = kitne minute me',c.fm)+num('pt-cl','Staff ka apna order (admin approve kare to)',c.cl)+num('pt-dl','Delivery par',c.dl)+num('pt-tb','Table service par',c.tb)
    +'<label style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin:6px 0">Head cook<select id="pt-head" style="max-width:55%;padding:8px;border:1px solid var(--line);border-radius:10px;font:inherit"><option value="">\u2014 koi nahi \u2014</option>'+KAD.concat(KST).concat(c.head&&KST.indexOf(c.head)<0&&KAD.indexOf(c.head)<0?[c.head]:[]).map(function(n){return '<option value="'+esc(n)+'"'+(n===c.head?' selected':'')+'>'+esc(n)+'</option>';}).join('')+'</select></label>'
    +num('pt-hp','Head cook ko har ready order par',c.hp)
    +'<label style="display:block;margin:8px 0">Hamesha Hindi me jaankari wale staff (comma se)<input id="pt-hs" type="text" value="'+esc(c.hs.join(', '))+'" placeholder="Ramesh" style="width:100%;box-sizing:border-box;padding:8px;margin-top:4px;border:1px solid var(--line);border-radius:10px;font:inherit"></label>'
@@ -3119,7 +3122,7 @@ function ptBox(){
   box.querySelector('#pt-save').onclick=function(){
     var g=function(i){return parseFloat(box.querySelector('#'+i).value)||0;},msg=box.querySelector('#pt-msg');
     if(!kPtsRef){msg.textContent='Kitchen sync chalu nahi hai.';msg.style.color='#c0392b';return;}
-    var cfg={per:Math.max(0,g('pt-per')),own:g('pt-own'),dsh:g('pt-dsh'),fast:g('pt-fast'),fm:Math.max(1,g('pt-fm')),dl:g('pt-dl'),tb:g('pt-tb'),hp:g('pt-hp'),head:box.querySelector('#pt-head').value,hs:box.querySelector('#pt-hs').value.split(',').map(function(x){return x.trim();}).filter(Boolean)};
+    var cfg={per:Math.max(0,g('pt-per')),own:g('pt-own'),cl:g('pt-cl'),dsh:g('pt-dsh'),fast:g('pt-fast'),fm:Math.max(1,g('pt-fm')),dl:g('pt-dl'),tb:g('pt-tb'),hp:g('pt-hp'),head:box.querySelector('#pt-head').value,hs:box.querySelector('#pt-hs').value.split(',').map(function(x){return x.trim();}).filter(Boolean)};
     KP.cfg=Object.assign({},KP.cfg,cfg);try{kPtsRef.set({cfg:cfg},{merge:true}).then(null,function(){});}catch(e){}
     msg.textContent='\u2714 Save ho gaya';msg.style.color='#1a7f37';
   };
@@ -3238,7 +3241,7 @@ if(window.claude&&window.claude.use)window.claude.use('db').then(function(db){
   try{kPtsRef=db.doc('config/kpts');kPtsRef.onSnapshot(function(sn){var d=sn&&sn.exists?(sn.data()||{}):{};KP={cfg:d.cfg||{},extra:d.extra||{},loaded:1};try{ptScan();ptBox();}catch(e){}},function(){});}catch(e){}
   try{db.doc('config/kusers').onSnapshot(function(sn){var us=sn&&sn.exists?(sn.data()||{}).users:null;if(!us)return;var nm=Object.keys(us).filter(function(n){return us[n]&&us[n].role==='staff';});KDEP={};Object.keys(us).forEach(function(n){var d=us[n]&&us[n].dep;if(Array.isArray(d))KDEP[n]=d.slice();});var ad=Object.keys(us).filter(function(n){return us[n]&&us[n].role==='admin';});if(JSON.stringify(ad)!==JSON.stringify(KAD)){KAD=ad;try{ptBox();}catch(e){}}if(JSON.stringify(nm)!==JSON.stringify(KST)){KST=nm;try{ptBox();wtFill();}catch(e){}try{kToFill();}catch(e){}}},function(){});}catch(e){}
   kRef.onSnapshot(function(sn){
-    var data=sn&&sn.exists?(sn.data()||{}):{},nx=data.orders||{},nm=data.msgs||{};
+    var data=sn&&sn.exists?(sn.data()||{}):{},nx=data.orders||{},nm=data.msgs||{};KCL=data.claims||{};
     if(Array.isArray(data.staff)&&!KST.length){KST=data.staff.slice();try{kToFill();}catch(e){}}
     if(kSeen)Object.keys(nm).forEach(function(k){var a=nm[k],b=KM[k];if(a&&a.ak&&b&&!b.ak){say('\u2714 '+(a.akb||'Kitchen')+' ne message dekha: '+a.txt);kBeep();}});
     var keepM={};Object.keys(KM).forEach(function(k){if(!nm[k]&&KM[k]&&Date.now()-(KM[k].ts||0)<60000)keepM[k]=KM[k];});KM=Object.assign({},nm,keepM);kmRefresh();
