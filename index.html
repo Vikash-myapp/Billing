@@ -1,7 +1,7 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <script>
 /* Self-update stub: BUILD is this file's version. A newer downloaded copy (Settings > App update) runs instead. */
-var BUILD=464,BDATE="23 Dec 2026";
+var BUILD=465,BDATE="23 Dec 2026";
 (function(){
   if(window.__ovr){try{localStorage.removeItem('hr12-ovr-boot');}catch(e){}return;}
   try{
@@ -1366,6 +1366,7 @@ var MENU=[
 ];
 
 var S={addOld:true,cat:'all',q:'',items:[],dtype:'amt',mode:'',recvAuto:true,saved:false,ts:0,no:'',id:'',edit:false,open:false,ot:'delivery',tbl:0};
+try{S.kto=localStorage.getItem('hr12-kto-def')||'';}catch(e){}
 var L={sel:null,q:'',due:true,mode:'cash'};
 S.fmt='jpg';try{var f0=localStorage.getItem('hr12-dhaba-fmt');if(f0==='none')S.fmt=f0;}catch(e){}
 var dl=null,dbh=null,warned=false;
@@ -3136,7 +3137,7 @@ function kToFill(){var el=document.getElementById('si-kto');if(!el)return;var dn
   if(S.kto&&S.kto!=='*'&&S.kto.slice(0,2)!=='s:'&&dn.indexOf(S.kto)<0)dn.push(S.kto);
   var op=function(v,t){return '<option value="'+esc(v)+'"'+(v===S.kto?' selected':'')+'>'+esc(t)+'</option>';};
   el.innerHTML=op('','Department ke hisaab se')+op('*','\uD83D\uDCE2 Sabhi ko bhejo')+(sn.length?'<optgroup label="Staff ko poora order">'+sn.map(function(n){return op('s:'+n,'\uD83D\uDC64 '+n);}).join('')+'</optgroup>':'')+(dn.length?'<optgroup label="Department ko poora order">'+dn.map(function(n){return op(n,'Poora order: '+n);}).join('')+'</optgroup>':'');el.hidden=S.kit===false;}
-document.addEventListener('change',function(e){if(!e.target)return;if(e.target.id==='si-kchk'){S.kit=e.target.checked;kToFill();}if(e.target.id==='si-kto')S.kto=e.target.value;});
+document.addEventListener('change',function(e){if(!e.target)return;if(e.target.id==='si-kchk'){S.kit=e.target.checked;kToFill();}if(e.target.id==='si-kto'){S.kto=e.target.value;try{localStorage.setItem('hr12-kto-def',S.kto);}catch(x){}}});
 setTimeout(function(){try{kToFill();}catch(e){}},1500);
 
 function KHI(){try{return localStorage.getItem('hr12-khi')==='1';}catch(e){return false;}}
@@ -3282,7 +3283,7 @@ function saveBill(){
 }
 function resetBill(){
   $('#dateform').hidden=true;$('#unmatched').hidden=true;
-  S.kit=true;S.kto='';try{$('#si-kchk').checked=true;kToFill();}catch(e){}S.addOld=true;S.once=false;S.editId='';S.items=[];S.estId='';S.ot='delivery';S.tbl=0;S.saved=false;S.ts=0;S.dtype='amt';S.mode='';S.credit=false;S.recvAuto=true;
+  S.kit=true;S.kto=(function(){try{return localStorage.getItem('hr12-kto-def')||'';}catch(e){return '';}})();try{$('#si-kchk').checked=true;kToFill();}catch(e){}S.addOld=true;S.once=false;S.editId='';S.items=[];S.estId='';S.ot='delivery';S.tbl=0;S.saved=false;S.ts=0;S.dtype='amt';S.mode='';S.credit=false;S.recvAuto=true;
   ['#cname','#cmob','#caddr','#bnote','#wt','#delivery','#packing','#rapido','#service','#discount','#rcv'].forEach(function(s){$(s).value='';});
   setSeg('#dtype','t','amt');setSeg('#mode','m','');$('#dsym').textContent='₹';
   $('#saveerr').hidden=true;$('#copybox').hidden=true;
