@@ -1,7 +1,7 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <script>
 /* Self-update stub: BUILD is this file's version. A newer downloaded copy (Settings > App update) runs instead. */
-var BUILD=469,BDATE="23 Dec 2026";
+var BUILD=472,BDATE="23 Dec 2026";
 (function(){
   if(window.__ovr){try{localStorage.removeItem('hr12-ovr-boot');}catch(e){}return;}
   try{
@@ -2946,13 +2946,15 @@ function clHomeRender(){var el=document.getElementById('h-claims');if(!el)return
   var sg=JSON.stringify(L.map(function(c){return [c.id,c.st,c.bl];}));if(sg===CLHS)return;CLHS=sg;
   if(!L.length){el.innerHTML='';return;}
   el.innerHTML='<div style="font-weight:800;margin:0 0 6px">\uD83D\uDCE5 Staff ke order ('+L.length+')</div>'+L.map(function(c){var tot=0;clItems(c).forEach(function(x){tot+=x.r*x.q;});
-    return '<div style="padding:10px;border-radius:12px;border:1px solid var(--line);margin:0 0 8px"><b>'+esc(c.by)+'</b> \u00B7 '+(c.ot==='table'?'Table '+(c.tbl||''):c.ot==='delivery'?'Delivery':'Walk-in')+' \u00B7 '+(c.st==='ok'?'\u2705 approve':c.st==='ready'?'\uD83C\uDF7D ready':'\u23F3 ban raha')+'<div style="margin:4px 0;font-size:.92rem">'+clItems(c).map(function(x){return esc(x.q+' x '+x.n+(x.p?' ('+x.p+')':''));}).join(', ')+(c.nt?'<br>\uD83D\uDCDD '+esc(c.nt):'')+'</div><button type="button" class="btn small primary" data-clbill="'+esc(c.id)+'">\uD83E\uDDFE Bill banao \u00B7 '+money(tot)+'</button></div>';}).join('');}
+    return '<div style="padding:10px;border-radius:12px;border:1px solid var(--line);margin:0 0 8px"><b>'+esc(c.by)+'</b> \u00B7 '+(c.ot==='table'?'Table '+(c.tbl||''):c.ot==='delivery'?'Delivery: '+esc(c.cn||'')+(c.cm?' '+esc(c.cm):''):'Walk-in')+' \u00B7 '+(c.st==='ok'?'\u2705 approve':c.st==='ready'?'\uD83C\uDF7D ready':'\u23F3 ban raha')+' \u00B7 '+(c.pm==='cash'?'\uD83D\uDCB5 Cash mila':c.pm==='online'?'\uD83D\uDCF2 Online mila':'\u23F3 Payment baaki')+'<div style="margin:4px 0;font-size:.92rem">'+clItems(c).map(function(x){return esc(x.q+' x '+x.n+(x.p?' ('+x.p+')':''));}).join(', ')+(c.nt?'<br>\uD83D\uDCDD '+esc(c.nt):'')+'</div><button type="button" class="btn small primary" data-clbill="'+esc(c.id)+'">\uD83E\uDDFE Bill banao \u00B7 '+money(tot)+'</button></div>';}).join('');}
 function mkNoFree(){var d=new Date(),dk=dateKey(d),max=0;D.bills.forEach(function(b){if(b.d!==dk)return;var n=parseInt(String(b.no).split('-')[1],10);if(n>max)max=n;});
   var idp=dk.replace(/-/g,'')+'-',seq=String(max+1).padStart(3,'0'),g=0;while(g++<500&&D.pays.some(function(p){return p.bid===idp+seq;})){seq=String(parseInt(seq,10)+1).padStart(3,'0');}
   return {no:pad(d.getMonth()+1)+pad(d.getDate())+'-'+seq,id:idp+seq,ts:d.getTime(),d:dk};}
 function clBill(id){var c=KCL[id];if(!c||c.bl)return;var its=clItems(c);if(!its.length)return;
   var nn=mkNoFree(),sub=0;its.forEach(function(x){sub+=x.r*x.q;});sub=r2(sub);
-  var rec={id:nn.id,no:nn.no,d:nn.d,ts:nn.ts,cust:'',name:'Staff: '+c.by,mob:'',addr:'',items:its.map(function(x){return {name:x.n,portion:x.p||'',rate:x.r,qty:x.q,nt:''};}),sub:sub,dl:0,pk:0,rp:0,sv:0,disc:0,pay:sub,rcv:0,prev:0,mode:'',cr:0,ot:c.ot||'walk',tbl:c.ot==='table'?(c.tbl||0):0,kk:0,kt:'',bn:(c.nt||'').slice(0,200),wt:c.ot==='table'?c.by:''};
+  var dl=c.ot==='delivery',cn=dl?String(c.cn||'').trim():'',cm=dl?String(c.cm||'').replace(/\D/g,'').slice(-10):'',ca=dl?String(c.ca||'').trim():'',cu0='';
+  try{cu0=dl&&(cn||cm)?upsertCust(cn,cm.length===10?cm:'',ca).id:upsertCust('Regular Order','','').id;}catch(e){}
+  var rec={id:nn.id,no:nn.no,d:nn.d,ts:nn.ts,cust:cu0,name:cn,mob:cm.length===10?cm:'',addr:ca,by:c.by,items:its.map(function(x){return {name:x.n,portion:x.p||'',rate:x.r,qty:x.q,nt:''};}),sub:sub,dl:0,pk:0,rp:0,sv:0,disc:0,pay:sub,rcv:(c.pm==='cash'||c.pm==='online')?sub:0,prev:0,mode:(c.pm==='cash'||c.pm==='online')?c.pm:'',cr:0,ot:c.ot||'walk',tbl:c.ot==='table'?(c.tbl||0):0,kk:0,kt:'',bn:(c.nt||'').slice(0,200),wt:c.ot==='table'?c.by:''};
   put('bills',rec);if(rec.ot==='delivery')try{rndAttach(rec);}catch(e){}
   KCL[id].bl=rec.id;CLHS='';try{var o={};o[id]={bl:rec.id};kRef.set({claims:o},{merge:true}).then(null,function(){});}catch(e){}
   try{renderData();}catch(e){}clHomeRender();say('Bill '+rec.no+' ban gaya ('+money(sub)+')');}
