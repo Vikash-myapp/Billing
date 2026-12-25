@@ -1,7 +1,7 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <script>
 /* Self-update stub: BUILD is this file's version. A newer downloaded copy (Settings > App update) runs instead. */
-var BUILD=467,BDATE="23 Dec 2026";
+var BUILD=469,BDATE="23 Dec 2026";
 (function(){
   if(window.__ovr){try{localStorage.removeItem('hr12-ovr-boot');}catch(e){}return;}
   try{
@@ -790,6 +790,7 @@ header.brand .zoomctl{justify-content:center}
   <p class="hint" id="unmatched" hidden style="color:var(--bad);font-weight:700;margin:0 0 10px"></p>
   <div id="view-home" hidden>
     <div class="clockcard" id="clockcard" aria-live="off"><div class="cc-day" id="cc-day"></div><div class="cc-date" id="cc-date"></div><div class="cc-time" id="cc-time"></div></div>
+    <div id="h-claims" style="margin:0 0 8px"></div>
     <div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin:0 0 8px"><button type="button" class="btn small" id="h-kmsg">💬 Kitchen ko message</button><button type="button" class="btn small" id="h-stats-tog" aria-pressed="false">Hide summary</button></div>
     <div class="hstats" id="h-stats">
       <button type="button" class="hcard" id="h-c-sale"><small id="h-l-sale">Sale (Today)</small><b id="h-sale">₹0</b><small id="h-sale-n"></small></button>
@@ -2933,6 +2934,30 @@ function kPush(o){
 function kPd(b){var d=0;try{d=billDue(b);}catch(e){}var pay=b.pay||0;return d<=0.004?{pd:'paid',pdue:0}:(d<pay-0.004?{pd:'part',pdue:Math.round(d)}:{pd:'due',pdue:Math.round(d)});}
 function kPayScan(){if(!KC.on||!kRef)return;(D.bills||[]).forEach(function(b){var o=KO[b.id];if(!o||!o.sig||o.st==='done'||o.st==='cancelled'||b.canc)return;var x=kPd(b);if(o.pd!==x.pd||o.pdue!==x.pdue)kPush({id:b.id,pd:x.pd,pdue:x.pdue});});}
 setInterval(function(){try{kPayScan();}catch(e){}},4000);
+
+var KMS='';
+function kMenuPub(){if(!kRef||!KC.on)return;try{var cats=[];allCats().forEach(function(c){var es=entriesFor(c);if(!es.length)return;cats.push({t:c.title,it:es.map(function(e){return {n:e.name,f:+e.f||0,h:(e.h==null?null:+e.h),hi:e.hi||''};})});});
+  var sg=JSON.stringify(cats);if(sg===KMS)return;KMS=sg;kRef.set({menu:{cats:cats,ts:Date.now()}},{merge:true}).then(null,function(){});}catch(e){}}
+setInterval(kMenuPub,15000);setTimeout(kMenuPub,5000);
+var CLHS='';
+function clItems(c){return (c.items&&c.items.length)?c.items:[];}
+function clHomeRender(){var el=document.getElementById('h-claims');if(!el)return;
+  var L=Object.keys(KCL||{}).map(function(i){return KCL[i];}).filter(function(c){return c&&c.id&&!c.bl&&c.st!=='no'&&clItems(c).length&&Date.now()-(c.ts||0)<48*3600*1000;}).sort(function(a,b){return (a.ts||0)-(b.ts||0);});
+  var sg=JSON.stringify(L.map(function(c){return [c.id,c.st,c.bl];}));if(sg===CLHS)return;CLHS=sg;
+  if(!L.length){el.innerHTML='';return;}
+  el.innerHTML='<div style="font-weight:800;margin:0 0 6px">\uD83D\uDCE5 Staff ke order ('+L.length+')</div>'+L.map(function(c){var tot=0;clItems(c).forEach(function(x){tot+=x.r*x.q;});
+    return '<div style="padding:10px;border-radius:12px;border:1px solid var(--line);margin:0 0 8px"><b>'+esc(c.by)+'</b> \u00B7 '+(c.ot==='table'?'Table '+(c.tbl||''):c.ot==='delivery'?'Delivery':'Walk-in')+' \u00B7 '+(c.st==='ok'?'\u2705 approve':c.st==='ready'?'\uD83C\uDF7D ready':'\u23F3 ban raha')+'<div style="margin:4px 0;font-size:.92rem">'+clItems(c).map(function(x){return esc(x.q+' x '+x.n+(x.p?' ('+x.p+')':''));}).join(', ')+(c.nt?'<br>\uD83D\uDCDD '+esc(c.nt):'')+'</div><button type="button" class="btn small primary" data-clbill="'+esc(c.id)+'">\uD83E\uDDFE Bill banao \u00B7 '+money(tot)+'</button></div>';}).join('');}
+function mkNoFree(){var d=new Date(),dk=dateKey(d),max=0;D.bills.forEach(function(b){if(b.d!==dk)return;var n=parseInt(String(b.no).split('-')[1],10);if(n>max)max=n;});
+  var idp=dk.replace(/-/g,'')+'-',seq=String(max+1).padStart(3,'0'),g=0;while(g++<500&&D.pays.some(function(p){return p.bid===idp+seq;})){seq=String(parseInt(seq,10)+1).padStart(3,'0');}
+  return {no:pad(d.getMonth()+1)+pad(d.getDate())+'-'+seq,id:idp+seq,ts:d.getTime(),d:dk};}
+function clBill(id){var c=KCL[id];if(!c||c.bl)return;var its=clItems(c);if(!its.length)return;
+  var nn=mkNoFree(),sub=0;its.forEach(function(x){sub+=x.r*x.q;});sub=r2(sub);
+  var rec={id:nn.id,no:nn.no,d:nn.d,ts:nn.ts,cust:'',name:'Staff: '+c.by,mob:'',addr:'',items:its.map(function(x){return {name:x.n,portion:x.p||'',rate:x.r,qty:x.q,nt:''};}),sub:sub,dl:0,pk:0,rp:0,sv:0,disc:0,pay:sub,rcv:0,prev:0,mode:'',cr:0,ot:c.ot||'walk',tbl:c.ot==='table'?(c.tbl||0):0,kk:0,kt:'',bn:(c.nt||'').slice(0,200),wt:c.ot==='table'?c.by:''};
+  put('bills',rec);if(rec.ot==='delivery')try{rndAttach(rec);}catch(e){}
+  KCL[id].bl=rec.id;CLHS='';try{var o={};o[id]={bl:rec.id};kRef.set({claims:o},{merge:true}).then(null,function(){});}catch(e){}
+  try{renderData();}catch(e){}clHomeRender();say('Bill '+rec.no+' ban gaya ('+money(sub)+')');}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-clbill]');if(b)clBill(b.getAttribute('data-clbill'));});
+setInterval(function(){try{clHomeRender();}catch(e){}},2000);
 function kDv(rec){try{var d=dlvOf(rec);return {n:d.n==='Self'?'':String(d.n||''),m:String(d.m||'').replace(/\D/g,'').slice(-10)};}catch(e){return {n:'',m:''};}}
 function kDvText(rec){try{var dn='';try{dn=dlvOf(rec).n;}catch(e){}return '\uD83D\uDEF5 *Delivery ke liye bill*\n'+recText(hsHas(dn)?hiRec(rec):rec);}catch(e){return '';}}
 function kDeptMap(){
@@ -3110,7 +3135,7 @@ function ptBox(){
   +'<div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--line)"><b>\uD83D\uDEE0 Points sudharo</b><div style="display:flex;gap:6px;margin:6px 0"><select id="pt-ad-n" style="flex:1;padding:8px;border:1px solid var(--line);border-radius:10px;font:inherit">'+KAD.concat(KST).map(function(n){return '<option value="'+esc(n)+'">'+esc(n)+'</option>';}).join('')+'</select><input id="pt-ad-v" type="number" inputmode="decimal" placeholder="Kitne point (jaise 5)" style="width:100px;padding:8px;border:1px solid var(--line);border-radius:10px;font:inherit"></div><button type="button" class="btn small" id="pt-ad">\u2795 Jodo</button> <button type="button" class="btn small" id="pt-sb">\u2796 Ghatao</button> <button type="button" class="btn small" id="pt-rs">Billing wale points zero karo (aaj se naya)</button><div id="pt-ad-m" style="margin-top:6px;font-size:.85rem"></div></div>';
   function adj(sg){var nm=box.querySelector('#pt-ad-n').value,v=Math.abs(parseFloat(box.querySelector('#pt-ad-v').value))*sg,mm=box.querySelector('#pt-ad-m');
     if(!kPtsRef||!nm||isNaN(v)||!v){mm.textContent='Naam aur number (+/-) daalo.';mm.style.color='#c0392b';return;}
-    var m=ptMk(),cur=(KP.extra&&KP.extra[m])||{},nv=r2((+cur[nm]||0)+v),pl={extra:{}};pl.extra[m]={};pl.extra[m][nm]=nv;KP.extra=KP.extra||{};KP.extra[m]=Object.assign({},cur,pl.extra[m]);
+    var m=ptMk(),cur=(KP.extra&&KP.extra[m])||{},nv=r2((+cur[nm]||0)+v),pl={extra:{}};pl.extra[m]={};pl.extra[m][nm]=nv;var lid='m:'+Date.now();pl.pending={};pl.pending[lid]={id:lid,st:'ok',lb:'Billing se sudhaar',ts:Date.now(),ln:[{n:nm,p:v,w:'Billing Settings se'}]};KP.pending=Object.assign({},KP.pending||{},pl.pending);KP.extra=KP.extra||{};KP.extra[m]=Object.assign({},cur,pl.extra[m]);
     try{kPtsRef.set(pl,{merge:true}).then(null,function(){});}catch(e){}mm.textContent='\u2714 '+nm+': '+(v>0?'+':'')+v+' point';mm.style.color='#1a7f37';box.querySelector('#pt-ad-v').value='';}
   box.querySelector('#pt-ad').onclick=function(){adj(1);};box.querySelector('#pt-sb').onclick=function(){adj(-1);};
   box.querySelector('#pt-rs').onclick=function(){var mm=box.querySelector('#pt-ad-m');if(!kPtsRef)return;
