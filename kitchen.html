@@ -149,7 +149,7 @@ body:not([data-role=staff]) #pwb{display:none}
 <div id="list"></div>
 <script>
 (function(){
-  var KBUILD=32,KDATE="25 Dec 2026",EXPH=5,NEEDUNL=false,CLR=0,CLRARM=0;window.KBUILD=KBUILD;window.KDATE=KDATE;try{CLR=+localStorage.getItem('hr12-k-clr')||0;}catch(e){}
+  var KBUILD=34,KDATE="25 Dec 2026",EXPH=5,NEEDUNL=false,CLR=0,CLRARM=0;window.KBUILD=KBUILD;window.KDATE=KDATE;try{CLR=+localStorage.getItem('hr12-k-clr')||0;}catch(e){}
   var TABS_A=[['new','🆕','Naye','OK dabao'],['acc','🔥','Ban rahe','Ready karo'],['rdy','✅','Ready','Hide karo'],['all','📋','Sab KOT','sab orders']],TABS_S=[['new','🆕','Naya order','OK dabao'],['acc','🔥','Ban raha','Ready karo'],['rdy','✅','Order ready','Complete karo'],['done','📦','Order complete','ho chuke']],TABS=TABS_A,PREVCNT={},PREVTAB='new';
   var LASTSTAFF='',ME=null,ROLE='',KUR=null,USERS=null,UL=false,TRIES=0,LOCKT=0,SESSK='hr12-k-sess',ADMV='',ADMPW='',DELARM='',PTS={},KPR=null;
   var ORD={},TAB='new',REF=null,SEEN={},FIRST=true,SOUND=true,AC=null,STAT='';
@@ -324,23 +324,47 @@ body:not([data-role=staff]) #pwb{display:none}
   function clPend(){return Object.keys(CLM).map(function(i){return CLM[i];}).filter(function(c){return c&&c.id&&c.st==='ready'&&Date.now()-(c.ts||0)<72*3600*1000;}).sort(function(a,b){return (a.ts||0)-(b.ts||0);});}
   function clLabel(c){return (c.ot==='table'?'Table '+(c.tbl||''):c.ot==='delivery'?'Delivery':'Walk-in')+' \u00B7 '+c.txt;}
   function clSet(id,p){var o={};o[id]=p;if(CLM[id])Object.assign(CLM[id],p);if(REF)REF.set({claims:o},{merge:true}).then(null,function(){});clRender();}
-  function clRender(){var el=$('#clbar');if(!el)return;if(!ME){el.innerHTML='';return;}
+
+  var PSEEN=null;
+  function ppList(){var P=PTS.pending||{};return Object.keys(P).map(function(i){var x=P[i];if(x&&!x.id)x.id=i;return x;}).filter(function(x){return x&&x.st==='p'&&x.ln&&x.ln.length;}).sort(function(a,b){return (b.ts||0)-(a.ts||0);});}
+  function ppNew(){if(ROLE!=='admin'){PSEEN=null;return;}var L=ppList(),ids={};L.forEach(function(x){ids[x.id]=1;});
+    if(PSEEN){var fresh=L.filter(function(x){return !PSEEN[x.id];});if(fresh.length){toast('\u2B50 '+fresh.length+' order ke points approval ke liye aaye');try{sfx('ok');}catch(e){}}}
+    PSEEN=ids;}
+  function ppHtml(){var L=ppList();if(!L.length)return '';var names=Object.keys(USERS||{});
+    var h='<div style="font-weight:800;color:#F5B700;margin:10px 0 4px">\u2B50 Points approval ('+L.length+')</div>';
+    L.slice(0,8).forEach(function(x){h+='<div data-pk="'+esc(x.id)+'" style="margin-top:8px;padding:10px;border-radius:12px;background:#1f2a10;border:1px solid #8BC34A"><b>'+esc(x.lb||('Order #'+x.no))+'</b> <small style="color:#9ab">'+esc(new Date(x.ts||Date.now()).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}))+'</small>';
+      (x.ln||[]).forEach(function(l,i){var nl=names.slice();if(nl.indexOf(l.n)<0)nl.push(l.n);
+        h+='<div style="display:flex;gap:6px;align-items:center;margin-top:6px"><select data-pn style="flex:1;padding:6px;font:inherit">'+nl.map(function(n){return '<option value="'+esc(n)+'"'+(n===l.n?' selected':'')+'>'+esc(n)+'</option>';}).join('')+'</select><input data-pp type="number" inputmode="decimal" step="any" value="'+esc(l.p)+'" style="width:64px;padding:6px;font:inherit"></div><div style="font-size:.78rem;color:#9ab">'+esc(l.w||'')+'</div>';});
+      h+='<div style="display:flex;gap:8px;margin-top:8px"><button type="button" class="btn ok" data-pa="ok" data-id="'+esc(x.id)+'" style="flex:1">\u2705 Approve</button><button type="button" class="btn no" data-pa="no" data-id="'+esc(x.id)+'" style="flex:1">Reject</button></div></div>';});
+    if(L.length>8)h+='<div style="margin-top:6px;color:#9ab">... aur '+(L.length-8)+' baad me</div>';return h;}
+  function ppAct(id,a,box){var it=(PTS.pending||{})[id];if(!it||it.st!=='p')return;var lines=[],tot={};
+    if(a==='ok'){var ns=box.querySelectorAll('[data-pn]'),ps=box.querySelectorAll('[data-pp]');for(var i=0;i<ns.length;i++){var p=Math.round((parseFloat(ps[i].value)||0)*100)/100,n=ns[i].value;lines.push({n:n,p:p,w:(it.ln[i]&&it.ln[i].w)||''});if(n&&p){tot[n]=(tot[n]||0)+p;}}}
+    var mk=mkey(new Date(it.ts||Date.now())),pl={extra:{},pending:{}};
+    if(a==='ok'&&Object.keys(tot).length&&KPR){var cur=((PTS.extra||{})[mk])||{},o2={};Object.keys(tot).forEach(function(n){o2[n]=Math.round(((+cur[n]||0)+tot[n])*100)/100;});pl.extra[mk]=o2;PTS.extra=PTS.extra||{};PTS.extra[mk]=Object.assign({},cur,o2);}
+    else delete pl.extra;
+    var up={st:a==='ok'?'ok':'no',ab:(ME&&ME.name)||'',at:Date.now()};if(a==='ok')up.ln=lines;pl.pending[id]=up;Object.assign(it,up);
+    try{KPR.set(pl,{merge:true}).then(null,function(){});}catch(e){}
+    toast(a==='ok'?'\u2705 Points approve ho gaye':'Reject kar diya');clRender();}
+  function clRender(){var el=$('#clbar');if(!el)return;var ae=document.activeElement;if(ae&&el.contains(ae)&&/INPUT|SELECT|TEXTAREA/.test(ae.tagName))return;if(!ME){el.innerHTML='';return;}
     var h='';
     if(ROLE==='staff'){h+='<button type="button" class="btn ok" data-cl="new" style="width:100%">\u2795 Mera order (apne liye / khud liya)</button>';
       clMine().forEach(function(c){var s=c.st==='new'?'<button type="button" class="btn rdy" data-cl="rdy" data-id="'+esc(c.id)+'" style="margin-top:6px">\uD83C\uDF7D Ready karo</button>':c.st==='ready'?'<div style="color:#FFD27A;font-weight:700;margin-top:4px">\u23F3 Admin approval baaki</div>':c.st==='ok'?'<div style="color:#6FDC8C;font-weight:700;margin-top:4px">\u2705 Approve hua \u2014 point mil jayenge</div>':'<div style="color:#FF8A80;font-weight:700;margin-top:4px">\u274C Admin ne reject kiya</div>';
         h+='<div style="margin-top:8px;padding:10px;border-radius:12px;background:#1b2733"><b>'+esc(clLabel(c))+'</b>'+s+'</div>';});}
     if(ROLE==='admin'){var P=clPend();if(P.length){h+='<div style="font-weight:800;color:#F5B700;margin:4px 0">\uD83D\uDD14 Staff ke apne order \u2014 approval chahiye</div>';
       P.forEach(function(c){h+='<div style="margin-top:8px;padding:10px;border-radius:12px;background:#2a2410;border:1px solid #F5B700"><b>'+esc(c.by)+'</b> \u2014 '+esc(clLabel(c))+'<div style="display:flex;gap:8px;margin-top:8px"><button type="button" class="btn ok" data-cl="ok" data-id="'+esc(c.id)+'" style="flex:1">\u2705 Approve</button><button type="button" class="btn no" data-cl="no" data-id="'+esc(c.id)+'" style="flex:1">Reject</button></div></div>';});}}
-    el.innerHTML=h;}
+    if(ROLE==='admin')h+=ppHtml();el.innerHTML=h;}
   function clForm(){var old=document.getElementById('clf');if(old)old.remove();var d=document.createElement('div');d.id='clf';d.style.cssText='position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center';
     d.innerHTML='<div style="background:#16212b;color:#fff;border-radius:16px 16px 0 0;padding:16px;width:100%;max-width:480px"><b style="font-size:1.1rem">\u2795 Mera order</b><label style="display:block;margin:10px 0 4px">Kaisa order</label><select id="clt" style="width:100%;padding:10px;font:inherit"><option value="walk">Walk-in</option><option value="table">Table</option><option value="delivery">Delivery</option></select><input id="cln" type="number" inputmode="numeric" placeholder="Table number" hidden style="width:100%;box-sizing:border-box;padding:10px;margin-top:8px;font:inherit"><label style="display:block;margin:10px 0 4px">Kya order hai</label><textarea id="clx" rows="3" placeholder="Jaise: 2 roti 1 dal fry" style="width:100%;box-sizing:border-box;padding:10px;font:inherit"></textarea><div style="display:flex;gap:8px;margin-top:12px"><button type="button" class="btn gr" id="clc" style="flex:1">Wapas</button><button type="button" class="btn ok" id="cls" style="flex:1">Add karo</button></div></div>';
     document.body.appendChild(d);d.addEventListener('change',function(e){if(e.target.id==='clt')$('#cln').hidden=e.target.value!=='table';});
     d.addEventListener('click',function(e){if(e.target===d||e.target.id==='clc'){d.remove();return;}
       if(e.target.id==='cls'){var tx=$('#clx').value.trim();if(!tx){$('#clx').focus();return;}var id='c'+Date.now(),ot=$('#clt').value,c={id:id,by:ME.name,txt:tx.slice(0,200),ot:ot,tbl:ot==='table'?(+$('#cln').value||0):0,ts:Date.now(),st:'new'};CLM[id]=c;var o={};o[id]=c;if(REF)REF.set({claims:o},{merge:true}).then(null,function(){});d.remove();clRender();toast('Order add ho gaya \u2014 ready hone par "Ready karo" dabao');}});}
-  document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-cl]');if(!b||!ME)return;var a=b.getAttribute('data-cl'),id=b.getAttribute('data-id');
+  document.addEventListener('click',function(e){var pa=e.target.closest&&e.target.closest('[data-pa]');if(pa&&ROLE==='admin'){ppAct(pa.getAttribute('data-id'),pa.getAttribute('data-pa'),pa.closest('[data-pk]'));return;}var b=e.target.closest&&e.target.closest('[data-cl]');if(!b||!ME)return;var a=b.getAttribute('data-cl'),id=b.getAttribute('data-id');
     if(a==='new'){clForm();return;}
     if(a==='rdy'){clSet(id,{st:'ready',rt:Date.now()});return;}
-    if(ROLE==='admin'&&a==='ok'){clSet(id,{st:'ok',ok:Date.now(),ab:ME.name});toast('\u2705 Approve ho gaya');return;}
+    if(ROLE==='admin'&&a==='ok'){var cc=CLM[id]||{},pt=(PTS.cfg&&PTS.cfg.cl!=null)?+PTS.cfg.cl:1,mk=mkey(),done=false;
+      if(cc.by&&pt>0&&!cc.pd&&KPR){var cur=+(((PTS.extra||{})[mk]||{})[cc.by])||0,nv=Math.round((cur+pt)*100)/100,pl={extra:{}};pl.extra[mk]={};pl.extra[mk][cc.by]=nv;
+        try{KPR.set(pl,{merge:true}).then(null,function(){});PTS.extra=PTS.extra||{};PTS.extra[mk]=Object.assign({},PTS.extra[mk]||{},pl.extra[mk]);done=true;}catch(x){}}
+      clSet(id,{st:'ok',ok:Date.now(),ab:ME.name,pd:done?1:0});toast('\u2705 Approve ho gaya'+(done?' \u2014 '+esc(cc.by)+' ko +'+pt+' point':''));return;}
     if(ROLE==='admin'&&a==='no'){clSet(id,{st:'no',ok:Date.now(),ab:ME.name});return;}});
   function card(o){
     var late=(Date.now()-o.ts)>15*60000&&(o.st==='new'||o.st==='accepted');
@@ -450,7 +474,7 @@ body:not([data-role=staff]) #pwb{display:none}
     PTS.months=PTS.months||{};PTS.months[m]=PTS.months[m]||{};PTS.months[m][ME.name]=n;
     toast('⭐ +'+per+' point! Is mahine total: '+n);render();
   }
-  function onPts(sn){PTS=sn&&sn.exists?(sn.data()||{}):{};render();if(!$('#ldb').hidden)drawLdb();resultCheck();}
+  function onPts(sn){PTS=sn&&sn.exists?(sn.data()||{}):{};try{ppNew();}catch(e){}try{clRender();}catch(e){}render();if(!$('#ldb').hidden)drawLdb();resultCheck();}
   function rank(mk){
     var mo=(PTS.months||{})[mk]||{},ex=(PTS.extra||{})[mk]||{},names={};Object.keys(mo).forEach(function(n){names[n]=1;});Object.keys(ex).forEach(function(n){names[n]=1;});Object.keys(USERS||{}).forEach(function(n){if(USERS[n].role!=='admin')names[n]=1;});
     return Object.keys(names).map(function(n){return [n,ptv(mk,n)];}).sort(function(a,b){return b[1]-a[1]||(a[0]<b[0]?-1:1);});

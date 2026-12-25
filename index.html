@@ -1,7 +1,7 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <script>
 /* Self-update stub: BUILD is this file's version. A newer downloaded copy (Settings > App update) runs instead. */
-var BUILD=466,BDATE="23 Dec 2026";
+var BUILD=467,BDATE="23 Dec 2026";
 (function(){
   if(window.__ovr){try{localStorage.removeItem('hr12-ovr-boot');}catch(e){}return;}
   try{
@@ -3050,47 +3050,45 @@ function ptMk(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1
 function ptStaff(n){n=String(n||'').trim().toLowerCase();if(!n)return '';var L=KST.concat(KAD);for(var i=0;i<L.length;i++)if(String(L[i]).toLowerCase()===n)return L[i];return '';}
 function ptScan(){
   if(!kPtsRef||!KP.loaded||!KST.length||PT_BUSY)return;
-  var cfg=ptCfg(),now=Date.now(),W=3*864e5,add={},ch=[],ko=[];
+  var cfg=ptCfg(),now=Date.now(),W=3*864e5,newp={},ch=[],ko=[],pend=KP.pending||{};
   if(!cfg.since){KP.cfg=Object.assign({},KP.cfg,{since:now});try{kPtsRef.set({cfg:{since:now}},{merge:true}).then(null,function(){});}catch(e){}return;}
   if(!cfg.v2){KP.cfg=Object.assign({},KP.cfg,{v2:1,since:now});try{kPtsRef.set({cfg:{v2:1,since:now}},{merge:true}).then(null,function(){});}catch(e){}return;}
   var SN=cfg.since;
-  function give(n,p){if(!n||!(p>0))return;add[n]=(add[n]||0)+p;}
+  function ln(L,n,p,w){if(!n||!(p>0))return;L.push({n:n,p:r2(p),w:w});}
+  function card(key,no,lb,L){newp[key]={id:key,no:no,lb:lb,ts:now,st:'p',ln:L};}
   (D.bills||[]).forEach(function(b){
     if(b.pt||b.canc||b.d==='opening'||!(b.ts>now-W)||b.ts<SN||!(b.pay>0))return;
     if(!(b.hid||billDue(b)<=0.004))return;
-    var nm='',p=0,ot=billOt(b);
-    if(ot==='delivery'){var dv=null;try{dv=dlvOf(b);}catch(e){}nm=ptStaff(dv&&dv.n);p=cfg.dl;}
-    else if(ot==='table'){nm=ptStaff(b.wt);p=cfg.tb;}
-    if(nm&&p>0){give(nm,p);ch.push({id:b.id,n:nm,p:p});}
+    var key='b:'+b.id;if(pend[key]||newp[key])return;
+    var L=[],ot=billOt(b);
+    if(ot==='delivery'){var dv=null;try{dv=dlvOf(b);}catch(e){}ln(L,ptStaff(dv&&dv.n),cfg.dl,'Delivery');}
+    else if(ot==='table'){ln(L,ptStaff(b.wt),cfg.tb,'Table service');}
+    if(L.length){card(key,b.no,'Bill #'+b.no+' ('+(ot==='table'?'Table':'Delivery')+')',L);}
+    ch.push(b.id);
   });
-  var kcl=[];
-  Object.keys(KCL||{}).forEach(function(id){var c=KCL[id];if(!c||c.st!=='ok'||c.pd||!(c.ok>=SN)||!(c.ok>now-W)||cfg.cl<=0)return;var nm=ptStaff(c.by);if(nm){give(nm,cfg.cl);kcl.push(id);}});
-  var sa=[];try{sa=JSON.parse(localStorage.getItem('hr12-pt-ka')||'[]')||[];}catch(e){}
-  var kac=[];
+  var kcl=[],cadd={};
+  Object.keys(KCL||{}).forEach(function(id){var c=KCL[id];if(!c||c.st!=='ok'||c.pd||!(c.ok>=SN)||!(c.ok>now-W)||cfg.cl<=0)return;var nm=ptStaff(c.by);if(nm){cadd[nm]=(cadd[nm]||0)+cfg.cl;kcl.push(id);}});
   function depMembers(d){return Object.keys(KDEP).filter(function(n){return KDEP[n].indexOf(d)>=0&&ptStaff(n);});}
-  Object.keys(KO||{}).forEach(function(id){
-    var o=KO[id];if(!o||o.st==='cancelled')return;
-    var dk=Object.keys(o.ds||{}).filter(function(d){var e=o.ds[d];return e&&e.by&&(e.st==='accepted'||e.st==='ready'||e.st==='done')&&(e.t||o.at||o.ts)>=SN&&(e.t||o.at||o.ts)>now-W;});
-    dk.forEach(function(d){var key=id+'|'+d;if(sa.indexOf(key)>=0)return;var e=o.ds[d],A=ptStaff(e.by),mem=depMembers(d);
-      if(A){if(mem.some(function(n){return n.toLowerCase()===A.toLowerCase();}))give(A,cfg.own);else{give(A,cfg.per);mem.forEach(function(n){give(ptStaff(n),cfg.dsh);});}}
-      kac.push(key);});
-    if(!dk.length&&!(o.ds&&Object.keys(o.ds).length)&&o.aby&&(o.st==='accepted'||o.st==='ready'||o.st==='done')){var t=o.at||o.ts||0,key2=id+'|*';if(t>=SN&&t>now-W&&sa.indexOf(key2)<0){give(ptStaff(o.aby),cfg.per);kac.push(key2);}}
-  });
   var seen=[];try{seen=JSON.parse(localStorage.getItem('hr12-pt-ko')||'[]')||[];}catch(e){}
   Object.keys(KO||{}).forEach(function(id){
     var o=KO[id];if(!o||(o.st!=='ready'&&o.st!=='done')||!o.rt||!(o.rt>now-W)||o.rt<SN||seen.indexOf(id)>=0)return;
-    var who={};if(o.aby)who[o.aby]=1;Object.keys(o.ds||{}).forEach(function(d){var e=o.ds[d];if(e&&e.by&&(e.st==='ready'||e.st==='done'))who[e.by]=1;});
-    if(cfg.fast>0&&o.ts&&(o.rt-o.ts)<=cfg.fm*60000)Object.keys(who).forEach(function(w){give(ptStaff(w),cfg.fast);});
-    if(cfg.hp>0&&cfg.head)give(ptStaff(cfg.head),cfg.hp);
+    var key='o:'+id;if(pend[key]||newp[key]){ko.push(id);return;}
+    var L=[],who={},dks=Object.keys(o.ds||{}).filter(function(d){var e=o.ds[d];return e&&e.by&&(e.st==='accepted'||e.st==='ready'||e.st==='done');});
+    dks.forEach(function(d){var e=o.ds[d],A=ptStaff(e.by),mem=depMembers(d);who[e.by]=1;
+      if(A){if(mem.some(function(n){return n.toLowerCase()===A.toLowerCase();}))ln(L,A,cfg.own,'Accept (apna department: '+d+')');else{ln(L,A,cfg.per,'Accept ('+d+')');mem.forEach(function(n){ln(L,ptStaff(n),cfg.dsh,'Department: '+d);});}}});
+    if(!dks.length&&o.aby){who[o.aby]=1;ln(L,ptStaff(o.aby),cfg.per,'Accept');}
+    if(cfg.fast>0&&o.ts&&(o.rt-o.ts)<=cfg.fm*60000)Object.keys(who).forEach(function(w){ln(L,ptStaff(w),cfg.fast,'Jaldi ready');});
+    if(cfg.hp>0&&cfg.head)ln(L,ptStaff(cfg.head),cfg.hp,'Head cook');
+    if(L.length)card(key,o.no,'Order #'+o.no,L);
     ko.push(id);
   });
-  if(!ko.length&&!ch.length&&!kac.length&&!kcl.length)return;
-  var m=ptMk(),cur=(KP.extra&&KP.extra[m])||{},o2={};Object.keys(add).forEach(function(n){o2[n]=r2((+cur[n]||0)+add[n]);});
+  var np=Object.keys(newp).length;
+  if(!ko.length&&!ch.length&&!kcl.length&&!np)return;
   PT_BUSY=true;
   try{
-    if(Object.keys(o2).length){var pl={extra:{}};pl.extra[m]=o2;KP.extra=KP.extra||{};KP.extra[m]=Object.assign({},cur,o2);kPtsRef.set(pl,{merge:true}).then(null,function(){});}
-    ch.forEach(function(c){var nb=clean(getRec('bills',c.id));if(nb){nb.pt={n:c.n,p:c.p,t:now};put('bills',nb);}});
-    sa=sa.concat(kac).slice(-3000);try{localStorage.setItem('hr12-pt-ka',JSON.stringify(sa));}catch(e){}
+    if(np){KP.pending=Object.assign({},KP.pending||{},newp);kPtsRef.set({pending:newp},{merge:true}).then(null,function(){});}
+    if(Object.keys(cadd).length){var m=ptMk(),cur=(KP.extra&&KP.extra[m])||{},o2={},pl={extra:{}};Object.keys(cadd).forEach(function(n){o2[n]=r2((+cur[n]||0)+cadd[n]);});pl.extra[m]=o2;KP.extra=KP.extra||{};KP.extra[m]=Object.assign({},cur,o2);kPtsRef.set(pl,{merge:true}).then(null,function(){});}
+    ch.forEach(function(bid){var nb=clean(getRec('bills',bid));if(nb){nb.pt={t:now};put('bills',nb);}});
     kcl.forEach(function(id){var o3={};o3[id]={pd:1};if(KCL[id])KCL[id].pd=1;try{kRef.set({claims:o3},{merge:true}).then(null,function(){});}catch(e){}});
     seen=seen.concat(ko).slice(-1500);try{localStorage.setItem('hr12-pt-ko',JSON.stringify(seen));}catch(e){}
   }catch(e){}
@@ -3104,7 +3102,7 @@ function ptBox(){
   var c=ptCfg();
   function num(id,l,v){return '<label style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin:6px 0">'+l+'<input id="'+id+'" type="number" inputmode="decimal" min="0" step="any" value="'+v+'" style="width:90px;padding:8px;border:1px solid var(--line);border-radius:10px;font:inherit"></label>';}
   box.innerHTML='<b>\u2B50 Staff points ke rules</b><div style="color:var(--muted);font-size:.85rem;margin:4px 0 6px">Kitchen app ki leaderboard me ye sab jud kar dikhta hai. Delivery boy ka naam Round me chuno, table ka waiter bill me chuno. Naam staff list se match hona chahiye.</div>'
-   +num('pt-per','Accept par (dusre department ka)',c.per)+num('pt-own','Apne department ka accept kare to',c.own)+num('pt-dsh','Dusre ne accept kiya to department wale ko',c.dsh)+num('pt-fast','Jaldi ready ka bonus',c.fast)+num('pt-fm','Jaldi = kitne minute me',c.fm)+num('pt-cl','Staff ka apna order (admin approve kare to)',c.cl)+num('pt-dl','Delivery par',c.dl)+num('pt-tb','Table service par',c.tb)
+   +'<div style="margin:4px 0 8px;font-weight:700">\u23F3 Approval baaki: '+Object.keys(KP.pending||{}).filter(function(k){return KP.pending[k]&&KP.pending[k].st==='p';}).length+' <small style="font-weight:400;color:var(--muted)">(Kitchen app me admin approve karega, tabhi point judenge)</small></div>'+num('pt-per','Accept par (dusre department ka)',c.per)+num('pt-own','Apne department ka accept kare to',c.own)+num('pt-dsh','Dusre ne accept kiya to department wale ko',c.dsh)+num('pt-fast','Jaldi ready ka bonus',c.fast)+num('pt-fm','Jaldi = kitne minute me',c.fm)+num('pt-cl','Staff ka apna order (admin approve kare to)',c.cl)+num('pt-dl','Delivery par',c.dl)+num('pt-tb','Table service par',c.tb)
    +'<label style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin:6px 0">Head cook<select id="pt-head" style="max-width:55%;padding:8px;border:1px solid var(--line);border-radius:10px;font:inherit"><option value="">\u2014 koi nahi \u2014</option>'+KAD.concat(KST).concat(c.head&&KST.indexOf(c.head)<0&&KAD.indexOf(c.head)<0?[c.head]:[]).map(function(n){return '<option value="'+esc(n)+'"'+(n===c.head?' selected':'')+'>'+esc(n)+'</option>';}).join('')+'</select></label>'
    +num('pt-hp','Head cook ko har ready order par',c.hp)
    +'<label style="display:block;margin:8px 0">Hamesha Hindi me jaankari wale staff (comma se)<input id="pt-hs" type="text" value="'+esc(c.hs.join(', '))+'" placeholder="Ramesh" style="width:100%;box-sizing:border-box;padding:8px;margin-top:4px;border:1px solid var(--line);border-radius:10px;font:inherit"></label>'
@@ -3238,7 +3236,7 @@ document.addEventListener('click',function(e){if(e.target&&e.target.id==='h-kmsg
 function kBeep(){try{if(navigator.vibrate)navigator.vibrate([200,100,200]);}catch(e){}}
 if(window.claude&&window.claude.use)window.claude.use('db').then(function(db){
   if(!db)return;kRef=db.doc('config/kitchen');kPublishDeps();
-  try{kPtsRef=db.doc('config/kpts');kPtsRef.onSnapshot(function(sn){var d=sn&&sn.exists?(sn.data()||{}):{};KP={cfg:d.cfg||{},extra:d.extra||{},loaded:1};try{ptScan();ptBox();}catch(e){}},function(){});}catch(e){}
+  try{kPtsRef=db.doc('config/kpts');kPtsRef.onSnapshot(function(sn){var d=sn&&sn.exists?(sn.data()||{}):{};KP={cfg:d.cfg||{},extra:d.extra||{},pending:d.pending||{},loaded:1};try{ptScan();ptBox();}catch(e){}},function(){});}catch(e){}
   try{db.doc('config/kusers').onSnapshot(function(sn){var us=sn&&sn.exists?(sn.data()||{}).users:null;if(!us)return;var nm=Object.keys(us).filter(function(n){return us[n]&&us[n].role==='staff';});KDEP={};Object.keys(us).forEach(function(n){var d=us[n]&&us[n].dep;if(Array.isArray(d))KDEP[n]=d.slice();});var ad=Object.keys(us).filter(function(n){return us[n]&&us[n].role==='admin';});if(JSON.stringify(ad)!==JSON.stringify(KAD)){KAD=ad;try{ptBox();}catch(e){}}if(JSON.stringify(nm)!==JSON.stringify(KST)){KST=nm;try{ptBox();wtFill();}catch(e){}try{kToFill();}catch(e){}}},function(){});}catch(e){}
   kRef.onSnapshot(function(sn){
     var data=sn&&sn.exists?(sn.data()||{}):{},nx=data.orders||{},nm=data.msgs||{};KCL=data.claims||{};
