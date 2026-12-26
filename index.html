@@ -1,7 +1,7 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <script>
 /* Self-update stub: BUILD is this file's version. A newer downloaded copy (Settings > App update) runs instead. */
-var BUILD=472,BDATE="23 Dec 2026";
+var BUILD=474,BDATE="27 Dec 2026";
 (function(){
   if(window.__ovr){try{localStorage.removeItem('hr12-ovr-boot');}catch(e){}return;}
   try{
@@ -790,6 +790,7 @@ header.brand .zoomctl{justify-content:center}
   <p class="hint" id="unmatched" hidden style="color:var(--bad);font-weight:700;margin:0 0 10px"></p>
   <div id="view-home" hidden>
     <div class="clockcard" id="clockcard" aria-live="off"><div class="cc-day" id="cc-day"></div><div class="cc-date" id="cc-date"></div><div class="cc-time" id="cc-time"></div></div>
+    <div id="h-cust" style="margin:0 0 8px"></div>
     <div id="h-claims" style="margin:0 0 8px"></div>
     <div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin:0 0 8px"><button type="button" class="btn small" id="h-kmsg">💬 Kitchen ko message</button><button type="button" class="btn small" id="h-stats-tog" aria-pressed="false">Hide summary</button></div>
     <div class="hstats" id="h-stats">
@@ -2935,9 +2936,9 @@ function kPd(b){var d=0;try{d=billDue(b);}catch(e){}var pay=b.pay||0;return d<=0
 function kPayScan(){if(!KC.on||!kRef)return;(D.bills||[]).forEach(function(b){var o=KO[b.id];if(!o||!o.sig||o.st==='done'||o.st==='cancelled'||b.canc)return;var x=kPd(b);if(o.pd!==x.pd||o.pdue!==x.pdue)kPush({id:b.id,pd:x.pd,pdue:x.pdue});});}
 setInterval(function(){try{kPayScan();}catch(e){}},4000);
 
-var KMS='';
+var KMS='',cmRef=null,coRef=null,KCO={},coSeen=null;
 function kMenuPub(){if(!kRef||!KC.on)return;try{var cats=[];allCats().forEach(function(c){var es=entriesFor(c);if(!es.length)return;cats.push({t:c.title,it:es.map(function(e){return {n:e.name,f:+e.f||0,h:(e.h==null?null:+e.h),hi:e.hi||''};})});});
-  var sg=JSON.stringify(cats);if(sg===KMS)return;KMS=sg;kRef.set({menu:{cats:cats,ts:Date.now()}},{merge:true}).then(null,function(){});}catch(e){}}
+  var sg=JSON.stringify(cats)+UPI_ID;if(sg===KMS)return;KMS=sg;kRef.set({menu:{cats:cats,ts:Date.now()}},{merge:true}).then(null,function(){});try{if(cmRef)cmRef.set({cats:cats,shop:{n:SHOP_NAME,m:SHOP_MOB,upi:UPI_ID},ts:Date.now()}).then(null,function(){});}catch(e2){}}catch(e){}}
 setInterval(kMenuPub,15000);setTimeout(kMenuPub,5000);
 var CLHS='';
 function clItems(c){return (c.items&&c.items.length)?c.items:[];}
@@ -2960,6 +2961,36 @@ function clBill(id){var c=KCL[id];if(!c||c.bl)return;var its=clItems(c);if(!its.
   try{renderData();}catch(e){}clHomeRender();say('Bill '+rec.no+' ban gaya ('+money(sub)+')');}
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-clbill]');if(b)clBill(b.getAttribute('data-clbill'));});
 setInterval(function(){try{clHomeRender();}catch(e){}},2000);
+var COHS='';
+function coItems(c){return (c.items||[]).filter(function(x){return x&&x.q>0&&x.r>=0;});}
+function coHomeRender(){var el=document.getElementById('h-cust');if(!el)return;
+  var L=Object.keys(KCO||{}).map(function(i){return KCO[i];}).filter(function(c){return c&&c.id&&c.st==='new'&&!c.bl&&coItems(c).length&&Date.now()-(c.ts||0)<72*3600*1000;}).sort(function(a,b){return (a.ts||0)-(b.ts||0);});
+  var sg=JSON.stringify(L.map(function(c){return [c.id,c.st];}));if(sg===COHS)return;COHS=sg;
+  if(!L.length){el.innerHTML='';return;}
+  el.innerHTML='<div style="font-weight:800;margin:0 0 6px">\uD83D\uDED2 Customer ke order ('+L.length+')</div>'+L.map(function(c){var tot=0;coItems(c).forEach(function(x){tot+=x.r*x.q;});
+    return '<div style="padding:10px;border-radius:12px;border:2px solid var(--primary,#1B7F4B);margin:0 0 8px"><b>'+esc(c.nm||'')+'</b> \u00B7 <a href="tel:'+esc(c.mob||'')+'">'+esc(c.mob||'')+'</a> \u00B7 '+(c.pm==='upi'?'\uD83D\uDCF2 UPI':'\uD83D\uDCB5 Cash on delivery')+'<div style="margin:4px 0;font-size:.92rem">'+coItems(c).map(function(x){return esc(x.q+' x '+x.n+(x.p?' ('+x.p+')':''));}).join(', ')+'<br>\uD83D\uDCCD '+esc(c.ad||'')+(c.nt?'<br>\uD83D\uDCDD '+esc(c.nt):'')+'</div><div style="display:flex;gap:8px"><button type="button" class="btn small primary" data-cobill="'+esc(c.id)+'">\u2705 Confirm + Bill \u00B7 '+money(tot)+'</button><button type="button" class="btn small" data-conot="'+esc(c.id)+'">\u274C Reject</button></div></div>';}).join('');}
+function coWrite(id,p){try{var o={};o[id]=p;if(coRef)coRef.set({orders:o},{merge:true}).then(null,function(){});}catch(e){}}
+function coBill(id){var c=KCO[id];if(!c||c.st!=='new'||c.bl)return;var its=coItems(c);if(!its.length)return;
+  var nn=mkNoFree(),sub=0;its.forEach(function(x){sub+=x.r*x.q;});sub=r2(sub);
+  var cn=String(c.nm||'').trim().slice(0,60),cm=String(c.mob||'').replace(/\D/g,'').slice(-10),ca=String(c.ad||'').trim().slice(0,300),cu0='';
+  try{cu0=upsertCust(cn,cm.length===10?cm:'',ca).id;}catch(e){}
+  var rec={id:nn.id,no:nn.no,d:nn.d,ts:nn.ts,cust:cu0,name:cn,mob:cm.length===10?cm:'',addr:ca,by:'Customer app',items:its.map(function(x){return {name:String(x.n).slice(0,80),portion:x.p||'',rate:+x.r,qty:+x.q,nt:''};}),sub:sub,dl:0,pk:0,rp:0,sv:0,disc:0,pay:sub,rcv:0,prev:0,mode:'',cr:0,ot:'delivery',tbl:0,kt:'',bn:('Customer app \u00B7 '+(c.pm==='upi'?'UPI':'COD')+(c.nt?' \u00B7 '+String(c.nt).slice(0,100):'')).slice(0,200),wt:''};
+  put('bills',rec);try{rndAttach(rec);}catch(e){}try{kSend(rec);}catch(e){}
+  KCO[id].st='ok';KCO[id].bl=rec.no;COHS='';coWrite(id,{st:'ok',bl:rec.no,bt:sub,ct:Date.now()});
+  try{renderData();}catch(e){}coHomeRender();say('Bill '+rec.no+' ban gaya ('+money(sub)+') \u2014 customer ko confirm dikh jayega');}
+function coNo(id){var c=KCO[id];if(!c||c.st!=='new')return;KCO[id].st='no';COHS='';coWrite(id,{st:'no',ct:Date.now()});coHomeRender();say('Order reject kiya');}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-cobill],[data-conot]');if(!b)return;if(b.hasAttribute('data-cobill'))coBill(b.getAttribute('data-cobill'));else coNo(b.getAttribute('data-conot'));});
+setInterval(function(){try{coHomeRender();}catch(e){}},2500);
+var COLINK='https://vikash-myapp.github.io/Billing/order.html';
+function coLink(){var c=null;try{c=localStorage.getItem('hr12-dhaba-fbcfg');}catch(e){}if(!c)return '';try{var o=JSON.parse(c);return COLINK+'#c='+btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');}catch(e){return '';}}
+function coBox(){var sb=document.getElementById('set-body');if(!sb)return;var box=document.getElementById('co-box');
+  if(!box){box=document.createElement('div');box.id='co-box';box.style.cssText='padding:12px;border:1px solid var(--line);border-radius:14px;margin-bottom:14px';sb.appendChild(box);
+    box.innerHTML='<b>\uD83D\uDED2 Customer order app</b><div style="font-size:.88rem;margin:6px 0">Ye link customer ko bhejo. Wo apne number se login karke menu se order karega, aur wo aapke Home par "Customer ke order" me aayega.</div><button type="button" class="btn primary" id="co-cp">\uD83D\uDCCB Link copy karo</button> <button type="button" class="btn" id="co-wa">WhatsApp par bhejo</button><div id="co-msg" style="margin-top:6px;font-size:.88rem"></div>';}}
+document.addEventListener('click',function(e){var t=e.target;if(!t||(t.id!=='co-cp'&&t.id!=='co-wa'))return;var l=coLink(),m=document.getElementById('co-msg');if(!l){if(m)m.textContent='Pehle Firebase sync jodo (Settings me), tabhi link banega.';return;}
+  if(t.id==='co-cp'){copyText(l,'Customer link copy ho gaya');return;}
+  var txt='*'+SHOP_NAME+'* par ghar baithe order karo:\n'+l;window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank');});
+setInterval(function(){try{coBox();}catch(e){}},3000);
+
 function kDv(rec){try{var d=dlvOf(rec);return {n:d.n==='Self'?'':String(d.n||''),m:String(d.m||'').replace(/\D/g,'').slice(-10)};}catch(e){return {n:'',m:''};}}
 function kDvText(rec){try{var dn='';try{dn=dlvOf(rec).n;}catch(e){}return '\uD83D\uDEF5 *Delivery ke liye bill*\n'+recText(hsHas(dn)?hiRec(rec):rec);}catch(e){return '';}}
 function kDeptMap(){
@@ -3262,7 +3293,7 @@ function kmSend(txt,to){
 document.addEventListener('click',function(e){if(e.target&&e.target.id==='h-kmsg')kmOpen();});
 function kBeep(){try{if(navigator.vibrate)navigator.vibrate([200,100,200]);}catch(e){}}
 if(window.claude&&window.claude.use)window.claude.use('db').then(function(db){
-  if(!db)return;kRef=db.doc('config/kitchen');kPublishDeps();
+  if(!db)return;kRef=db.doc('config/kitchen');kPublishDeps();try{cmRef=db.doc('config/cmenu');KMS='';coRef=db.doc('config/corders');coRef.onSnapshot(function(sn){var o=(sn&&sn.exists?(sn.data()||{}):{}).orders||{};var first=coSeen===null;if(first)coSeen={};var fresh=0;Object.keys(o).forEach(function(i){if(!coSeen[i]){coSeen[i]=1;if(!first&&o[i]&&o[i].st==='new')fresh++;}});KCO=o;if(fresh){try{say('\uD83D\uDED2 Naya customer order aaya');kBeep();}catch(e){}}COHS='';try{coHomeRender();}catch(e){}},function(){});}catch(e){}
   try{kPtsRef=db.doc('config/kpts');kPtsRef.onSnapshot(function(sn){var d=sn&&sn.exists?(sn.data()||{}):{};KP={cfg:d.cfg||{},extra:d.extra||{},pending:d.pending||{},loaded:1};try{ptScan();ptBox();}catch(e){}},function(){});}catch(e){}
   try{db.doc('config/kusers').onSnapshot(function(sn){var us=sn&&sn.exists?(sn.data()||{}).users:null;if(!us)return;var nm=Object.keys(us).filter(function(n){return us[n]&&us[n].role==='staff';});KDEP={};Object.keys(us).forEach(function(n){var d=us[n]&&us[n].dep;if(Array.isArray(d))KDEP[n]=d.slice();});var ad=Object.keys(us).filter(function(n){return us[n]&&us[n].role==='admin';});if(JSON.stringify(ad)!==JSON.stringify(KAD)){KAD=ad;try{ptBox();}catch(e){}}if(JSON.stringify(nm)!==JSON.stringify(KST)){KST=nm;try{ptBox();wtFill();}catch(e){}try{kToFill();}catch(e){}}},function(){});}catch(e){}
   kRef.onSnapshot(function(sn){
@@ -3572,20 +3603,20 @@ function renderHome(){
   $('#h-due').textContent=money(due);$('#h-due-n').textContent=cnt?cnt+(cnt===1?' customer':' customers'):'No pending balance';
   var full=tb.filter(function(b){return b.d!=='opening';}).sort(function(a,b){return b.ts-a.ts;});
   function isHid(b){return !b.canc&&(b.hid||billDue(b)<=0.004);}
-  var hidl=full.filter(isHid),all=full.filter(function(b){return !isHid(b);});
+  var hidl=full.filter(isHid),canl=full.filter(function(b){return !!b.canc;}),all=full.filter(function(b){return !isHid(b)&&!b.canc;});
   var tl=D.bills.filter(function(b){return b.d===realToday&&b.ot==='table';});
-  var cn={hid:hidl.length,all:all.length,table:0,delivery:0,walk:0,kot:0,est:EST.list.length};all.forEach(function(b){cn[billOt(b)]++;if(KOTS[b.id])cn.kot++;});
+  var cn={hid:hidl.length,canc:canl.length,all:all.length,table:0,delivery:0,walk:0,kot:0,est:EST.list.length};all.forEach(function(b){cn[billOt(b)]++;if(KOTS[b.id])cn.kot++;});
   var hs={all:hidl.length,table:0,delivery:0,walk:0};hidl.forEach(function(b){var k=billOt(b);if(hs[k]!=null)hs[k]++;});
   var hidv=HF.sub==='all'?hidl:hidl.filter(function(b){return billOt(b)===HF.sub;});
-  var list=HF.ot==='hid'?hidv:HF.ot==='all'?all:(HF.ot==='kot'?all.filter(function(b){return !!KOTS[b.id];}):(HF.ot==='est'?[]:all.filter(function(b){return billOt(b)===HF.ot;})));
+  var list=HF.ot==='hid'?hidv:HF.ot==='canc'?canl:HF.ot==='all'?all:(HF.ot==='kot'?all.filter(function(b){return !!KOTS[b.id];}):(HF.ot==='est'?[]:all.filter(function(b){return billOt(b)===HF.ot;})));
   var hd=$('#h-date');if(hd&&document.activeElement!==hd)hd.value=today;
   $('#h-today').hidden=isToday;$('#h-next').disabled=isToday;
-  $('#h-chips').innerHTML=[['all','All'],['table','Table'],['delivery','Delivery'],['walk','Walk-in'],['kot','KOT'],['est','Estimate'],['hid','Completed']].map(function(c){return '<button type="button" class="btn small'+(HF.ot===c[0]?' primary':'')+'" data-ot="'+c[0]+'" aria-pressed="'+(HF.ot===c[0])+'">'+c[1]+' ('+cn[c[0]]+')</button>';}).join('');
+  $('#h-chips').innerHTML=[['all','All'],['table','Table'],['delivery','Delivery'],['walk','Walk-in'],['kot','KOT'],['est','Estimate'],['hid','Completed'],['canc','Cancelled']].map(function(c){return '<button type="button" class="btn small'+(HF.ot===c[0]?' primary':'')+'" data-ot="'+c[0]+'" aria-pressed="'+(HF.ot===c[0])+'">'+c[1]+' ('+cn[c[0]]+')</button>';}).join('');
   (function(){var c2=$('#h-chips2');if(!c2)return;c2.hidden=HF.ot!=='hid';if(HF.ot!=='hid')return;
     c2.innerHTML=[['all','All'],['table','Table'],['delivery','Delivery'],['walk','Walk-in']].map(function(c){return '<button type="button" class="btn small'+(HF.sub===c[0]?' primary':'')+'" data-sub="'+c[0]+'" aria-pressed="'+(HF.sub===c[0])+'">'+c[1]+' ('+hs[c[0]]+')</button>';}).join('');})();
   $('#h-list').classList.toggle('cmp',HM.min);$('#h-min').textContent=HM.min?'Expand':'Minimize';$('#h-min').setAttribute('aria-pressed',String(HM.min));$('#h-min').hidden=HM.hide;$('#h-list').hidden=HM.hide;$('#h-hide').textContent=HM.hide?'Show':'Hide';
   if(HF.ot==='est'){$('#h-list').innerHTML=EST.list.length?EST.list.map(estRowHtml).join(''):'<li class="hbill"><span class="empty">No estimates yet. Create one with the Estimate button in Billing.</span></li>';}
-  else $('#h-list').innerHTML=list.length?list.map(homeRow).join(''):'<li class="hbill"><span class="empty">'+(HF.ot==='hid'?(HF.sub==='all'?'No completed bills.':'Is section me koi completed bill nahi.'):!all.length?(isToday?'No bills yet today. Tap "+ Sale invoice" to create one.':'No bills on this date.'):(HF.ot==='kot'?'No KOT sent on this date.':'No bills in this section on this date.'))+'</span></li>';
+  else $('#h-list').innerHTML=list.length?list.map(homeRow).join(''):'<li class="hbill"><span class="empty">'+(HF.ot==='canc'?'Koi cancelled order nahi.':HF.ot==='hid'?(HF.sub==='all'?'No completed bills.':'Is section me koi completed bill nahi.'):!all.length?(isToday?'No bills yet today. Tap "+ Sale invoice" to create one.':'No bills on this date.'):(HF.ot==='kot'?'No KOT sent on this date.':'No bills in this section on this date.'))+'</span></li>';
   $('#nav-tb').textContent=tl.length?tl.length:'';
   var dn=D.bills.filter(function(b){return b.d===today&&billOt(b)==='delivery';}).length;$('#nav-dv').textContent=dn?dn:'';
   if(!$('#view-table').hidden)renderTable();

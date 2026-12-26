@@ -1,0 +1,113 @@
+<!doctype html><html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#1B7F4B"><title>Order karo</title>
+<script>
+/* Firebase sync shim (same as the Kitchen app). Config arrives in the link: order.html#c=... */
+(function(){
+  try{var m=/[#&]c=([^&]+)/.exec(location.hash||'');if(m){var j=decodeURIComponent(escape(atob(m[1].replace(/-/g,'+').replace(/_/g,'/'))));var o=JSON.parse(j);if(o&&o.apiKey&&o.projectId){localStorage.setItem('hr12-dhaba-fbcfg',JSON.stringify(o));}try{history.replaceState(null,'',location.pathname);}catch(e){}}}catch(e){}
+  if(window.claude)return;
+  var KEY='hr12-dhaba-fbcfg',cfg=null;
+  try{cfg=JSON.parse(localStorage.getItem(KEY)||'null');}catch(e){}
+  if(cfg&&!(cfg.apiKey&&cfg.projectId))cfg=null;
+  window.__noCfg=!cfg;
+  var V='10.12.2',P=null;
+  function load(u){return new Promise(function(res,rej){var el=document.createElement('script');el.src=u;el.onload=res;el.onerror=function(){rej(new Error('load '+u));};document.head.appendChild(el);});}
+  function san(d){return d===undefined?d:JSON.parse(JSON.stringify(d));}
+  function wrapDoc(ref){return {set:function(d,o){return ref.set(san(d),o);},get:function(){return ref.get();},onSnapshot:function(a,b){return ref.onSnapshot({includeMetadataChanges:true},a,b);}};}
+  function boot(){
+    if(P)return P;
+    if(!cfg){P=Promise.resolve(null);return P;}
+    P=load('https://www.gstatic.com/firebasejs/'+V+'/firebase-app-compat.js').then(function(){return load('https://www.gstatic.com/firebasejs/'+V+'/firebase-auth-compat.js');}).then(function(){return load('https://www.gstatic.com/firebasejs/'+V+'/firebase-firestore-compat.js');})
+    .then(function(){
+      var fb=window.firebase;if(!fb.apps.length)fb.initializeApp(cfg);
+      var fs=fb.firestore();
+      return new Promise(function(res){var done=false,fin=function(){if(!done){done=true;res();}};var a=fb.auth();a.onAuthStateChanged(function(u){if(u)fin();else a.signInAnonymously().then(fin,fin);});setTimeout(fin,6000);}).then(function(){return {doc:function(p){return wrapDoc(fs.doc(p));}};});
+    }).catch(function(){return null;});
+    return P;
+  }
+  window.claude={use:function(n){return n==='db'?boot():Promise.resolve(null);}};
+})();
+</script>
+<style>
+:root{--g:#1B7F4B;--gd:#0F5C34;--bg:#F6F8F7;--ln:#DCE4E0;--tx:#14202A;--mu:#5E6E68}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Roboto,sans-serif;background:var(--bg);color:var(--tx);-webkit-tap-highlight-color:transparent;padding-bottom:90px}
+header{background:var(--g);color:#fff;padding:14px 16px;text-align:center}header b{font-size:1.15rem;display:block}header small{opacity:.9}
+.w{max-width:560px;margin:0 auto;padding:12px}
+.card{background:#fff;border:1px solid var(--ln);border-radius:14px;padding:12px;margin:0 0 10px}
+input,textarea,select{width:100%;padding:12px;border:1px solid var(--ln);border-radius:10px;font:inherit;background:#fff;color:var(--tx)}
+label{display:block;margin:10px 0 4px;font-weight:600;font-size:.92rem}
+button{font:inherit;cursor:pointer}
+.b{display:block;width:100%;padding:14px;border:0;border-radius:12px;background:var(--g);color:#fff;font-weight:700;font-size:1rem}
+.b:disabled{opacity:.5}.b2{background:#fff;color:var(--g);border:1px solid var(--g)}
+.tabs{display:flex;gap:8px;margin:0 0 10px}.tabs button{flex:1;padding:11px;border-radius:12px;border:1px solid var(--ln);background:#fff;font-weight:700}.tabs .on{background:var(--g);color:#fff;border-color:var(--g)}
+.cats{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px}.cats button{white-space:nowrap;padding:8px 12px;border-radius:999px;border:1px solid var(--ln);background:#fff}.cats .on{background:var(--gd);color:#fff;border-color:var(--gd)}
+.it{display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px dashed var(--ln)}.it:last-child{border:0}.it .n{flex:1}.it .n small{display:block;color:var(--mu)}
+.q{display:flex;align-items:center;gap:8px}.q button{width:34px;height:34px;border-radius:50%;border:1px solid var(--g);background:#fff;color:var(--g);font-weight:800;font-size:1.1rem}.q span{min-width:18px;text-align:center;font-weight:700}
+.bar{position:fixed;left:0;right:0;bottom:0;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--ln)}
+.st{display:inline-block;padding:3px 9px;border-radius:999px;font-size:.82rem;font-weight:700}.s-new{background:#FFF3CD;color:#7A5B00}.s-ok{background:#D9F2E3;color:#0F5C34}.s-no{background:#FBE0E0;color:#9A1F1F}
+.msg{padding:10px;border-radius:10px;background:#FFF3CD;margin:8px 0;font-size:.92rem}
+.row{display:flex;justify-content:space-between;gap:8px}
+</style></head><body>
+<header><b id="shn">North Indian HR 12 Dhaba</b><small id="shm">Ghar baithe order karo</small></header>
+<div class="w" id="app"></div>
+<div class="bar" id="bar" hidden><button class="b" id="go"></button></div>
+<script>
+(function(){
+function $(s){return document.querySelector(s);}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+var ME=null,MENU=null,SHOP={},ORD={},CART={},CAT=0,Q='',TAB='menu',REF=null,STEP='menu',LOADED=false,BUSY=false;
+try{ME=JSON.parse(localStorage.getItem('hr12-co-me')||'null');}catch(e){}
+function saveMe(){try{localStorage.setItem('hr12-co-me',JSON.stringify(ME));}catch(e){}}
+function money(n){return '\u20B9'+(Math.round(n*100)/100);}
+function rows(){var cats=(MENU&&MENU.cats)||[],out=[],q=Q.toLowerCase();
+  cats.forEach(function(c,i){if(q?false:i!==CAT)return;c.it.forEach(function(x){if(q&&(x.n+' '+(x.hi||'')).toLowerCase().indexOf(q)<0)return;
+    if(x.h!=null&&x.h>0){out.push({k:x.n+'|Full',n:x.n,hi:x.hi,p:'Full',r:x.f});out.push({k:x.n+'|Half',n:x.n,hi:x.hi,p:'Half',r:x.h});}else out.push({k:x.n+'|',n:x.n,hi:x.hi,p:'',r:x.f});});});return out;}
+var ALLR={};function indexRows(){ALLR={};((MENU&&MENU.cats)||[]).forEach(function(c){c.it.forEach(function(x){if(x.h!=null&&x.h>0){ALLR[x.n+'|Full']={n:x.n,p:'Full',r:x.f};ALLR[x.n+'|Half']={n:x.n,p:'Half',r:x.h};}else ALLR[x.n+'|']={n:x.n,p:'',r:x.f};});});}
+function cartList(){var l=[];Object.keys(CART).forEach(function(k){var r=ALLR[k],q=CART[k];if(r&&q>0)l.push({n:r.n,p:r.p,r:r.r,q:q});});return l;}
+function cartTot(){var t=0,c=0;cartList().forEach(function(x){t+=x.r*x.q;c+=x.q;});return {t:t,c:c};}
+function myOrders(){return Object.keys(ORD).map(function(i){return ORD[i];}).filter(function(o){return o&&ME&&o.mob===ME.m;}).sort(function(a,b){return (b.ts||0)-(a.ts||0);});}
+function draw(){
+  var app=$('#app'),bar=$('#bar'),go=$('#go');
+  if(window.__noCfg){app.innerHTML='<div class="card"><b>Ye link adhura hai.</b><br>Dhaba se poora order link dobara maango.</div>';bar.hidden=true;return;}
+  $('#shn').textContent=SHOP.n||'North Indian HR 12 Dhaba';$('#shm').textContent=SHOP.m?('Mob: '+SHOP.m):'Ghar baithe order karo';
+  if(!ME){bar.hidden=true;app.innerHTML='<div class="card"><b style="font-size:1.1rem">Login karo</b><label>Aapka naam</label><input id="ln" type="text" placeholder="Naam" autocomplete="name"><label>Mobile number (10 ank)</label><input id="lm" type="tel" inputmode="numeric" maxlength="10" placeholder="98XXXXXXXX" autocomplete="tel"><div id="le" class="msg" hidden></div><button class="b" id="lb" style="margin-top:12px">Aage badho</button></div>';return;}
+  var h='<div class="row" style="margin:0 0 8px;font-size:.9rem;color:var(--mu)"><span>\uD83D\uDC64 '+esc(ME.n)+' \u00B7 '+esc(ME.m)+'</span><a href="#" id="lo" style="color:var(--g)">Badlo</a></div><div class="tabs"><button data-t="menu" class="'+(TAB==='menu'?'on':'')+'">\uD83C\uDF7D Menu</button><button data-t="ord" class="'+(TAB==='ord'?'on':'')+'">\uD83E\uDDFE Mere order ('+myOrders().length+')</button></div>';
+  if(TAB==='ord'){bar.hidden=true;var L=myOrders();
+    h+=L.length?L.map(function(o){var st=o.st==='ok'?'<span class="st s-ok">\u2705 Confirm ho gaya</span>':o.st==='no'?'<span class="st s-no">\u274C Abhi nahi ban sakta</span>':'<span class="st s-new">\u23F3 Dhaba confirm karega</span>';
+      var upi=(o.st==='ok'&&o.pm==='upi'&&SHOP.upi)?'<a class="b" style="text-align:center;text-decoration:none;margin-top:8px" href="upi://pay?pa='+encodeURIComponent(SHOP.upi)+'&pn='+encodeURIComponent(SHOP.n||'Dhaba')+'&am='+(+o.bt||+o.tot||0).toFixed(2)+'&cu=INR&tn='+encodeURIComponent('Order '+(o.bl||''))+'">\uD83D\uDCF2 UPI se pay karo '+money(+o.bt||+o.tot||0)+'</a>':'';
+      return '<div class="card"><div class="row"><b>'+new Date(o.ts||0).toLocaleString('en-IN',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})+'</b>'+st+'</div><div style="margin:6px 0;font-size:.93rem">'+(o.items||[]).map(function(x){return esc(x.q+' x '+x.n+(x.p?' ('+x.p+')':''));}).join(', ')+'</div><div class="row"><span>'+(o.pm==='upi'?'\uD83D\uDCF2 UPI':'\uD83D\uDCB5 Cash on delivery')+'</span><b>'+money(+o.bt||+o.tot||0)+'</b></div><div style="font-size:.85rem;color:var(--mu);margin-top:4px">\uD83D\uDCCD '+esc(o.ad||'')+'</div>'+(o.bl?'<div style="font-size:.85rem;color:var(--mu)">Bill no: '+esc(o.bl)+'</div>':'')+upi+'</div>';}).join(''):'<div class="card">Abhi koi order nahi.</div>';
+    app.innerHTML=h;return;}
+  if(STEP==='co'){var ct=cartTot(),ad=ME.a||'';
+    h+='<div class="card"><b>Order ka summary</b>'+cartList().map(function(x){return '<div class="row" style="margin-top:6px"><span>'+esc(x.q+' x '+x.n+(x.p?' ('+x.p+')':''))+'</span><span>'+money(x.r*x.q)+'</span></div>';}).join('')+'<div class="row" style="margin-top:8px;border-top:1px solid var(--ln);padding-top:8px"><b>Total</b><b>'+money(ct.t)+'</b></div><small style="color:var(--mu)">Delivery charge alag se lag sakta hai.</small></div>'
+     +'<div class="card"><label style="margin-top:0">Delivery ka poora pata (address)</label><textarea id="ad" rows="3" placeholder="Ghar/dukaan no., gali, landmark">'+esc(ad)+'</textarea><label>Koi note (optional)</label><input id="nt" type="text" placeholder="Kam teekha, jaldi..." maxlength="120"><label>Payment</label><select id="pm"><option value="cod">\uD83D\uDCB5 Cash on delivery</option>'+(SHOP.upi?'<option value="upi">\uD83D\uDCF2 UPI (confirm hone ke baad)</option>':'')+'</select><div id="ce" class="msg" hidden></div></div><button class="b b2" id="bk" style="margin-bottom:8px">\u2190 Menu par wapas</button>';
+    app.innerHTML=h;bar.hidden=false;go.disabled=BUSY;go.textContent=BUSY?'Bhej rahe hain...':'\u2705 Order bhejo \u00B7 '+money(ct.t);return;}
+  if(!MENU||!MENU.cats||!MENU.cats.length){bar.hidden=true;app.innerHTML=h+'<div class="card">'+(LOADED?'Menu abhi available nahi hai. Thodi der baad dekho.':'Menu aa raha hai...')+'</div>';return;}
+  var cats=MENU.cats;h+='<input id="sq" type="search" placeholder="\uD83D\uDD0D Dish dhundo" value="'+esc(Q)+'" style="margin-bottom:8px"><div class="cats">'+cats.map(function(c,i){return '<button data-c="'+i+'" class="'+(i===CAT&&!Q?'on':'')+'">'+esc(c.t)+'</button>';}).join('')+'</div><div class="card" style="padding:4px 12px">';
+  var rs=rows();h+=rs.length?rs.map(function(r){var q=CART[r.k]||0;return '<div class="it"><div class="n">'+esc(r.n+(r.p?' ('+r.p+')':''))+(r.hi?'<small>'+esc(r.hi)+'</small>':'')+'<small>'+money(r.r)+'</small></div><div class="q"><button data-m="'+esc(r.k)+'">\u2212</button><span>'+q+'</span><button data-p="'+esc(r.k)+'">+</button></div></div>';}).join(''):'<div style="padding:12px">Kuch nahi mila.</div>';
+  h+='</div>';app.innerHTML=h;var ct2=cartTot();bar.hidden=!ct2.c;go.disabled=false;go.textContent='\uD83D\uDED2 '+ct2.c+' item \u00B7 '+money(ct2.t)+' \u2014 Aage badho';}
+function redraw(){var a=document.activeElement,id=a&&a.id,v=a&&a.value,s=a&&a.selectionStart;draw();if(id){var e=document.getElementById(id);if(e&&(id==='sq'||id==='ad'||id==='nt')){e.focus();try{e.setSelectionRange(s,s);}catch(x){}}}}
+document.addEventListener('click',function(e){var t=e.target;
+  var tb=t.closest('[data-t]');if(tb){TAB=tb.getAttribute('data-t');if(TAB==='menu')STEP='menu';draw();return;}
+  var cb=t.closest('[data-c]');if(cb){CAT=+cb.getAttribute('data-c');Q='';draw();return;}
+  var p=t.closest('[data-p]');if(p){var k=p.getAttribute('data-p');CART[k]=(CART[k]||0)+1;redraw();return;}
+  var m=t.closest('[data-m]');if(m){var k2=m.getAttribute('data-m');if(CART[k2]>0)CART[k2]--;if(!CART[k2])delete CART[k2];redraw();return;}
+  if(t.id==='lo'){e.preventDefault();if(confirm('Number/naam badalna hai?')){ME=null;try{localStorage.removeItem('hr12-co-me');}catch(x){}draw();}return;}
+  if(t.id==='lb'){var n=($('#ln').value||'').trim(),mb=($('#lm').value||'').replace(/\D/g,'').slice(-10),er=$('#le');if(n.length<2||mb.length!==10){er.hidden=false;er.textContent='Naam aur 10 ank ka mobile number sahi daalo.';return;}ME={n:n,m:mb,a:(ME&&ME.a)||''};saveMe();draw();return;}
+  if(t.id==='bk'){STEP='menu';draw();return;}
+  if(t.id==='go'){if(STEP==='menu'){if(!cartTot().c)return;STEP='co';draw();window.scrollTo(0,0);return;}send();return;}});
+document.addEventListener('input',function(e){if(e.target.id==='sq'){Q=e.target.value;redraw();}});
+function send(){if(BUSY)return;var ad=($('#ad').value||'').trim(),nt=($('#nt').value||'').trim().slice(0,120),pm=$('#pm').value==='upi'?'upi':'cod',er=$('#ce'),l=cartList();
+  if(ad.length<8){er.hidden=false;er.textContent='Delivery ka poora address likho (kam se kam 8 akshar).';return;}
+  if(!l.length||!REF){er.hidden=false;er.textContent='Abhi connect nahi hua. Internet dekho aur dobara try karo.';return;}
+  ME.a=ad;saveMe();BUSY=true;draw();
+  var id='C'+Date.now().toString(36)+ME.m.slice(-3),o={id:id,mob:ME.m,nm:ME.n,ad:ad,nt:nt,pm:pm,ts:Date.now(),st:'new',tot:Math.round(cartTot().t*100)/100,items:l},p={orders:{}};p.orders[id]=o;
+  var done=false,fin=function(ok){if(done)return;done=true;BUSY=false;if(ok){ORD[id]=o;CART={};STEP='menu';TAB='ord';}else{var e2=$('#ce');if(e2){e2.hidden=false;e2.textContent='Order nahi gaya. Internet dekho aur dobara dabao.';}}draw();if(ok)window.scrollTo(0,0);};
+  try{REF.set(p,{merge:true}).then(function(){fin(true);},function(){fin(false);});}catch(x){fin(false);}
+  setTimeout(function(){fin(false);},12000);}
+window.claude.use('db').then(function(db){
+  if(!db){LOADED=true;draw();return;}
+  REF=db.doc('config/corders');
+  db.doc('config/cmenu').onSnapshot(function(sn){var d=sn&&sn.exists?(sn.data()||{}):{};MENU=d.cats?d:null;SHOP=d.shop||{};indexRows();LOADED=true;if(!(document.activeElement&&/^(ad|nt|ln|lm)$/.test(document.activeElement.id)))redraw();},function(){LOADED=true;draw();});
+  REF.onSnapshot(function(sn){var d=sn&&sn.exists?(sn.data()||{}):{};ORD=d.orders||{};if(!(document.activeElement&&/^(ad|nt|ln|lm)$/.test(document.activeElement.id)))redraw();},function(){});
+});
+draw();
+})();
+</script></body></html>
