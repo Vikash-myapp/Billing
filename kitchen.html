@@ -149,9 +149,9 @@ body:not([data-role=staff]) #pwb{display:none}
 <div id="list"></div>
 <script>
 (function(){
-  var KBUILD=39,KDATE="25 Dec 2026",EXPH=5,NEEDUNL=false,CLR=0,CLRARM=0;window.KBUILD=KBUILD;window.KDATE=KDATE;try{CLR=+localStorage.getItem('hr12-k-clr')||0;}catch(e){}
+  var KBUILD=40,KDATE="25 Dec 2026",EXPH=5,NEEDUNL=false,CLR=0,CLRARM=0;window.KBUILD=KBUILD;window.KDATE=KDATE;try{CLR=+localStorage.getItem('hr12-k-clr')||0;}catch(e){}
   var TABS_A=[['new','🆕','Naye','OK dabao'],['acc','🔥','Ban rahe','Ready karo'],['rdy','✅','Ready','Hide karo'],['all','📋','Sab KOT','sab orders']],TABS_S=[['new','🆕','Naya order','OK dabao'],['acc','🔥','Ban raha','Ready karo'],['rdy','✅','Order ready','Complete karo'],['done','📦','Order complete','ho chuke']],TABS=TABS_A,PREVCNT={},PREVTAB='new';
-  var LASTSTAFF='',ME=null,ROLE='',KUR=null,USERS=null,UL=false,TRIES=0,LOCKT=0,SESSK='hr12-k-sess',ADMV='',ADMPW='',DELARM='',PTS={},KPR=null;
+  var LASTSTAFF='',ME=null,ROLE='',KUR=null,USERS=null,UL=false,TRIES=0,LOCKT=0,SESSK='hr12-k-sess',ADMV='',ADMPW='',DELARM='',PTS={},KPR=null,KVR=null,KV={};
   var ORD={},TAB='new',REF=null,SEEN={},FIRST=true,SOUND=true,AC=null,STAT='';
   SOUND=true;try{localStorage.setItem('hr12-k-snd','1');}catch(e){} /* awaaz hamesha chalu: har baar app khulne par ON */
   var SEL=[],DEPS=[];try{SEL=JSON.parse(localStorage.getItem('hr12-k-dep')||'[]')||[];}catch(e){}
@@ -218,13 +218,16 @@ body:not([data-role=staff]) #pwb{display:none}
   function speechOf(o){
     var v=view(o),its=(v.items||[]).map(function(i){return i.q+' '+iname(i).replace(/\s*\((Full|Half)\)/i,function(m,a){return a.toLowerCase()==='half'?' हाफ':' फुल';})+(i.nt?' ('+i.nt+')':'');});
     var who='';try{var my=(v._my&&v._my.length)?v._my:(ME&&ME.role!=='admin'&&SEL&&SEL.length?SEL:[]);who=my.length?my.join(', '):((ME&&ME.name)||'');}catch(e){}
+    if(KV&&KV.intro)return its.join(', ')+'।';
     if(VOICE.intro!==false)return (who?who+', ':'')+'आपका नया ऑर्डर है: '+its.join(', ')+'।';
     return its.join(', ')+'।';
   }
   function announce(list){
     if(!VOICE.on||!list.length)return;
     var txt=list.slice(0,3).map(speechOf).join(' ');
-    setTimeout(function(){for(var r=0;r<(VOICE.rep||1);r++)say(txt);},SND['new']&&SND['new']!=='off'&&SOUND?1900:200);
+    setTimeout(function(){
+      if(KV&&KV.intro){var first=true;var go=function(n){if(n<=0)return;var nx=function(){say(txt);setTimeout(function(){go(n-1);},0);};if(first){first=false;try{var au=new Audio(KV.intro);au.onended=nx;au.onerror=nx;var pr=au.play();if(pr&&pr.catch)pr.catch(nx);}catch(e){nx();}}else nx();};go(VOICE.rep||1);return;}
+      for(var r=0;r<(VOICE.rep||1);r++)say(txt);},SND['new']&&SND['new']!=='off'&&SOUND?1900:200);
   }
   function fmtDur(ms){var s=Math.max(0,Math.round(ms/1000)),m=Math.floor(s/60);s=s%60;return m>0?m+' min '+(s?s+' sec':''):s+' sec';}
   function toast(t){var el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(function(){el.classList.remove('on');},5000);}
@@ -254,6 +257,7 @@ body:not([data-role=staff]) #pwb{display:none}
       '<div class="sr"><div>Bolne ka andaz</div><div class="sr2"><select id="vc-ne"><option value="0"'+(VOICE.ne?'':' selected')+'>Hindi</option><option value="1"'+(VOICE.ne?' selected':'')+'>Nepali jaisa (agar phone me ho)</option></select></div></div>'+
       '<div class="sr"><div>Awaaz kaisi</div><div class="sr2"><select id="vc-male"><option value="1"'+(VOICE.male?' selected':'')+'>Mardana (bhaari)</option><option value="0"'+(VOICE.male?'':' selected')+'>Zanana (patli)</option></select></div></div>'+
       '<div class="sr"><div>Bolne ki speed</div><div class="sr2"><select id="vc-rate"><option value="0.5"'+(VOICE.rate<=0.55?' selected':'')+'>Bahut dheere</option><option value="0.7"'+(VOICE.rate>0.55&&VOICE.rate<=0.8?' selected':'')+'>Dheere</option><option value="0.95"'+(VOICE.rate>0.8?' selected':'')+'>Normal</option></select></div></div>';
+    if(ROLE==='admin')h+='<div class="sr"><b>\uD83C\uDF99 Asli awaaz (Nepali bhai ki)</b><div class="sub" style="text-align:left;margin-top:4px">Kisi Nepali bhai se bolwao: "Aapka naya order hai". Wo awaaz har naye order par pehle bajegi, phir items phone ki awaaz bolegi.</div><div class="sr2"><button type="button" class="tn" id="kv-rec" style="margin:0">\uD83C\uDFA4 Record karo</button></div><div class="sr2"><label class="tn" style="margin:0;text-align:center;cursor:pointer">\uD83D\uDCC1 Awaaz file chuno<input id="kv-file" type="file" accept="audio/*" hidden></label></div>'+(KV&&KV.intro?'<div class="sr2"><button type="button" class="tn" id="kv-play" style="margin:0">\u25B6 Sunao</button><button type="button" class="tn" id="kv-del" style="margin:0">\uD83D\uDDD1 Hatao</button></div><div class="sub" style="text-align:left">\u2705 Awaaz lagi hui hai</div>':'<div class="sub" style="text-align:left">Abhi koi awaaz nahi lagi (phone ki awaaz chal rahi hai)</div>')+'<div id="kv-msg" class="sub" style="text-align:left"></div></div>';
     h+='<div class="sub" style="margin-top:12px">Kitchen version '+KBUILD+' \u00B7 Update: '+KDATE+'</div>';
     $('#tones').innerHTML=h;
   }
@@ -375,6 +379,18 @@ body:not([data-role=staff]) #pwb{display:none}
     pl.pending[id]={id:id,st:'ok',lb:'Admin sudhaar',ts:Date.now(),ab:(ME&&ME.name)||'',ln:[{n:name,p:v,w:'Admin ne jodha/ghatayaa'}]};
     PTS.extra=PTS.extra||{};PTS.extra[mk]=Object.assign({},cur,pl.extra[mk]);PTS.pending=PTS.pending||{};PTS.pending[id]=pl.pending[id];try{KPR.set(pl,{merge:true}).then(null,function(){});}catch(e){}
     toast((v>0?'+':'')+v+' point');psOpen(name,mk);if(!$('#ldb').hidden)drawLdb();}
+
+  function kvSave(blob){var m=$('#kv-msg');if(blob.size>700000){if(m)m.textContent='Awaaz bahut badi hai (5-6 second ki rakho).';return;}
+    var fr=new FileReader();fr.onload=function(){var du=String(fr.result||'');if(!KVR){if(m)m.textContent='Sync nahi juda.';return;}KV={intro:du};try{KVR.set({intro:du,ts:Date.now(),by:(ME&&ME.name)||''}).then(null,function(){});}catch(e){}drawTones();var m2=$('#kv-msg');if(m2)m2.textContent='\u2705 Awaaz save ho gayi';};fr.readAsDataURL(blob);}
+  var KVREC=null;
+  document.addEventListener('change',function(e){if(e.target&&e.target.id==='kv-file'&&e.target.files&&e.target.files[0])kvSave(e.target.files[0]);});
+  document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('#kv-rec,#kv-play,#kv-del');if(!t)return;var m=$('#kv-msg');
+    if(t.id==='kv-play'){try{new Audio(KV.intro).play();}catch(x){}return;}
+    if(t.id==='kv-del'){KV={};try{KVR.set({intro:'',ts:Date.now()}).then(null,function(){});}catch(x){}drawTones();return;}
+    if(KVREC){try{KVREC.stop();}catch(x){}return;}
+    if(!navigator.mediaDevices||!window.MediaRecorder){if(m)m.textContent='Is phone me record nahi ho sakta. "Awaaz file chuno" se voice note chuno.';return;}
+    navigator.mediaDevices.getUserMedia({audio:true}).then(function(st){var ch=[],mr=new MediaRecorder(st);KVREC=mr;t.textContent='\u23F9 Rok do (bol ke ruko)';mr.ondataavailable=function(ev){if(ev.data&&ev.data.size)ch.push(ev.data);};mr.onstop=function(){st.getTracks().forEach(function(z){z.stop();});KVREC=null;t.textContent='\uD83C\uDFA4 Record karo';kvSave(new Blob(ch,{type:mr.mimeType||'audio/webm'}));};mr.start();setTimeout(function(){if(KVREC){try{KVREC.stop();}catch(x){}}},8000);})
+     .catch(function(){if(m)m.textContent='Mic ki ijazat nahi mili. "Awaaz file chuno" se voice note chuno.';});});
   function clRender(){var el=$('#clbar');if(!el)return;var ae=document.activeElement;if(ae&&el.contains(ae)&&/INPUT|SELECT|TEXTAREA/.test(ae.tagName))return;if(!ME){el.innerHTML='';return;}
     var h='';
     if(ROLE==='staff'){h+='<button type="button" class="btn ok" data-cl="new" style="width:100%">\u2795 Mera order (apne liye / khud liya)</button>';
@@ -679,7 +695,7 @@ body:not([data-role=staff]) #pwb{display:none}
     if(!(window.claude&&window.claude.use)){showSetup();return;}
     window.claude.use('db').then(function(db){
       if(!db){showSetup();return;}
-      $('#setup').hidden=true;REF=db.doc('config/kitchen');KUR=db.doc('config/kusers');KPR=db.doc('config/kpts');KPR.onSnapshot(onPts,function(){});
+      $('#setup').hidden=true;REF=db.doc('config/kitchen');KUR=db.doc('config/kusers');KPR=db.doc('config/kpts');KPR.onSnapshot(onPts,function(){});KVR=db.doc('config/kvoice');KVR.onSnapshot(function(sn){KV=(sn&&sn.exists?sn.data():{})||{};try{if(ROLE==='admin'&&!$('#tones').hidden)drawTones();}catch(e){}},function(){});
       KUR.onSnapshot(onUsers,function(){authShow();});
       setTimeout(function(){if(!UL){try{var cu=JSON.parse(localStorage.getItem('hr12-k-ucache')||'null');if(cu&&Object.keys(cu).length){USERS=cu;UL=true;}}catch(e){}authShow();}},7000);
       REF.onSnapshot(onSnap,function(){setStat('err');});
