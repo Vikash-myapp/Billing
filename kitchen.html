@@ -149,7 +149,7 @@ body:not([data-role=staff]) #pwb{display:none}
 <div id="list"></div>
 <script>
 (function(){
-  var KBUILD=38,KDATE="25 Dec 2026",EXPH=5,NEEDUNL=false,CLR=0,CLRARM=0;window.KBUILD=KBUILD;window.KDATE=KDATE;try{CLR=+localStorage.getItem('hr12-k-clr')||0;}catch(e){}
+  var KBUILD=39,KDATE="25 Dec 2026",EXPH=5,NEEDUNL=false,CLR=0,CLRARM=0;window.KBUILD=KBUILD;window.KDATE=KDATE;try{CLR=+localStorage.getItem('hr12-k-clr')||0;}catch(e){}
   var TABS_A=[['new','🆕','Naye','OK dabao'],['acc','🔥','Ban rahe','Ready karo'],['rdy','✅','Ready','Hide karo'],['all','📋','Sab KOT','sab orders']],TABS_S=[['new','🆕','Naya order','OK dabao'],['acc','🔥','Ban raha','Ready karo'],['rdy','✅','Order ready','Complete karo'],['done','📦','Order complete','ho chuke']],TABS=TABS_A,PREVCNT={},PREVTAB='new';
   var LASTSTAFF='',ME=null,ROLE='',KUR=null,USERS=null,UL=false,TRIES=0,LOCKT=0,SESSK='hr12-k-sess',ADMV='',ADMPW='',DELARM='',PTS={},KPR=null;
   var ORD={},TAB='new',REF=null,SEEN={},FIRST=true,SOUND=true,AC=null,STAT='';
@@ -210,13 +210,15 @@ body:not([data-role=staff]) #pwb{display:none}
     if(!VOICE.on||!text)return;
     try{if(window.AndroidKitchen&&AndroidKitchen.speak2){AndroidKitchen.speak2(text,VOICE.rate,!!VOICE.male);return;}}catch(e){}
     try{if(window.AndroidKitchen&&AndroidKitchen.speak){AndroidKitchen.speak(text);return;}}catch(e){}
-    try{if(window.speechSynthesis){var u=new SpeechSynthesisUtterance(text);u.lang='hi-IN';u.rate=VOICE.rate;u.pitch=VOICE.male?0.55:1.1;u.volume=1;
-      var vs=speechSynthesis.getVoices().filter(function(v){return /hi/i.test(v.lang);});
+    try{if(window.speechSynthesis){var u=new SpeechSynthesisUtterance(text);u.lang=VOICE.ne?'ne-NP':'hi-IN';u.rate=VOICE.rate;u.pitch=VOICE.male?0.55:1.1;u.volume=1;
+      var vs=speechSynthesis.getVoices().filter(function(v){return VOICE.ne?/ne/i.test(v.lang):/hi/i.test(v.lang);});if(VOICE.ne&&!vs.length)vs=speechSynthesis.getVoices().filter(function(v){return /hi/i.test(v.lang);});
       var pick=vs.filter(function(v){return VOICE.male?/male|hid|hic|madhur|prabhat/i.test(v.name)&&!/female/i.test(v.name):/female|hia|hie|kalpana|swara/i.test(v.name);})[0]||vs[0];
       if(pick)u.voice=pick;speechSynthesis.speak(u);}}catch(e){}
   }
   function speechOf(o){
     var v=view(o),its=(v.items||[]).map(function(i){return i.q+' '+iname(i).replace(/\s*\((Full|Half)\)/i,function(m,a){return a.toLowerCase()==='half'?' हाफ':' फुल';})+(i.nt?' ('+i.nt+')':'');});
+    var who='';try{var my=(v._my&&v._my.length)?v._my:(ME&&ME.role!=='admin'&&SEL&&SEL.length?SEL:[]);who=my.length?my.join(', '):((ME&&ME.name)||'');}catch(e){}
+    if(VOICE.intro!==false)return (who?who+', ':'')+'आपका नया ऑर्डर है: '+its.join(', ')+'।';
     return its.join(', ')+'।';
   }
   function announce(list){
@@ -248,6 +250,8 @@ body:not([data-role=staff]) #pwb{display:none}
     EVS.forEach(function(e){h+='<div class="sr"><div>'+e[1]+'</div><div class="sr2"><select data-ev="'+e[0]+'">'+opts(SND[e[0]])+'</select><button type="button" class="hb" data-pl="'+e[0]+'">▶</button></div></div>';});
     h+='<div style="height:10px"></div><b>🗣 Bolkar batao (Hindi)</b><label class="sr" style="display:flex;gap:10px;align-items:center"><input type="checkbox" id="vc-on"'+(VOICE.on?' checked':'')+'><span>Naya order aane par naam aur items bolo</span></label>'+
       '<div class="sr"><div>Kitni baar bolna hai</div><div class="sr2"><select id="vc-rep"><option value="1"'+(VOICE.rep==1?' selected':'')+'>1 baar</option><option value="2"'+(VOICE.rep==2?' selected':'')+'>2 baar</option><option value="3"'+(VOICE.rep==3?' selected':'')+'>3 baar</option></select><button type="button" class="hb" id="vc-test">▶ Sunao</button></div></div>'+
+      '<div class="sr"><div>Bolne ka tarika</div><div class="sr2"><select id="vc-intro"><option value="1"'+(VOICE.intro!==false?' selected':'')+'>Naam lekar: "Sabji, aapka naya order hai..."</option><option value="0"'+(VOICE.intro===false?' selected':'')+'>Sirf items</option></select></div></div>'+
+      '<div class="sr"><div>Bolne ka andaz</div><div class="sr2"><select id="vc-ne"><option value="0"'+(VOICE.ne?'':' selected')+'>Hindi</option><option value="1"'+(VOICE.ne?' selected':'')+'>Nepali jaisa (agar phone me ho)</option></select></div></div>'+
       '<div class="sr"><div>Awaaz kaisi</div><div class="sr2"><select id="vc-male"><option value="1"'+(VOICE.male?' selected':'')+'>Mardana (bhaari)</option><option value="0"'+(VOICE.male?'':' selected')+'>Zanana (patli)</option></select></div></div>'+
       '<div class="sr"><div>Bolne ki speed</div><div class="sr2"><select id="vc-rate"><option value="0.5"'+(VOICE.rate<=0.55?' selected':'')+'>Bahut dheere</option><option value="0.7"'+(VOICE.rate>0.55&&VOICE.rate<=0.8?' selected':'')+'>Dheere</option><option value="0.95"'+(VOICE.rate>0.8?' selected':'')+'>Normal</option></select></div></div>';
     h+='<div class="sub" style="margin-top:12px">Kitchen version '+KBUILD+' \u00B7 Update: '+KDATE+'</div>';
@@ -696,6 +700,8 @@ body:not([data-role=staff]) #pwb{display:none}
     if(t.getAttribute&&t.getAttribute('data-ev')){SND[t.getAttribute('data-ev')]=t.value;saveSnd();if(t.value!=='off')play(t.value);return;}
     if(t.id==='vc-on'){VOICE.on=t.checked;saveSnd();if(t.checked)say('आवाज़ चालू है।');return;}
     if(t.id==='vc-rep'){VOICE.rep=+t.value;saveSnd();}
+    if(t.id==='vc-intro'){VOICE.intro=t.value==='1';saveSnd();say((VOICE.intro!==false?'तंदूरी, आपका नया ऑर्डर है: ':'')+'2 मटर पनीर फुल, 4 तंदूरी रोटी।');return;}
+    if(t.id==='vc-ne'){VOICE.ne=t.value==='1';saveSnd();say('सब्जी, आपका नया ऑर्डर है: 2 रोटी, 1 दाल फ्राई।');return;}
     if(t.id==='vc-male'){VOICE.male=t.value==='1';saveSnd();say('2 मटर पनीर फुल, 4 तंदूरी रोटी।');return;}
     if(t.id==='vc-rate'){VOICE.rate=+t.value;saveSnd();say('2 मटर पनीर फुल, 4 तंदूरी रोटी।');return;}
   });
