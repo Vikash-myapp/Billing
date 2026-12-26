@@ -149,7 +149,7 @@ body:not([data-role=staff]) #pwb{display:none}
 <div id="list"></div>
 <script>
 (function(){
-  var KBUILD=40,KDATE="25 Dec 2026",EXPH=5,NEEDUNL=false,CLR=0,CLRARM=0;window.KBUILD=KBUILD;window.KDATE=KDATE;try{CLR=+localStorage.getItem('hr12-k-clr')||0;}catch(e){}
+  var KBUILD=41,KDATE="25 Dec 2026",EXPH=5,NEEDUNL=false,CLR=0,CLRARM=0;window.KBUILD=KBUILD;window.KDATE=KDATE;try{CLR=+localStorage.getItem('hr12-k-clr')||0;}catch(e){}
   var TABS_A=[['new','🆕','Naye','OK dabao'],['acc','🔥','Ban rahe','Ready karo'],['rdy','✅','Ready','Hide karo'],['all','📋','Sab KOT','sab orders']],TABS_S=[['new','🆕','Naya order','OK dabao'],['acc','🔥','Ban raha','Ready karo'],['rdy','✅','Order ready','Complete karo'],['done','📦','Order complete','ho chuke']],TABS=TABS_A,PREVCNT={},PREVTAB='new';
   var LASTSTAFF='',ME=null,ROLE='',KUR=null,USERS=null,UL=false,TRIES=0,LOCKT=0,SESSK='hr12-k-sess',ADMV='',ADMPW='',DELARM='',PTS={},KPR=null,KVR=null,KV={};
   var ORD={},TAB='new',REF=null,SEEN={},FIRST=true,SOUND=true,AC=null,STAT='';
@@ -388,9 +388,9 @@ body:not([data-role=staff]) #pwb{display:none}
     if(t.id==='kv-play'){try{new Audio(KV.intro).play();}catch(x){}return;}
     if(t.id==='kv-del'){KV={};try{KVR.set({intro:'',ts:Date.now()}).then(null,function(){});}catch(x){}drawTones();return;}
     if(KVREC){try{KVREC.stop();}catch(x){}return;}
-    if(!navigator.mediaDevices||!window.MediaRecorder){if(m)m.textContent='Is phone me record nahi ho sakta. "Awaaz file chuno" se voice note chuno.';return;}
+    if(!navigator.mediaDevices||!window.MediaRecorder){if(m)m.textContent='Is phone/app me record nahi ho sakta. Chrome me vikash-myapp.github.io/Billing/kitchen.html kholkar record karo.';return;}
     navigator.mediaDevices.getUserMedia({audio:true}).then(function(st){var ch=[],mr=new MediaRecorder(st);KVREC=mr;t.textContent='\u23F9 Rok do (bol ke ruko)';mr.ondataavailable=function(ev){if(ev.data&&ev.data.size)ch.push(ev.data);};mr.onstop=function(){st.getTracks().forEach(function(z){z.stop();});KVREC=null;t.textContent='\uD83C\uDFA4 Record karo';kvSave(new Blob(ch,{type:mr.mimeType||'audio/webm'}));};mr.start();setTimeout(function(){if(KVREC){try{KVREC.stop();}catch(x){}}},8000);})
-     .catch(function(){if(m)m.textContent='Mic ki ijazat nahi mili. "Awaaz file chuno" se voice note chuno.';});});
+     .catch(function(er){var nm=(er&&er.name)||'error';if(m)m.textContent='Mic nahi khula ('+nm+'). '+(window.AndroidKitchen?'Is Kitchen APK me mic abhi band hai \u2014 Chrome me ye link kholkar record karo: vikash-myapp.github.io/Billing/kitchen.html':'Browser ki ijazat (lock icon) me Microphone Allow karo.');});});
   function clRender(){var el=$('#clbar');if(!el)return;var ae=document.activeElement;if(ae&&el.contains(ae)&&/INPUT|SELECT|TEXTAREA/.test(ae.tagName))return;if(!ME){el.innerHTML='';return;}
     var h='';
     if(ROLE==='staff'){h+='<button type="button" class="btn ok" data-cl="new" style="width:100%">\u2795 Mera order (apne liye / khud liya)</button>';
