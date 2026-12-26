@@ -1,7 +1,7 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <script>
 /* Self-update stub: BUILD is this file's version. A newer downloaded copy (Settings > App update) runs instead. */
-var BUILD=474,BDATE="27 Dec 2026";
+var BUILD=475,BDATE="27 Dec 2026";
 (function(){
   if(window.__ovr){try{localStorage.removeItem('hr12-ovr-boot');}catch(e){}return;}
   try{
@@ -2982,11 +2982,18 @@ function coNo(id){var c=KCO[id];if(!c||c.st!=='new')return;KCO[id].st='no';COHS=
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-cobill],[data-conot]');if(!b)return;if(b.hasAttribute('data-cobill'))coBill(b.getAttribute('data-cobill'));else coNo(b.getAttribute('data-conot'));});
 setInterval(function(){try{coHomeRender();}catch(e){}},2500);
 var COLINK='https://vikash-myapp.github.io/Billing/order.html';
-function coLink(){var c=null;try{c=localStorage.getItem('hr12-dhaba-fbcfg');}catch(e){}if(!c)return '';try{var o=JSON.parse(c);return COLINK+'#c='+btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');}catch(e){return '';}}
+function coCfg(){var c=null;try{c=JSON.parse(localStorage.getItem('hr12-dhaba-fbcfg')||'null');}catch(e){}return c&&c.apiKey&&c.projectId?c:null;}
+function coLink(){return coCfg()?COLINK:'';}
+function coBuild(mode){var m=document.getElementById('co-msg'),c=coCfg();if(!c){if(m)m.textContent='Pehle Firebase sync jodo (Settings me).';return;}if(m)m.textContent='order.html bana rahe hain...';
+  fetch(COLINK+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){if(t.indexOf('window.__BAKED=null;')<0){if(m)m.textContent='GitHub par order.html nahi mili ya purani hai. Pehle naya order.html wahan upload karo.';return;}
+    var out=t.replace('window.__BAKED=null;','window.__BAKED='+JSON.stringify(c).replace(/</g,'\\u003c')+';');
+    if(mode==='cp'){copyText(out,'order.html copy ho gayi \u2014 GitHub par order.html me paste karke save karo');if(m)m.textContent='\u2705 Copy ho gayi. GitHub \u2192 order.html \u2192 \u270F\uFE0F Edit \u2192 sab hatakar Paste \u2192 Commit.';return;}
+    var b=new Blob([out],{type:'text/html'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='order.html';document.body.appendChild(a);a.click();setTimeout(function(){a.remove();},500);if(m)m.textContent='\u2705 order.html download ho gayi. Use GitHub par purani order.html ki jagah upload karo.';
+  }).catch(function(){if(m)m.textContent='Internet/GitHub se order.html nahi aayi. Dobara try karo.';});}
 function coBox(){var sb=document.getElementById('set-body');if(!sb)return;var box=document.getElementById('co-box');
   if(!box){box=document.createElement('div');box.id='co-box';box.style.cssText='padding:12px;border:1px solid var(--line);border-radius:14px;margin-bottom:14px';sb.appendChild(box);
-    box.innerHTML='<b>\uD83D\uDED2 Customer order app</b><div style="font-size:.88rem;margin:6px 0">Ye link customer ko bhejo. Wo apne number se login karke menu se order karega, aur wo aapke Home par "Customer ke order" me aayega.</div><button type="button" class="btn primary" id="co-cp">\uD83D\uDCCB Link copy karo</button> <button type="button" class="btn" id="co-wa">WhatsApp par bhejo</button><div id="co-msg" style="margin-top:6px;font-size:.88rem"></div>';}}
-document.addEventListener('click',function(e){var t=e.target;if(!t||(t.id!=='co-cp'&&t.id!=='co-wa'))return;var l=coLink(),m=document.getElementById('co-msg');if(!l){if(m)m.textContent='Pehle Firebase sync jodo (Settings me), tabhi link banega.';return;}
+    box.innerHTML='<b>\uD83D\uDED2 Customer order app</b><div style="font-size:.88rem;margin:6px 0">Customer ko ye saaf link bhejo: <b>vikash-myapp.github.io/Billing/order.html</b><br>Wo apne number se login karke menu se order karega, aur wo aapke Home par "Customer ke order" me aayega.</div><button type="button" class="btn primary" id="co-cp">\uD83D\uDCCB Link copy karo</button> <button type="button" class="btn" id="co-wa">WhatsApp par bhejo</button><div style="margin-top:10px;padding-top:8px;border-top:1px dashed var(--line);font-size:.86rem"><b>Ek baar ka setup:</b> link tabhi chalega jab GitHub wali order.html me aapki config judi ho. Neeche ka button config ke saath order.html banata hai; use GitHub par replace karo.</div><button type="button" class="btn small" id="co-b1" style="margin-top:6px">\uD83D\uDCC4 order.html copy karo</button> <button type="button" class="btn small" id="co-b2">\u2B07 order.html download</button><div id="co-msg" style="margin-top:6px;font-size:.88rem"></div>';}}
+document.addEventListener('click',function(e){var t=e.target;if(t&&(t.id==='co-b1'||t.id==='co-b2')){coBuild(t.id==='co-b1'?'cp':'dl');return;}if(!t||(t.id!=='co-cp'&&t.id!=='co-wa'))return;var l=coLink(),m=document.getElementById('co-msg');if(!l){if(m)m.textContent='Pehle Firebase sync jodo (Settings me), tabhi link banega.';return;}
   if(t.id==='co-cp'){copyText(l,'Customer link copy ho gaya');return;}
   var txt='*'+SHOP_NAME+'* par ghar baithe order karo:\n'+l;window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank');});
 setInterval(function(){try{coBox();}catch(e){}},3000);
