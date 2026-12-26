@@ -150,7 +150,7 @@ body:not([data-role=staff]) #pwb{display:none}
 <div id="list"></div>
 <script>
 (function(){
-  var KBUILD=42,KDATE="26 Dec 2026",EXPH=5,NEEDUNL=false,CLR=0,CLRARM=0;window.KBUILD=KBUILD;window.KDATE=KDATE;try{CLR=+localStorage.getItem('hr12-k-clr')||0;}catch(e){}
+  var KBUILD=43,KDATE="26 Dec 2026",EXPH=5,NEEDUNL=false,CLR=0,CLRARM=0;window.KBUILD=KBUILD;window.KDATE=KDATE;try{CLR=+localStorage.getItem('hr12-k-clr')||0;}catch(e){}
   var TABS_A=[['new','🆕','Naye','OK dabao'],['acc','🔥','Ban rahe','Ready karo'],['rdy','✅','Ready','Hide karo'],['all','📋','Sab KOT','sab orders'],['pts','⭐','Points','approve karo']],TABS_S=[['new','🆕','Naya order','OK dabao'],['acc','🔥','Ban raha','Ready karo'],['rdy','✅','Order ready','Complete karo'],['done','📦','Order complete','ho chuke']],TABS=TABS_A,PREVCNT={},PREVTAB='new';
   var LASTSTAFF='',ME=null,ROLE='',KUR=null,USERS=null,UL=false,TRIES=0,LOCKT=0,SESSK='hr12-k-sess',ADMV='',ADMPW='',DELARM='',PTS={},KPR=null,KVR=null,KV={};
   var ORD={},TAB='new',REF=null,SEEN={},FIRST=true,SOUND=true,AC=null,STAT='';
@@ -480,7 +480,7 @@ body:not([data-role=staff]) #pwb{display:none}
     var fw='';
     if(o.st==='ready'&&o.ot==='delivery'&&o.dvt){
       var dm=o.dvm&&o.dvm.length===10?'91'+o.dvm:'';
-      fw='<a class="btn fw" data-fw="'+esc(o.id)+'" href="https://wa.me/'+dm+'?text='+encodeURIComponent(o.dvt)+'">🛵 Bill Delivery boy ko bhejo'+(o.dvn?' ('+esc(o.dvn)+')':'')+'</a>'+(o.fwt?'<div class="sub">✔ Pehle bheja gaya</div>':'');
+      fw='<button type="button" class="btn fw" data-fw="'+esc(o.id)+'" style="width:100%;margin:8px 0;background:#25D366;color:#06210f">🛵 Bill JPG delivery boy ko bhejo'+(o.dvn?' ('+esc(o.dvn)+')':'')+'</button>'+(o.fwt?'<div class="sub">✔ Pehle bheja gaya</div>':'');
     }
     var acts='';
     if(o.st==='new')acts='<button class="btn ok" data-a="accepted" data-id="'+esc(o.id)+'">✅ OK</button><button class="btn no" data-a="rejected" data-id="'+esc(o.id)+'">Reject</button>';
@@ -493,6 +493,35 @@ body:not([data-role=staff]) #pwb{display:none}
     return '<div class="card '+esc(o.st)+'"><div class="top"><div><div class="no">#'+esc(o.no)+((TAB==='all'||TAB==='done')?'<span class="stl">'+SL[o.st]+'</span>':'')+'</div><span class="tag">'+esc(otLabel(o))+'</span>'+(o.name?' <span style="color:var(--mut)">'+esc(o.name)+'</span>':'')+'</div><div class="ago'+(late?' late':'')+'">'+esc(ago(o.ts))+'</div></div>'+
       cu+dstHtml(o)+(o.ch&&o.ch.t?'<div style="margin:6px 0;padding:10px;border-radius:10px;background:#FDECEA;color:#7A1A12;font-weight:700">🔁 Order REPLACE hua<div style="font-weight:600;margin:4px 0">Pehle: <s>'+esc(o.ch.f)+'</s></div><div style="margin:4px 0">Ab: '+esc(o.ch.t)+'</div><button type="button" class="btn ok" data-chok="'+esc(o.id)+'" style="width:100%">✔ Samajh gaya — naya order rakho</button></div>':'')+(o.bn?'<div style="margin:6px 0;padding:8px 10px;border-radius:10px;background:#FFF1D6;color:#7A4A00;font-weight:700">\uD83D\uDCDD Note: '+esc(o.bn)+'</div>':'')+'<div class="items">'+(o.items||[]).map(function(i){var x=o.rejd&&o.rejd.indexOf(i.d||'')>=0&&o.st!=='rejected';return '<div class="it"'+(x?' style="opacity:.6"':'')+'><span class="q">'+esc(i.q)+' x</span><span'+(x?' style="text-decoration:line-through"':'')+'>'+esc(iname(i))+'</span>'+(i.nt?'<div style="flex-basis:100%;margin:2px 0 0 34px;color:#b25a00;font-weight:700;font-size:.9rem">\uD83D\uDCDD '+esc(i.nt)+'</div>':'')+(x?'<span class="rsn" style="margin-left:8px">⛔ Reject'+(o.rjr[i.d||'']?': '+esc(o.rjr[i.d||'']):'')+'</span>':'')+'</div>';}).join('')+'</div>'+b+fw+'<div class="acts">'+acts+'</div></div>';
   }
+  /* delivery boy ka bill: text ko JPG photo banao */
+  function billCanvas(t){
+    var W=640,M=28,c=document.createElement('canvas'),g=c.getContext('2d'),F='28px sans-serif',B='800 28px sans-serif',L=[];
+    String(t).split('\n').forEach(function(raw){var bold=/\*[^*]+\*/.test(raw),ln=raw.replace(/\*/g,'').replace(/_/g,'');g.font=bold?B:F;var cur='';
+      ln.split(' ').forEach(function(w){var x=cur?cur+' '+w:w;if(cur&&g.measureText(x).width>W-2*M){L.push([cur,bold]);cur=w;}else cur=x;
+        while(g.measureText(cur).width>W-2*M){var n=cur.length-1;while(n>1&&g.measureText(cur.slice(0,n)).width>W-2*M)n--;L.push([cur.slice(0,n),bold]);cur=cur.slice(n);}});
+      L.push([cur,bold]);});
+    c.width=W;c.height=L.length*40+2*M+90;g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,W,c.height);
+    g.fillStyle='#FFE81A';g.fillRect(0,0,W,72);g.fillStyle='#111';g.textAlign='center';g.font='800 32px sans-serif';g.fillText('North Indian HR 12 Dhaba',W/2,48);
+    g.textAlign='left';L.forEach(function(l,i){g.font=l[1]?B:F;g.fillText(l[0],M,72+M+30+i*40);});
+    return c;
+  }
+  function billShow(url,o){
+    var old=document.getElementById('bjm');if(old)old.remove();
+    var d=document.createElement('div');d.id='bjm';d.style.cssText='position:fixed;inset:0;z-index:99;background:#000d;overflow:auto;padding:12px;text-align:center';
+    var dm=o.dvm&&o.dvm.length===10?'91'+o.dvm:'';
+    d.innerHTML='<div style="font-weight:800;margin-bottom:8px">Is phone/app se photo seedha nahi jaati. Screenshot lekar WhatsApp par bhejo.</div><img alt="Bill" src="'+url+'" style="max-width:100%;border-radius:8px"><a class="btn fw" href="https://wa.me/'+dm+'">WhatsApp kholo'+(o.dvn?' ('+esc(o.dvn)+')':'')+'</a><button type="button" class="btn gr" id="bjx" style="width:100%">Band karo</button>';
+    document.body.appendChild(d);d.querySelector('#bjx').onclick=function(){d.remove();};
+  }
+  function billSend(id){
+    var o=ORD[id];if(!o||!o.dvt)return;
+    var cv=billCanvas(o.dvt),url=cv.toDataURL('image/jpeg',0.92),fn='Bill-'+o.no+'.jpg',br=window.AndroidBridge;
+    if(br&&br.sendWA&&o.dvm&&o.dvm.length===10){try{br.sendWA(url.split(',')[1],fn,'image/jpeg','','91'+o.dvm);return;}catch(e){}}
+    var bin=atob(url.split(',')[1]),u=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+    var f=null;try{f=new File([u],fn,{type:'image/jpeg'});}catch(e){}
+    if(f&&navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f]}).then(null,function(e){if(!e||e.name!=='AbortError')billShow(url,o);});return;}
+    billShow(url,o);
+  }
+  document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-fw]');if(b)billSend(b.getAttribute('data-fw'));});
   function act(id,st,reason){
     var o=ORD[id];if(!o)return;
     if(ROLE==='staff'&&ME&&(st==='ready'||st==='done')){var gb=view(o).accBy;if(gb&&gb!==ME.name){toast('🔒 '+gb+' ne accept kiya — wahi karega');return;}}
