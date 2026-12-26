@@ -1,7 +1,7 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <script>
 /* Self-update stub: BUILD is this file's version. A newer downloaded copy (Settings > App update) runs instead. */
-var BUILD=476,BDATE="27 Dec 2026";
+var BUILD=477,BDATE="27 Dec 2026";
 (function(){
   if(window.__ovr){try{localStorage.removeItem('hr12-ovr-boot');}catch(e){}return;}
   try{
@@ -2938,7 +2938,8 @@ setInterval(function(){try{kPayScan();}catch(e){}},4000);
 
 var KMS='',cmRef=null,coRef=null,KCO={},coSeen=null;
 function kMenuPub(){if(!kRef||!KC.on)return;try{var cats=[];allCats().forEach(function(c){var es=entriesFor(c);if(!es.length)return;cats.push({t:c.title,it:es.map(function(e){return {n:e.name,f:+e.f||0,h:(e.h==null?null:+e.h),hi:e.hi||''};})});});
-  var sg=JSON.stringify(cats)+UPI_ID;if(sg===KMS)return;KMS=sg;kRef.set({menu:{cats:cats,ts:Date.now()}},{merge:true}).then(null,function(){});try{if(cmRef)cmRef.set({cats:cats,shop:{n:SHOP_NAME,m:SHOP_MOB,upi:UPI_ID},ts:Date.now()}).then(null,function(){});}catch(e2){}}catch(e){}}
+  var mn=coMn(),oc=[];cats.forEach(function(c){var it=[];c.it.forEach(function(x){if(mn.off[x.n])return;var pf=+mn.pr[x.n+'|f'],ph=+mn.pr[x.n+'|h'];it.push({n:x.n,f:(pf>0?pf:x.f),h:(x.h==null?null:(ph>0?ph:x.h)),hi:x.hi});});if(it.length)oc.push({t:c.t,it:it});});
+  var sg=JSON.stringify(cats)+UPI_ID+JSON.stringify(mn);if(sg===KMS)return;KMS=sg;kRef.set({menu:{cats:cats,ts:Date.now()}},{merge:true}).then(null,function(){});try{if(cmRef)cmRef.set({cats:oc,shop:{n:SHOP_NAME,m:SHOP_MOB,upi:UPI_ID},ts:Date.now()}).then(null,function(){});}catch(e2){}}catch(e){}}
 setInterval(kMenuPub,15000);setTimeout(kMenuPub,5000);
 var CLHS='';
 function clItems(c){return (c.items&&c.items.length)?c.items:[];}
@@ -2961,26 +2962,40 @@ function clBill(id){var c=KCL[id];if(!c||c.bl)return;var its=clItems(c);if(!its.
   try{renderData();}catch(e){}clHomeRender();say('Bill '+rec.no+' ban gaya ('+money(sub)+')');}
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-clbill]');if(b)clBill(b.getAttribute('data-clbill'));});
 setInterval(function(){try{clHomeRender();}catch(e){}},2000);
-var COHS='';
+var COHS='',COMK='hr12-co-menu-v1',COT0=Date.now();
+function coMn(){try{var o=JSON.parse(localStorage.getItem(COMK)||'null');return o&&typeof o==='object'?{off:o.off||{},pr:o.pr||{}}:{off:{},pr:{}};}catch(e){return {off:{},pr:{}};}}
+function coMnSave(m){try{localStorage.setItem(COMK,JSON.stringify(m));}catch(e){}KMS='';try{kMenuPub();}catch(e){}}
+function coPrice(n,p){var m=coMn();if(m.off[n])return null;var r=null;try{allCats().forEach(function(c){entriesFor(c).forEach(function(e){if(e.name===n){var h=p==='Half'&&e.h!=null&&+e.h>0;var o=+m.pr[n+(h?'|h':'|f')];r=o>0?o:(h?+e.h:+e.f);}});});}catch(e){}return r;}
 function coItems(c){return (c.items||[]).filter(function(x){return x&&x.q>0&&x.r>=0;});}
 function coHomeRender(){var el=document.getElementById('h-cust');if(!el)return;
   var L=Object.keys(KCO||{}).map(function(i){return KCO[i];}).filter(function(c){return c&&c.id&&c.st==='new'&&!c.bl&&coItems(c).length&&Date.now()-(c.ts||0)<72*3600*1000;}).sort(function(a,b){return (a.ts||0)-(b.ts||0);});
   var sg=JSON.stringify(L.map(function(c){return [c.id,c.st];}));if(sg===COHS)return;COHS=sg;
   if(!L.length){el.innerHTML='';return;}
   el.innerHTML='<div style="font-weight:800;margin:0 0 6px">\uD83D\uDED2 Customer ke order ('+L.length+')</div>'+L.map(function(c){var tot=0;coItems(c).forEach(function(x){tot+=x.r*x.q;});
-    return '<div style="padding:10px;border-radius:12px;border:2px solid var(--primary,#1B7F4B);margin:0 0 8px"><b>'+esc(c.nm||'')+'</b> \u00B7 <a href="tel:'+esc(c.mob||'')+'">'+esc(c.mob||'')+'</a> \u00B7 '+(c.pm==='upi'?'\uD83D\uDCF2 UPI':'\uD83D\uDCB5 Cash on delivery')+'<div style="margin:4px 0;font-size:.92rem">'+coItems(c).map(function(x){return esc(x.q+' x '+x.n+(x.p?' ('+x.p+')':''));}).join(', ')+'<br>'+(c.ot==='walk'?'\uD83C\uDFEA Walk-in (dhaba par)':'\uD83D\uDCCD '+esc(c.ad||''))+(c.nt?'<br>\uD83D\uDCDD '+esc(c.nt):'')+'</div><div style="display:flex;gap:8px"><button type="button" class="btn small primary" data-cobill="'+esc(c.id)+'">\u2705 Confirm + Bill \u00B7 '+money(tot)+'</button><button type="button" class="btn small" data-conot="'+esc(c.id)+'">\u274C Reject</button></div></div>';}).join('');}
+    return '<div style="padding:10px;border-radius:12px;border:2px solid var(--primary,#1B7F4B);margin:0 0 8px"><b>'+esc(c.nm||'')+'</b> \u00B7 <a href="tel:'+esc(c.mob||'')+'">'+esc(c.mob||'')+'</a> \u00B7 '+(c.pm==='upi'?'\uD83D\uDCF2 UPI':'\uD83D\uDCB5 Cash on delivery')+'<div style="margin:4px 0;font-size:.92rem">'+coItems(c).map(function(x){return esc(x.q+' x '+x.n+(x.p?' ('+x.p+')':''));}).join(', ')+'<br>'+(c.ot==='walk'?'\uD83C\uDFEA Walk-in (dhaba par)':'\uD83D\uDCCD '+esc(c.ad||''))+(c.nt?'<br>\uD83D\uDCDD '+esc(c.nt):'')+'</div><div style="display:flex;gap:8px"><label style="display:block;margin:4px 0;font-size:.9rem">\u23F1 Kitne minute lagenge? <select data-coeta="'+esc(c.id)+'" style="padding:6px;border-radius:8px">'+[10,15,20,30,45,60,90].map(function(m){return '<option value="'+m+'"'+(m===30?' selected':'')+'>'+m+' min</option>';}).join('')+'</select></label><button type="button" class="btn small primary" data-cobill="'+esc(c.id)+'">\u2705 Confirm + Bill \u00B7 '+money(tot)+'</button><button type="button" class="btn small" data-conot="'+esc(c.id)+'">\u274C Reject</button></div></div>';}).join('');}
 function coWrite(id,p){try{var o={};o[id]=p;if(coRef)coRef.set({orders:o},{merge:true}).then(null,function(){});}catch(e){}}
-function coBill(id){var c=KCO[id];if(!c||c.st!=='new'||c.bl)return;var its=coItems(c);if(!its.length)return;
+function coBill(id){var c=KCO[id];if(!c||c.st!=='new'||c.bl)return;var its=coItems(c).map(function(x){var pr=coPrice(x.n,x.p);return {n:x.n,p:x.p,q:x.q,r:(pr>0?pr:x.r)};});if(!its.length)return;var es=document.querySelector('[data-coeta="'+id+'"]'),eta=es?(+es.value||30):30;
   var nn=mkNoFree(),sub=0;its.forEach(function(x){sub+=x.r*x.q;});sub=r2(sub);
   var wk=c.ot==='walk',cn=String(c.nm||'').trim().slice(0,60),cm=String(c.mob||'').replace(/\D/g,'').slice(-10),ca=wk?'':String(c.ad||'').trim().slice(0,300),cu0='';
   try{cu0=upsertCust(cn,cm.length===10?cm:'',ca).id;}catch(e){}
   var rec={id:nn.id,no:nn.no,d:nn.d,ts:nn.ts,cust:cu0,name:cn,mob:cm.length===10?cm:'',addr:ca,by:'Customer app',items:its.map(function(x){return {name:String(x.n).slice(0,80),portion:x.p||'',rate:+x.r,qty:+x.q,nt:''};}),sub:sub,dl:0,pk:0,rp:0,sv:0,disc:0,pay:sub,rcv:0,prev:0,mode:'',cr:0,ot:wk?'walk':'delivery',tbl:0,kt:'',bn:('Customer app \u00B7 '+(c.pm==='upi'?'UPI':'COD')+(c.nt?' \u00B7 '+String(c.nt).slice(0,100):'')).slice(0,200),wt:''};
   put('bills',rec);if(!wk)try{rndAttach(rec);}catch(e){}try{kSend(rec);}catch(e){}
-  KCO[id].st='ok';KCO[id].bl=rec.no;COHS='';coWrite(id,{st:'ok',bl:rec.no,bt:sub,ct:Date.now()});
+  KCO[id].st='ok';KCO[id].bl=rec.no;COHS='';coWrite(id,{st:'ok',bl:rec.no,bi:rec.id,bt:sub,ct:Date.now(),eta:eta});
   try{renderData();}catch(e){}coHomeRender();say('Bill '+rec.no+' ban gaya ('+money(sub)+') \u2014 customer ko confirm dikh jayega');}
-function coNo(id){var c=KCO[id];if(!c||c.st!=='new')return;KCO[id].st='no';COHS='';coWrite(id,{st:'no',ct:Date.now()});coHomeRender();say('Order reject kiya');}
+function coNo(id){var c=KCO[id];if(!c||c.st!=='new')return;KCO[id].st='no';COHS='';coWrite(id,{st:'no',rs:'Abhi ye order nahi ban sakta',ct:Date.now()});coHomeRender();say('Order reject kiya');}
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-cobill],[data-conot]');if(!b)return;if(b.hasAttribute('data-cobill'))coBill(b.getAttribute('data-cobill'));else coNo(b.getAttribute('data-conot'));});
 setInterval(function(){try{coHomeRender();}catch(e){}},2500);
+setInterval(function(){try{if(Date.now()-COT0<30000||!D||!D.bills||!D.bills.length)return;Object.keys(KCO).forEach(function(i){var c=KCO[i];if(!c||c.st!=='ok'||!c.bi||Date.now()-(c.ct||0)>3*86400000)return;var b=D.bills.filter(function(x){return x.id===c.bi;})[0];if(!b||b.canc){KCO[i].st='no';coWrite(i,{st:'no',rs:'Aapka order cancel ho gaya',ct:Date.now()});}});}catch(e){}},5000);
+
+function coMnDraw(){var el=document.getElementById('co-mn');if(!el)return;var m=coMn(),h='<div style="display:flex;gap:6px;margin:8px 0"><button type="button" class="btn small" id="co-all1">Sab ON</button><button type="button" class="btn small" id="co-all0">Sab OFF</button></div>';
+  try{allCats().forEach(function(c){var es=entriesFor(c);if(!es.length)return;h+='<div style="font-weight:800;margin:10px 0 4px">'+esc(c.title)+'</div>';es.forEach(function(e){var on=!m.off[e.name],hasH=e.h!=null&&+e.h>0;h+='<div style="display:flex;align-items:center;gap:6px;margin:4px 0;font-size:.9rem"><input type="checkbox" class="co-on" data-n="'+esc(e.name)+'"'+(on?' checked':'')+'><span style="flex:1">'+esc(e.name)+'</span><input type="number" inputmode="decimal" class="co-pf" data-n="'+esc(e.name)+'" placeholder="'+(+e.f||0)+'" value="'+esc(m.pr[e.name+'|f']||'')+'" style="width:64px;padding:6px;border:1px solid var(--line);border-radius:8px">'+(hasH?'<input type="number" inputmode="decimal" class="co-ph" data-n="'+esc(e.name)+'" placeholder="'+(+e.h)+'" value="'+esc(m.pr[e.name+'|h']||'')+'" style="width:64px;padding:6px;border:1px solid var(--line);border-radius:8px">':'')+'</div>';});});}catch(x){}
+  el.innerHTML=h;}
+document.addEventListener('click',function(e){var t=e.target;if(!t)return;if(t.id==='co-mt'){var el=document.getElementById('co-mn');if(el){el.hidden=!el.hidden;if(!el.hidden)coMnDraw();}return;}
+  if(t.id==='co-all1'||t.id==='co-all0'){var m=coMn();m.off={};if(t.id==='co-all0'){try{allCats().forEach(function(c){entriesFor(c).forEach(function(x){m.off[x.name]=1;});});}catch(x){}}coMnSave(m);coMnDraw();}});
+document.addEventListener('change',function(e){var t=e.target;if(!t||!t.classList)return;var n=t.getAttribute&&t.getAttribute('data-n');if(!n)return;var m=coMn();
+  if(t.classList.contains('co-on')){if(t.checked)delete m.off[n];else m.off[n]=1;}
+  else if(t.classList.contains('co-pf')||t.classList.contains('co-ph')){var key=n+(t.classList.contains('co-ph')?'|h':'|f'),v=parseFloat(t.value);if(v>0)m.pr[key]=v;else delete m.pr[key];}
+  else return;coMnSave(m);});
 var COLINK='https://vikash-myapp.github.io/Billing/order.html';
 function coCfg(){var c=null;try{c=JSON.parse(localStorage.getItem('hr12-dhaba-fbcfg')||'null');}catch(e){}return c&&c.apiKey&&c.projectId?c:null;}
 function coLink(){return coCfg()?COLINK:'';}
@@ -2992,7 +3007,7 @@ function coBuild(mode){var m=document.getElementById('co-msg'),c=coCfg();if(!c){
   }).catch(function(){if(m)m.textContent='Internet/GitHub se order.html nahi aayi. Dobara try karo.';});}
 function coBox(){var sb=document.getElementById('set-body');if(!sb)return;var box=document.getElementById('co-box');
   if(!box){box=document.createElement('div');box.id='co-box';box.style.cssText='padding:12px;border:1px solid var(--line);border-radius:14px;margin-bottom:14px';sb.appendChild(box);
-    box.innerHTML='<b>\uD83D\uDED2 Customer order app</b><div style="font-size:.88rem;margin:6px 0">Customer ko ye saaf link bhejo: <b>vikash-myapp.github.io/Billing/order.html</b><br>Wo apne number se login karke menu se order karega, aur wo aapke Home par "Customer ke order" me aayega.</div><button type="button" class="btn primary" id="co-cp">\uD83D\uDCCB Link copy karo</button> <button type="button" class="btn" id="co-wa">WhatsApp par bhejo</button><div style="margin-top:10px;padding-top:8px;border-top:1px dashed var(--line);font-size:.86rem"><b>Ek baar ka setup:</b> link tabhi chalega jab GitHub wali order.html me aapki config judi ho. Neeche ka button config ke saath order.html banata hai; use GitHub par replace karo.</div><button type="button" class="btn small" id="co-b1" style="margin-top:6px">\uD83D\uDCC4 order.html copy karo</button> <button type="button" class="btn small" id="co-b2">\u2B07 order.html download</button><div id="co-msg" style="margin-top:6px;font-size:.88rem"></div>';}}
+    box.innerHTML='<b>\uD83D\uDED2 Customer order app</b><div style="font-size:.88rem;margin:6px 0">Customer ko ye saaf link bhejo: <b>vikash-myapp.github.io/Billing/order.html</b><br>Wo apne number se login karke menu se order karega, aur wo aapke Home par "Customer ke order" me aayega.</div><button type="button" class="btn primary" id="co-cp">\uD83D\uDCCB Link copy karo</button> <button type="button" class="btn" id="co-wa">WhatsApp par bhejo</button><div style="margin-top:10px;padding-top:8px;border-top:1px dashed var(--line);font-size:.86rem"><b>Ek baar ka setup:</b> link tabhi chalega jab GitHub wali order.html me aapki config judi ho. Neeche ka button config ke saath order.html banata hai; use GitHub par replace karo.</div><button type="button" class="btn small" id="co-b1" style="margin-top:6px">\uD83D\uDCC4 order.html copy karo</button> <button type="button" class="btn small" id="co-b2">\u2B07 order.html download</button><div style="margin-top:10px;padding-top:8px;border-top:1px dashed var(--line)"><b>\uD83C\uDF7D Online menu</b><div style="font-size:.86rem">Kaun se item customer ko dikhane hain aur online rate kya ho (khali = normal rate).</div><button type="button" class="btn small" id="co-mt" style="margin-top:6px">Online menu kholo / band karo</button><div id="co-mn" hidden></div></div><div id="co-msg" style="margin-top:6px;font-size:.88rem"></div>';}}
 document.addEventListener('click',function(e){var t=e.target;if(t&&(t.id==='co-b1'||t.id==='co-b2')){coBuild(t.id==='co-b1'?'cp':'dl');return;}if(!t||(t.id!=='co-cp'&&t.id!=='co-wa'))return;var l=coLink(),m=document.getElementById('co-msg');if(!l){if(m)m.textContent='Pehle Firebase sync jodo (Settings me), tabhi link banega.';return;}
   if(t.id==='co-cp'){copyText(l,'Customer link copy ho gaya');return;}
   var txt='*'+SHOP_NAME+'* par ghar baithe order karo:\n'+l;window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank');});
