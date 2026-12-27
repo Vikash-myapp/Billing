@@ -1,7 +1,7 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <script>
 /* Self-update stub: BUILD is this file's version. A newer downloaded copy (Settings > App update) runs instead. */
-var BUILD=483,BDATE="27 Dec 2026";
+var BUILD=484,BDATE="27 Dec 2026";
 (function(){
   if(window.__ovr){try{localStorage.removeItem('hr12-ovr-boot');}catch(e){}return;}
   try{
@@ -1292,7 +1292,7 @@ header.brand .zoomctl{justify-content:center}
     <div class="si-extra" id="si-pk" hidden style="display:grid;gap:8px"><input id="si-pm" type="tel" inputmode="numeric" maxlength="10" placeholder="Mobile no." autocomplete="off" aria-label="Mobile" hidden><input id="si-pn" type="text" placeholder="Customer name" autocomplete="off" aria-label="Customer name" hidden><input id="si-pa" type="text" placeholder="Address (saved in this bill only)" autocomplete="off" aria-label="Address"><button type="button" class="btn small primary" id="si-pkok">Set</button></div>
     <div class="si-body"><nav class="si-cats" id="si-cats" aria-label="Sections"></nav><div class="si-grid" id="si-grid"></div></div>
     <div class="si-pay" id="si-old" hidden><label class="si-chk"><input type="checkbox" id="si-ochk" checked><span id="si-ot">Old balance bill me jodein</span></label></div>
-    <div class="si-pay" id="si-kit" style="flex-wrap:wrap;row-gap:6px"><button type="button" class="btn small" id="si-bn" style="margin-right:8px;white-space:nowrap;flex:none">📝 Bill note</button><button type="button" class="btn small" id="si-hi" style="margin-right:8px;white-space:nowrap;flex:none" aria-pressed="false"></button><label class="si-chk"><input type="checkbox" id="si-kchk" checked><span>👨‍🍳 Order kitchen ko bhejo</span></label><select id="si-wt" hidden aria-label="Table service kisne kiya" style="margin-left:8px;padding:8px;border:1px solid var(--line);border-radius:10px;font:inherit;max-width:60%"></select><select id="si-kto" aria-label="Kisko bhejna hai" style="margin-left:8px;padding:8px;border:1px solid var(--line);border-radius:10px;font:inherit;max-width:60%"></select></div>
+    <div class="si-pay" id="si-kit" style="flex-wrap:wrap;row-gap:6px"><button type="button" class="btn small" id="si-bn" style="margin-right:8px;white-space:nowrap;flex:none">📝 Bill note</button><button type="button" class="btn small" id="si-hi" style="margin-right:8px;white-space:nowrap;flex:none" aria-pressed="false"></button><label class="si-chk"><input type="checkbox" id="si-kchk"><span>👨‍🍳 Order kitchen ko bhejo</span></label><select id="si-wt" hidden aria-label="Table service kisne kiya" style="margin-left:8px;padding:8px;border:1px solid var(--line);border-radius:10px;font:inherit;max-width:60%"></select><select id="si-kto" aria-label="Kisko bhejna hai" style="margin-left:8px;padding:8px;border:1px solid var(--line);border-radius:10px;font:inherit;max-width:60%"></select></div>
     <div class="si-pay" id="si-pay"><label class="si-chk"><input type="checkbox" id="si-rchk"><span>Received</span></label><div class="amt si-amt"><span>&#8377;</span><input id="si-rcv" type="number" inputmode="decimal" min="0" step="1" aria-label="Amount received"></div><button type="button" class="si-m" data-sm="cash" aria-pressed="false">Cash</button><button type="button" class="si-m" data-sm="online" aria-pressed="false">Online</button><button type="button" class="si-m" data-sm="credit" aria-pressed="false">Credit</button></div>
     <div class="si-bar"><div class="tot">Total<b id="si-tot">&#8377;0</b></div><button type="button" class="btn" id="si-det">Details</button><button type="button" class="btn" id="si-kot">KOT</button><button type="button" class="btn primary" id="si-save">Save</button></div>
   </div>
@@ -1882,7 +1882,7 @@ function snapshot(cid){
   var c=calc(),cu=readCust(),ts=S.ts||Date.now();
   return {id:S.id,no:S.no,d:dateKey(new Date(ts)),ts:ts,cust:cid||'',name:cu.nm,mob:cu.mob,addr:cu.ad,
     items:S.items.map(function(x){return {name:x.name,portion:x.portion||'',rate:x.rate,qty:x.qty,nt:x.nt||''};}),
-    sub:c.sub,dl:c.dl,pk:c.pk,rp:c.rp,sv:c.sv,disc:c.disc,pay:c.pay,rcv:c.rcv,prev:c.prev,mode:c.rcv>0?S.mode:'',cr:(S.credit&&!(c.rcv>0))?1:0,ot:S.ot,tbl:S.tbl,kk:S.kit===false?0:1,kt:S.kto||'',bn:(($('#bnote')||{}).value||'').trim().slice(0,200),wt:S.ot==='table'?(($('#wt')||{}).value||''):''};
+    sub:c.sub,dl:c.dl,pk:c.pk,rp:c.rp,sv:c.sv,disc:c.disc,pay:c.pay,rcv:c.rcv,prev:c.prev,mode:c.rcv>0?S.mode:'',cr:(S.credit&&!(c.rcv>0))?1:0,ot:S.ot,tbl:S.tbl,kk:S.kit?1:0,kt:S.kto||'',bn:(($('#bnote')||{}).value||'').trim().slice(0,200),wt:S.ot==='table'?(($('#wt')||{}).value||''):''};
 }
 var modeName=function(m){return m==='online'?'Online':(m==='disc'?'Discount':'Cash');};
 function recText(rec){
@@ -3227,7 +3227,7 @@ function ptBox(){
  if(document.activeElement!==a&&a.value!==w.value)a.value=w.value;}
  document.addEventListener('change',function(e){if(e.target&&e.target.id==='si-wt'){var w=document.getElementById('wt');if(w)w.value=e.target.value;}});
  setInterval(sync,500);})();
-function kToFill(){var el=document.getElementById('si-kto');if(!el)return;var dn=depNames(),sn=KST.slice();
+function kToFill(){var el=document.getElementById('si-kto');if(!el)return;el.style.display=S.kit?'':'none';var dn=depNames(),sn=KST.slice();
   if(S.kto&&S.kto.slice(0,2)==='s:'&&sn.indexOf(S.kto.slice(2))<0)sn.push(S.kto.slice(2));
   if(S.kto&&S.kto!=='*'&&S.kto.slice(0,2)!=='s:'&&dn.indexOf(S.kto)<0)dn.push(S.kto);
   var op=function(v,t){return '<option value="'+esc(v)+'"'+(v===S.kto?' selected':'')+'>'+esc(t)+'</option>';};
@@ -3378,7 +3378,7 @@ function saveBill(){
 }
 function resetBill(){
   $('#dateform').hidden=true;$('#unmatched').hidden=true;
-  S.kit=true;S.kto=(function(){try{return localStorage.getItem('hr12-kto-def')||'';}catch(e){return '';}})();try{$('#si-kchk').checked=true;kToFill();}catch(e){}S.addOld=true;S.once=false;S.editId='';S.items=[];S.estId='';S.ot='delivery';S.tbl=0;S.saved=false;S.ts=0;S.dtype='amt';S.mode='';S.credit=false;S.recvAuto=true;
+  S.kit=false;S.kto=(function(){try{return localStorage.getItem('hr12-kto-def')||'';}catch(e){return '';}})();try{$('#si-kchk').checked=false;kToFill();}catch(e){}S.addOld=true;S.once=false;S.editId='';S.items=[];S.estId='';S.ot='delivery';S.tbl=0;S.saved=false;S.ts=0;S.dtype='amt';S.mode='';S.credit=false;S.recvAuto=true;
   ['#cname','#cmob','#caddr','#bnote','#wt','#delivery','#packing','#rapido','#service','#discount','#rcv'].forEach(function(s){$(s).value='';});
   setSeg('#dtype','t','amt');setSeg('#mode','m','');$('#dsym').textContent='₹';
   $('#saveerr').hidden=true;$('#copybox').hidden=true;
