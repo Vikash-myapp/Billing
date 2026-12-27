@@ -1,7 +1,7 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <script>
 /* Self-update stub: BUILD is this file's version. A newer downloaded copy (Settings > App update) runs instead. */
-var BUILD=484,BDATE="27 Dec 2026";
+var BUILD=485,BDATE="27 Dec 2026";
 (function(){
   if(window.__ovr){try{localStorage.removeItem('hr12-ovr-boot');}catch(e){}return;}
   try{
@@ -3149,7 +3149,7 @@ function ptScan(){
   if(!cfg.v2){KP.cfg=Object.assign({},KP.cfg,{v2:1,since:now});try{kPtsRef.set({cfg:{v2:1,since:now}},{merge:true}).then(null,function(){});}catch(e){}return;}
   var SN=cfg.since;
   function ln(L,n,p,w){if(!n||!(p>0))return;L.push({n:n,p:r2(p),w:w});}
-  function card(key,no,lb,L){newp[key]={id:key,no:no,lb:lb,ts:now,st:'p',ln:L};}
+  function card(key,no,lb,L,X){newp[key]=Object.assign({id:key,no:no,lb:lb,ts:now,st:'p',ln:L},X||{});}
   (D.bills||[]).forEach(function(b){
     if(b.pt||b.canc||b.d==='opening'||!(b.ts>now-W)||b.ts<SN||!(b.pay>0))return;
     if(!(b.hid||billDue(b)<=0.004))return;
@@ -3157,7 +3157,7 @@ function ptScan(){
     var L=[],ot=billOt(b);
     if(ot==='delivery'){var dv=null;try{dv=dlvOf(b);}catch(e){}ln(L,ptStaff(dv&&dv.n),cfg.dl,'Delivery');}
     else if(ot==='table'){ln(L,ptStaff(b.wt),cfg.tb,'Table service');}
-    if(L.length){card(key,b.no,'Bill #'+b.no+' ('+(ot==='table'?'Table':'Delivery')+')',L);}
+    if(L.length){var dvb='';try{dvb=ot==='delivery'?String((dlvOf(b)||{}).n||''):'';}catch(e){}card(key,b.no,'Bill #'+b.no+' ('+(ot==='table'?'Table':'Delivery')+')',L,{it:(b.items||[]).map(function(x){return x.qty+' x '+x.name+(x.portion?' ('+x.portion+')':'');}).join(', ').slice(0,300),ty:(ot==='table'?'\uD83C\uDF7D Table '+(b.tbl||''):'\uD83D\uDEF5 Delivery')+(b.name?' \u00B7 '+b.name:''),dv:dvb});}
     ch.push(b.id);
   });
   var kcl=[],cadd={};
@@ -3173,7 +3173,7 @@ function ptScan(){
     if(!dks.length&&o.aby){who[o.aby]=1;ln(L,ptStaff(o.aby),cfg.per,'Accept');}
     if(cfg.fast>0&&o.ts&&(o.rt-o.ts)<=cfg.fm*60000)Object.keys(who).forEach(function(w){ln(L,ptStaff(w),cfg.fast,'Jaldi ready');});
     if(cfg.hp>0&&cfg.head)ln(L,ptStaff(cfg.head),cfg.hp,'Head cook');
-    if(L.length)card(key,o.no,'Order #'+o.no,L);
+    if(L.length)card(key,o.no,'Order #'+o.no,L,{it:(o.items||[]).map(function(i){return i.q+' x '+i.n;}).join(', ').slice(0,300),ty:(o.ot==='delivery'?'\uD83D\uDEF5 Delivery':o.ot==='table'?'\uD83C\uDF7D Table '+(o.tbl||''):'\uD83D\uDEB6 Walk-in / Parcel')+(o.name?' \u00B7 '+o.name:''),dv:o.ot==='delivery'?String(o.dvn||''):''});
     ko.push(id);
   });
   var np=Object.keys(newp).length;
