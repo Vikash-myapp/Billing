@@ -1,7 +1,7 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <script>
 /* Self-update stub: BUILD is this file's version. A newer downloaded copy (Settings > App update) runs instead. */
-var BUILD=488,BDATE="27 Dec 2026";
+var BUILD=489,BDATE="27 Dec 2026";
 (function(){
   if(window.__ovr){try{localStorage.removeItem('hr12-ovr-boot');}catch(e){}return;}
   try{
@@ -6835,7 +6835,7 @@ function uSave(){try{localStorage.setItem(UK+'-sec',US.sec);localStorage.setItem
 function uCur(){for(var i=0;i<US.users.length;i++)if(US.users[i].id===US.cur&&!US.users[i].off)return US.users[i];return null;}
 function uAdmin(){var u=uCur();return !!u&&u.role==='admin';}
 function uLocked(){return US.users.length>1||!!US.users[0].pin;}
-function uTab(t){if(t==='set')return true;var u=uCur();if(!u)return !uLocked();if(u.role==='admin')return true;return !!(u.perm&&u.perm.tabs&&u.perm.tabs[t]);}
+function uTab(t){var u=uCur();if(t==='set'){if(!u||u.role==='admin')return true;return !(u.perm&&u.perm.tabs&&u.perm.tabs.set===false);}if(!u)return !uLocked();if(u.role==='admin')return true;return !!(u.perm&&u.perm.tabs&&u.perm.tabs[t]);}
 function uCan(k){var u=uCur();if(!u)return !uLocked();if(u.role==='admin')return true;return !!(u.perm&&u.perm[k]);}
 function uViewTab(v){return v==='ledger'?'cust':(v==='pur'?'demand':(v==='all'||v==='orders'?'home':(v==='bill'?'':v)));}
 function uFirst(){for(var i=0;i<UTABS.length;i++)if(uTab(UTABS[i][0]))return UTABS[i][0];return 'home';}
@@ -6879,7 +6879,7 @@ function uForm(id){
   var u=id?US.users.filter(function(x){return x.id===id;})[0]:null,p=(u&&u.perm)||{tabs:{table:1,delivery:1,home:1}};
   var h='<b style="font-size:1.05rem">'+(u?'Edit user':'New user')+'</b><label>Name</label><input id="uf-n" type="text" autocomplete="off" value="'+esc(u?u.name:'')+'"><label>PIN'+(u&&u.pin?' (set — enter a new one to change it, leave blank to keep it)':' (optional)')+'</label><input id="uf-p" type="text" inputmode="numeric" autocomplete="off" value="" placeholder="'+(u&&u.pin?'new PIN':'blank = no PIN')+'">'+(u&&u.pin?'<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="uf-np"> Remove PIN</label>':'')+'';
   h+='<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="uf-a"'+(u&&u.role==='admin'?' checked':'')+'> Admin (full access + manage users)</label><div id="uf-perm"><b>Give access:</b>';
-  UTABS.forEach(function(t){if(t[0]==='set')return;h+='<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" data-pt="'+t[0]+'"'+(p.tabs&&p.tabs[t[0]]?' checked':'')+'> '+t[1]+' tab</label>';});
+  UTABS.forEach(function(t){if(t[0]==='set'){h+='<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" data-pt="set"'+((u&&u.perm&&u.perm.tabs&&u.perm.tabs.set===false)||(!u)?'':' checked')+'> '+t[1]+' tab (Settings dena hai?)</label>';return;}h+='<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" data-pt="'+t[0]+'"'+(p.tabs&&p.tabs[t[0]]?' checked':'')+'> '+t[1]+' tab</label>';});
   h+='<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="uf-e"'+(p.edit?' checked':'')+'> Bill/customer Edit-Delete</label><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="uf-r"'+(p.pay?' checked':'')+'> Receive payments</label></div><p class="err" id="uf-er" hidden></p><div style="display:flex;gap:8px"><button type="button" class="btn primary" id="uf-s" style="flex:1">Save</button><button type="button" class="btn" id="uf-x">Back</button></div>';
   var o=uOverlay(h);
   function tg(){o.querySelector('#uf-perm').hidden=o.querySelector('#uf-a').checked;}
