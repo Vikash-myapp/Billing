@@ -149,7 +149,7 @@ body:not([data-role=staff]) #pwb{display:none}
 <div id="list"></div>
 <script>
 (function(){
-  var KBUILD=47,KDATE="28 Dec 2026",EXPH=5,NEEDUNL=false,CLR=0,CLRARM=0;window.KBUILD=KBUILD;window.KDATE=KDATE;try{CLR=+localStorage.getItem('hr12-k-clr')||0;}catch(e){}
+  var KBUILD=48,KDATE="28 Dec 2026",EXPH=5,NEEDUNL=false,CLR=0,CLRARM=0;window.KBUILD=KBUILD;window.KDATE=KDATE;try{CLR=+localStorage.getItem('hr12-k-clr')||0;}catch(e){}
   var TABS_A=[['new','🆕','Naye','OK dabao'],['acc','🔥','Ban rahe','Ready karo'],['rdy','✅','Ready','Hide karo'],['all','📋','Sab KOT','sab orders']],TABS_S=[['new','🆕','Naya order','OK dabao'],['acc','🔥','Ban raha','Ready karo'],['rdy','✅','Order ready','Complete karo'],['done','📦','Order complete','ho chuke']],TABS=TABS_A,PREVCNT={},PREVTAB='new';
   var LASTSTAFF='',ME=null,ROLE='',KUR=null,USERS=null,UL=false,TRIES=0,LOCKT=0,SESSK='hr12-k-sess',ADMV='',ADMPW='',DELARM='',PTS={},KPR=null,KVR=null,KV={};
   var ORD={},TAB='new',REF=null,SEEN={},FIRST=true,SOUND=true,AC=null,STAT='';
@@ -412,7 +412,7 @@ body:not([data-role=staff]) #pwb{display:none}
   function fwShow(d,wa,o){
     var x=document.getElementById('fwov');if(x)x.remove();
     x=document.createElement('div');x.id='fwov';x.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.92);overflow:auto;padding:12px;text-align:center;color:#fff';
-    x.innerHTML='<div style="margin:6px 0 10px;font-weight:700">Bill'+(o.dvn?' \u2014 '+esc(o.dvn):'')+'</div><img src="'+d+'" style="max-width:100%;border-radius:8px;background:#fff"><div style="margin:10px 0;font-size:.85rem;opacity:.8">Image ko dabake rakho \u2192 Save/Share karo, phir chat me bhejo</div><a class="btn fw" href="'+wa+'" style="display:block;margin:8px 0">WhatsApp chat kholo</a><a class="btn" download="Bill-'+esc(String(o.no||o.id))+'.jpg" href="'+d+'" style="display:block;margin:8px 0">\u2B07 Image download</a><button class="btn" id="fwx" style="width:100%;margin:8px 0">Band karo</button>';
+    x.innerHTML='<div style="margin:6px 0 10px;font-weight:700">Bill'+(o.dvn?' \u2014 '+esc(o.dvn):'')+'</div><img src="'+d+'" style="max-width:100%;border-radius:8px;background:#fff"><div style="margin:10px 0;font-size:.85rem;opacity:.8">Image ko dabake rakho \u2192 Save/Share karo, phir chat me bhejo</div><a class="btn fw" href="'+wa+'" style="display:block;margin:8px 0">WhatsApp chat kholo</a><a class="btn" style="display:block;margin:8px 0;background:#1d4b5a;color:#fff;padding:12px;border-radius:12px;font-weight:700;text-decoration:none" download="Bill-'+esc(String(o.no||o.id))+'.jpg" href="'+d+'">\u2B07 Image download</a><button class="btn" id="fwx" style="width:100%;margin:8px 0;background:#333;color:#fff;border:1px solid #777;padding:12px;border-radius:12px;font-weight:700">Band karo</button>';
     document.body.appendChild(x);document.getElementById('fwx').onclick=function(){x.remove();};
   }
   function kvDoc(id){return window.__kvdb?window.__kvdb.doc('config/kv_'+id):null;}
