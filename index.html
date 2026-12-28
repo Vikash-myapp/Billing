@@ -1,7 +1,7 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <script>
 /* Self-update stub: BUILD is this file's version. A newer downloaded copy (Settings > App update) runs instead. */
-var BUILD=492,BDATE="27 Dec 2026";
+var BUILD=493,BDATE="27 Dec 2026";
 (function(){
   if(window.__ovr){try{localStorage.removeItem('hr12-ovr-boot');}catch(e){}return;}
   try{
@@ -3046,6 +3046,7 @@ function coBuild(mode){var m=document.getElementById('co-msg'),c=coCfg();if(!c){
   fetch(COLINK+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){if(t.indexOf('window.__BAKED=null;')<0){if(m)m.textContent='GitHub par order.html nahi mili ya purani hai. Pehle naya order.html wahan upload karo.';return;}
     var out=t.replace('window.__BAKED=null;','window.__BAKED='+JSON.stringify(c).replace(/</g,'\\u003c')+';');
     if(mode==='cp'){copyText(out,'order.html copy ho gayi \u2014 GitHub par order.html me paste karke save karo');if(m)m.textContent='\u2705 Copy ho gayi. GitHub \u2192 order.html \u2192 \u270F\uFE0F Edit \u2192 sab hatakar Paste \u2192 Commit.';return;}
+    if(window.AndroidBridge||/; wv\)|Capacitor/i.test(navigator.userAgent)){copyText(out,'order.html copy ho gayi');if(m)m.textContent='\u26A0\uFE0F Is app me file download nahi hoti, isliye order.html COPY kar di hai. GitHub \u2192 order.html \u2192 \u270F\uFE0F Edit \u2192 purana sab hatao \u2192 Paste \u2192 Commit changes.';return;}
     var b=new Blob([out],{type:'text/html'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='order.html';document.body.appendChild(a);a.click();setTimeout(function(){a.remove();},500);if(m)m.textContent='\u2705 order.html download ho gayi. Use GitHub par purani order.html ki jagah upload karo.';
   }).catch(function(){if(m)m.textContent='Internet/GitHub se order.html nahi aayi. Dobara try karo.';});}
 function coBox(){var sb=document.getElementById('set-body');if(!sb)return;var box=document.getElementById('co-box');
