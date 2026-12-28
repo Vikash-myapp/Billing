@@ -121,6 +121,7 @@ header h1{font-size:1rem;margin:0;flex:1;white-space:nowrap}
 .lr{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:#1C2A34;margin-top:6px;font-weight:700}.lr .n{flex:1}.lr .p{font-size:1.2rem;color:#FFD27A}.lr.me{outline:2px solid #3D8BFF}
 #depbar{cursor:pointer}
 body[data-role=staff] #snd,body[data-role=staff] #tnb,body[data-role=staff] #cfgb,body[data-role=staff] #adb,body[data-role=staff] #ptb{display:none}
+body[data-role=staff][data-st="1"] #tnb{display:inline-block}
 body:not([data-role]) #snd,body:not([data-role]) #tnb,body:not([data-role]) #adb,body:not([data-role]) #lgo,body[data-role=""] #adb,body[data-role=""] #lgo{display:none}
 body[data-role=admin] #adb,body[data-role=admin] #ptb,body[data-role=admin] #lgo,body[data-role=staff] #lgo{display:inline-block}
 #ptb{display:none}
@@ -149,7 +150,7 @@ body:not([data-role=staff]) #pwb{display:none}
 <div id="list"></div>
 <script>
 (function(){
-  var KBUILD=48,KDATE="28 Dec 2026",EXPH=5,NEEDUNL=false,CLR=0,CLRARM=0;window.KBUILD=KBUILD;window.KDATE=KDATE;try{CLR=+localStorage.getItem('hr12-k-clr')||0;}catch(e){}
+  var KBUILD=49,KDATE="28 Dec 2026",EXPH=5,NEEDUNL=false,CLR=0,CLRARM=0;window.KBUILD=KBUILD;window.KDATE=KDATE;try{CLR=+localStorage.getItem('hr12-k-clr')||0;}catch(e){}
   var TABS_A=[['new','🆕','Naye','OK dabao'],['acc','🔥','Ban rahe','Ready karo'],['rdy','✅','Ready','Hide karo'],['all','📋','Sab KOT','sab orders']],TABS_S=[['new','🆕','Naya order','OK dabao'],['acc','🔥','Ban raha','Ready karo'],['rdy','✅','Order ready','Complete karo'],['done','📦','Order complete','ho chuke']],TABS=TABS_A,PREVCNT={},PREVTAB='new';
   var LASTSTAFF='',ME=null,ROLE='',KUR=null,USERS=null,UL=false,TRIES=0,LOCKT=0,SESSK='hr12-k-sess',ADMV='',ADMPW='',DELARM='',PTS={},KPR=null,KVR=null,KV={};
   var ORD={},TAB='new',REF=null,SEEN={},FIRST=true,SOUND=true,AC=null,STAT='';
@@ -620,8 +621,10 @@ body:not([data-role=staff]) #pwb{display:none}
     }catch(e){return Promise.reject(e);}
   }
   function saveUsers(){try{localStorage.setItem('hr12-k-ucache',JSON.stringify(USERS));}catch(e){}if(KUR)KUR.set({users:USERS}).then(null,function(){toast('⚠️ Save nahi hua — internet dekho');});}
+  function stUi(){try{document.body.setAttribute('data-st',(ME&&USERS&&USERS[ME.name]&&USERS[ME.name].st)?'1':'');}catch(e){}}
+  setInterval(stUi,3000);
   function setRoleUi(){
-    document.body.setAttribute('data-role',ROLE||'');try{localStorage.setItem('hr12-k-role',ROLE||'');}catch(e){}TABS=ROLE==='staff'?TABS_S:TABS_A;
+    document.body.setAttribute('data-role',ROLE||'');try{localStorage.setItem('hr12-k-role',ROLE||'');}catch(e){}TABS=ROLE==='staff'?TABS_S:TABS_A;stUi();
     if(TABS.map(function(t){return t[0];}).indexOf(TAB)<0)TAB='new';
   }
   function applyCfg(u){
@@ -711,12 +714,12 @@ body:not([data-role=staff]) #pwb{display:none}
       if(ADMV===n&&u.role!=='admin')h+=admEdit(n,u);
     });
     h+='<div class="ur" style="display:block"><b>⌛ Purana order apne aap hatao</b><div style="color:var(--mut);font-size:.85rem;margin:4px 0 8px">Jo order itne ghante baad bhi ready/complete nahi hua, wo Naya order / Ready se hat jayega</div><select class="t" id="ad-exp">'+[2,3,4,5,6,8,12].map(function(n){return '<option value="'+n+'"'+(EXPH===n?' selected':'')+'>'+n+' ghante</option>';}).join('')+'</select></div>';
-    h+='<div class="ur" style="display:block"><b>➕ Naya staff</b><input class="t" id="ad-n" type="text" placeholder="Staff ka naam" maxlength="20"><input class="t" id="ad-p" type="text" placeholder="Password (kam se kam 4)" maxlength="30"><div class="err" id="ad-e" style="color:#FF9EA1;margin-top:6px" hidden></div><button class="btn ok" data-ua="add" type="button" style="width:100%;margin-top:10px">Staff jodo</button></div></div>';
+    h+='<div class="ur" style="display:block"><b>➕ Naya staff</b><input class="t" id="ad-n" type="text" placeholder="Staff ka naam" maxlength="20"><input class="t" id="ad-p" type="text" placeholder="Password (kam se kam 4)" maxlength="30"><div class="err" id="ad-e" style="color:#FF9EA1;margin-top:6px" hidden></div><label style="display:flex;gap:10px;align-items:center;margin-top:10px"><input type="checkbox" id="ad-st"><span>\uD83C\uDFB5 Is staff ko <b>Settings tab</b> dena hai? (awaaz / department badalne ka)</span></label><button class="btn ok" data-ua="add" type="button" style="width:100%;margin-top:10px">Staff jodo</button></div></div>';
     el.innerHTML=h;
   }
   function admEdit(n,u){
     var deps=allDeps(),sn=u.snd||{},vo=Object.assign({},DEFAULTS_V,u.voice||{});
-    var h='<div class="sr" style="margin-top:6px"><b>👥 Is staff ko kya department milega</b>';
+    var h='<div class="sr" style="margin-top:6px"><label style="display:flex;gap:10px;align-items:center;margin-bottom:10px"><input type="checkbox" data-ust="'+esc(n)+'"'+(u.st?' checked':'')+'><span>\uD83C\uDFB5 Settings tab dena hai (staff apni awaaz / department badal sake)</span></label><b>👥 Is staff ko kya department milega</b>';
     if(!deps.length)h+='<div class="sub" style="text-align:left">Abhi koi department nahi mila. Billing me menu item par staff chuno.</div>';
     deps.forEach(function(d){var on=(u.dep||[]).indexOf(d)>=0;h+='<button type="button" class="tn'+(on?' on':'')+'" data-ud="'+esc(d)+'" data-n="'+esc(n)+'">'+(on?'✔ ':'')+esc(d)+'</button>';});
     (u.dep||[]).forEach(function(d){if(deps.indexOf(d)<0)h+='<button type="button" class="tn on" data-ud="'+esc(d)+'" data-n="'+esc(n)+'" style="opacity:.7">✔ '+esc(d)+' ⚠️ purana — dabao hatane ke liye</button>';});
@@ -731,7 +734,7 @@ body:not([data-role=staff]) #pwb{display:none}
   function admAdd(){
     var n=$('#ad-n').value.trim(),p=$('#ad-p').value,er=$('#ad-e');function bad(t){er.hidden=false;er.textContent=t;}
     if(!n){bad('Naam likho');return;}if(USERS[n]){bad('Ye naam pehle se hai');return;}if(p.length<4){bad('Password kam se kam 4 akshar');return;}
-    var salt=rndSalt();hashPw(p,salt).then(function(h){USERS[n]={h:h,s:salt,role:'staff',dep:[],snd:{},voice:Object.assign({},DEFAULTS_V),on:true};saveUsers();ADMV=n;drawAdm();toast('✅ '+n+' jud gaya — ab department chuno');});
+    var salt=rndSalt();hashPw(p,salt).then(function(h){USERS[n]={h:h,s:salt,role:'staff',dep:[],snd:{},voice:Object.assign({},DEFAULTS_V),on:true,st:!!($('#ad-st')&&$('#ad-st').checked)};saveUsers();ADMV=n;drawAdm();toast('✅ '+n+' jud gaya — ab department chuno');});
   }
   function admPw(n){ADMPW=ADMPW===n?'':n;drawAdm();}
   function admPwOk(n){
@@ -764,6 +767,7 @@ body:not([data-role=staff]) #pwb{display:none}
     if(t.id==='lg-n'){return;}
     if(t.id==='ad-exp'&&ROLE==='admin'){EXPH=+t.value||5;if(REF)REF.set({exp:EXPH},{merge:true}).then(null,function(){});toast('⌛ '+EXPH+' ghante baad purane order hat jayenge');render();return;}
     if(t.id==='pt-per'&&ROLE==='admin'){var pv=+t.value||1;PTS.cfg=Object.assign({},PTS.cfg,{per:pv});if(KPR)KPR.set({cfg:{per:pv}},{merge:true}).then(null,function(){});toast('Ab har accept par '+pv+' point');return;}
+    if(t.getAttribute&&t.getAttribute('data-ust')){var us=USERS[t.getAttribute('data-ust')];if(us){us.st=t.checked;saveUsers();}return;}
     if(t.getAttribute&&t.getAttribute('data-uo')){var uo=USERS[t.getAttribute('data-uo')];if(uo){uo.on=t.checked;saveUsers();}return;}
     if(t.getAttribute&&(t.getAttribute('data-ue')||t.getAttribute('data-uv'))){admChange(t);return;}
     if(t.getAttribute&&t.getAttribute('data-ev')){SND[t.getAttribute('data-ev')]=t.value;saveSnd();if(t.value!=='off')play(t.value);return;}
@@ -803,7 +807,7 @@ body:not([data-role=staff]) #pwb{display:none}
     var pl=e.target.closest('[data-pl]');if(pl){var pid=SND[pl.getAttribute('data-pl')];if(pid&&pid!=='off')play(pid);return;}
     if(e.target.id==='vc-test'){say('1 मटर पनीर फुल, 2 तंदूरी रोटी।');return;}
     var tn=e.target.closest('[data-tone]');if(tn){TONE=tn.getAttribute('data-tone');try{localStorage.setItem('hr12-k-tone',TONE);}catch(x){}drawTones();play(TONE);return;}
-    if(e.target.id==='tnb'&&ROLE==='admin'){var tp=$('#tones');tp.hidden=!tp.hidden;if(!tp.hidden)drawTones();return;}
+    if(e.target.id==='tnb'&&(ROLE==='admin'||(ME&&USERS&&USERS[ME.name]&&USERS[ME.name].st))){var tp=$('#tones');tp.hidden=!tp.hidden;if(!tp.hidden)drawTones();return;}
     if(e.target.id==='snd'){SOUND=!SOUND;try{localStorage.setItem('hr12-k-snd',SOUND?'1':'0');}catch(x){}e.target.textContent=SOUND?'🔔 Awaaz ON':'🔕 Awaaz OFF';if(SOUND)beep();return;}
     if(e.target.id==='cfgb'&&ROLE!=='staff'){var s=$('#setup');if(s.hidden){showSetup();var c=null;try{c=localStorage.getItem('hr12-dhaba-fbcfg');}catch(x){}if(c)$('#cfg').value=c;var er=$('#cerr');}else s.hidden=true;return;}
     if(e.target.id==='cok'){var c2=parse($('#cfg').value);if(!c2){var er2=$('#cerr');er2.hidden=false;er2.textContent='Config samajh nahi aaya. Poora firebaseConfig paste karo.';return;}try{localStorage.setItem('hr12-dhaba-fbcfg',JSON.stringify(c2));}catch(x){}location.reload();}
