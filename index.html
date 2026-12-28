@@ -1,7 +1,7 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <script>
 /* Self-update stub: BUILD is this file's version. A newer downloaded copy (Settings > App update) runs instead. */
-var BUILD=494,BDATE="27 Dec 2026";
+var BUILD=497,BDATE="27 Dec 2026";
 (function(){
   if(window.__ovr){try{localStorage.removeItem('hr12-ovr-boot');}catch(e){}return;}
   try{
@@ -8817,7 +8817,7 @@ window.__goHome=function(){if(OM)return;CURV='home';try{showView('home');}catch(
   var k='hr12-vseen-'+BUILD,t;try{t=+localStorage.getItem(k);if(!t){t=Date.now();localStorage.setItem(k,String(t));}}catch(e){t=Date.now();}
   var el=document.getElementById('vtag');if(!el)return;
   el.textContent='Version '+BUILD+' \u00B7 Last update: '+BDATE+' \u00B7 Phone par laga: '+f(t);
-  var ub=document.createElement('button');ub.type='button';ub.className='btn small';ub.textContent='\uD83D\uDD04 Update';ub.style.cssText='margin:6px auto 0;display:block';
+  var ub=document.createElement('button');ub.type='button';ub.className='btn small';ub.textContent='\uD83D\uDD04 Update';ub.id='h-upd';ub.style.cssText='margin:6px auto 0;display:block';
   var um=document.createElement('div');um.style.cssText='margin-top:4px;font-weight:600';
   ub.onclick=function(){if(!window.updNow){um.textContent='Update abhi taiyar nahi, thodi der me try karo';return;}um.style.color='';window.updNow(function(x,bad){um.textContent=x;um.style.color=bad?'#c0392b':'#1a7f37';});};
   el.appendChild(ub);el.appendChild(um);
@@ -8828,6 +8828,48 @@ window.__goHome=function(){if(OM)return;CURV='home';try{showView('home');}catch(
   var cs=document.createElement('button');cs.type='button';cs.className='btn small';cs.id='h-cosend';cs.textContent='\uD83D\uDED2 Customer ko order link bhejo';cs.style.cssText='display:block;margin:8px auto 0;font-weight:700';
   cs.onclick=function(){try{window.__U.coSend();}catch(e){um.textContent='Link sheet nahi khuli: '+e.message;}};
   ur.appendChild(lo);ur.appendChild(us);el.appendChild(ur);el.appendChild(cs);
+  /* ===== Home buttons: jahan chaho wahan set karo ===== */
+  var HB=[['h-upd','\uD83D\uDD04 Update'],['h-logout','\uD83D\uDD11 Login / Logout'],['h-users','\uD83D\uDC64 Users / Naya user'],['h-cosend','\uD83D\uDED2 Customer ko order link'],['h-kmsg','\uD83D\uDCAC Kitchen ko message'],['h-stats-tog','Summary dikhao/chhupao'],['say-time','\uD83D\uDD0A Date-time bolo'],['h-day','Day JPG'],['h-min','Expand / Minimize'],['h-hide','Hide']];
+  var HBK='hr12-hb-v1';
+  function hbGet(){var d={};try{d=JSON.parse(localStorage.getItem(HBK)||'{}')||{};}catch(e){}var o=(d.o||[]).filter(function(x){return HB.some(function(h){return h[0]===x;});});HB.forEach(function(h){if(o.indexOf(h[0])<0)o.push(h[0]);});return {o:o,off:d.off||{},pos:d.pos==='bottom'?'bottom':'top',hist:(d.hist||[]).filter(function(x){return d.off&&d.off[x];})};}
+  function hbSave(d){try{localStorage.setItem(HBK,JSON.stringify(d));}catch(e){}}
+  var hbst=document.createElement('style');hbst.textContent='#h-bar .btn{margin:0!important;display:inline-flex!important}#h-bar .btn.hb-off,.hb-off{display:none!important}';document.head.appendChild(hbst);
+  function hbApply(){
+    var hv=document.getElementById('view-home');if(!hv)return;var d=hbGet(),bar=document.getElementById('h-bar');
+    if(!bar){bar=document.createElement('div');bar.id='h-bar';bar.style.cssText='display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;margin:8px 0 10px';
+      var st=document.createElement('button');st.type='button';st.className='btn small';st.id='h-hbset';st.textContent='\u2699\uFE0F Buttons set karo';st.onclick=hbSheet;bar.appendChild(st);}
+    var cc=document.getElementById('clockcard');
+    if(d.pos==='top'){if(bar.parentNode!==hv||bar.nextSibling!==cc)hv.insertBefore(bar,cc||hv.firstChild);}
+    else if(bar.parentNode!==hv||bar!==hv.lastElementChild)hv.appendChild(bar);
+    var set=document.getElementById('h-hbset'),prev=null;
+    d.o.forEach(function(id){var e=document.getElementById(id);if(!e)return;
+      if(e.parentNode!==bar||(prev?e.previousElementSibling!==prev:bar.firstElementChild!==e))bar.insertBefore(e,prev?prev.nextSibling:bar.firstChild);
+      e.classList.toggle('hb-off',!!d.off[id]);prev=e;});
+    if(set&&bar.lastElementChild!==set)bar.appendChild(set);
+  }
+  function hbSheet(){
+    var old=document.getElementById('hb-ov');if(old)old.remove();var o=document.createElement('div');o.id='hb-ov';
+    o.style.cssText='position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center';
+    function draw(){var d=hbGet();
+      o.innerHTML='<div style="background:var(--surface,#fff);color:var(--ink,#222);border-radius:18px 18px 0 0;padding:14px;width:100%;max-width:480px;max-height:88vh;overflow:auto"><div style="font-weight:800;font-size:1.1rem">\u2699\uFE0F Home ke buttons</div><div style="font-size:.85rem;opacity:.75;margin:2px 0 8px">\u25B2 \u25BC se upar-neeche karo. \u2715 Hatao se button chhup jayega; \u21A9 Undo / Wapis lao se dobara aa jayega.</div>'
+      +'<div style="display:flex;gap:6px;margin:0 0 8px"><button type="button" class="btn small" data-pos="top" aria-pressed="'+(d.pos==='top')+'" style="flex:1">\u2B06 Clock ke upar</button><button type="button" class="btn small" data-pos="bottom" aria-pressed="'+(d.pos==='bottom')+'" style="flex:1">\u2B07 Sabse neeche</button></div>'
+      +(d.hist.length?'<button type="button" class="btn small primary" id="hb-undo" style="display:block;width:100%;margin:0 0 8px">\u21A9 Undo \u2014 '+HB.filter(function(x){return x[0]===d.hist[d.hist.length-1];})[0][1]+' wapis lao</button>':'')
+      +d.o.filter(function(id){return !d.off[id];}).map(function(id){var h=HB.filter(function(x){return x[0]===id;})[0],i=d.o.indexOf(id);return '<div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line,#ddd)"><span style="flex:1">'+h[1]+'</span><button type="button" class="btn small" data-mv="'+id+'" data-d="-1" '+(i===0?'disabled':'')+'>\u25B2</button><button type="button" class="btn small" data-mv="'+id+'" data-d="1" '+(i===d.o.length-1?'disabled':'')+'>\u25BC</button><button type="button" class="btn small" data-rm="'+id+'" style="color:#c0392b">\u2715 Hatao</button></div>';}).join('')
+      +(d.o.some(function(id){return d.off[id];})?'<div style="font-weight:700;margin:12px 0 4px">Hataye hue buttons</div>'+d.o.filter(function(id){return d.off[id];}).map(function(id){var h=HB.filter(function(x){return x[0]===id;})[0];return '<div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line,#ddd);opacity:.85"><span style="flex:1">'+h[1]+'</span><button type="button" class="btn small primary" data-back="'+id+'">\u21A9 Wapis lao</button></div>';}).join(''):'')
+      +'<div style="display:flex;gap:8px;margin-top:12px"><button type="button" class="btn" id="hb-rs" style="flex:1">Reset</button><button type="button" class="btn primary" id="hb-ok" style="flex:1">Ho gaya</button></div></div>';}
+    draw();document.body.appendChild(o);
+    o.addEventListener('click',function(e){var d=hbGet(),t=e.target;
+      var mv=t.closest&&t.closest('[data-mv]');if(mv){var id=mv.getAttribute('data-mv'),dl=+mv.getAttribute('data-d'),i=d.o.indexOf(id),j=i+dl;if(j>=0&&j<d.o.length){d.o.splice(i,1);d.o.splice(j,0,id);hbSave(d);hbApply();draw();}return;}
+      var rm=t.closest&&t.closest('[data-rm]');if(rm){var rid=rm.getAttribute('data-rm');d.off[rid]=1;d.hist=(d.hist||[]).filter(function(x){return x!==rid;});d.hist.push(rid);hbSave(d);hbApply();draw();return;}
+      var bk=t.closest&&t.closest('[data-back]');if(bk){var bid=bk.getAttribute('data-back');delete d.off[bid];d.hist=(d.hist||[]).filter(function(x){return x!==bid;});hbSave(d);hbApply();draw();return;}
+      if(t.id==='hb-undo'){var lid=d.hist[d.hist.length-1];if(lid){delete d.off[lid];d.hist.pop();hbSave(d);hbApply();draw();}return;}
+      var ps=t.closest&&t.closest('[data-pos]');if(ps){d.pos=ps.getAttribute('data-pos');hbSave(d);hbApply();draw();return;}
+      if(t.id==='hb-rs'){hbSave({});hbApply();draw();return;}
+      if(t.id==='hb-ok'||t===o){o.remove();}});
+    o.addEventListener('change',function(e){var t=e.target,id=t.getAttribute&&t.getAttribute('data-sh');if(!id)return;var d=hbGet();if(t.checked)delete d.off[id];else d.off[id]=1;hbSave(d);hbApply();});
+  }
+  setTimeout(hbApply,300);setInterval(hbApply,1500);
+
   var U=window.__U||{cur:function(){return null;},locked:function(){return false;}};
   function lab(){try{var c=U.cur();lo.textContent=(U.locked()&&c)?'\uD83D\uDEAA Logout ('+c.name+')':'\uD83D\uDD11 Login';}catch(e){lo.textContent='\uD83D\uDD11 Login / Logout';}}
   lab();setInterval(lab,1500);
