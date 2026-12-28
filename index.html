@@ -1,7 +1,7 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <script>
 /* Self-update stub: BUILD is this file's version. A newer downloaded copy (Settings > App update) runs instead. */
-var BUILD=489,BDATE="27 Dec 2026";
+var BUILD=490,BDATE="27 Dec 2026";
 (function(){
   if(window.__ovr){try{localStorage.removeItem('hr12-ovr-boot');}catch(e){}return;}
   try{
@@ -2703,6 +2703,7 @@ function bSheet(id){
       else sendView('Payment pehle se clear hai. Thank you message bhejein?',null);
     }
     else if(k==='ksend'){kSend(fresh(),true);kRefreshSheet();msg('Kitchen ko order bhej diya');}
+    else if(k==='kre'){var rr=fresh(),se=document.getElementById('kre-to');if(rr){if(se){var nv=se.value;if((rr.kt||'')!==nv){var r2=JSON.parse(JSON.stringify(rr));r2.kt=nv;put('bills',r2);rr=r2;}}kSend(rr,true);}kRefreshSheet();msg('\uD83D\uDD14 Kitchen ko dobara notification bheja');}
     else if(k==='dpay'){
       if(t.getAttribute('data-arm')!=='1'){t.setAttribute('data-arm','1');t.textContent='Pakka hatao?';return;}
       removeRec('pays',t.getAttribute('data-pid'));renderData();renderAll();say('Payment hata di');doneView();
@@ -3272,7 +3273,7 @@ function kSend(rec,force){
   if(ex&&ex.sig===sig&&KNOWN[ex.st]&&!force)return;
   var kt=rec.kt||'',whole=kt==='*'||kt.slice(0,2)==='s:',to=kt.slice(0,2)==='s:'?kt.slice(2):'',dm0=kt?function(){return kt;}:kDeptMap(),dm=whole?function(){return '';}:dm0,its=rec.items.filter(function(x){return whole?true:dm0(x.name);});
   if(!its.length){if(ex&&KNOWN[ex.st])kCancel(rec.id);return;} /* no dish has a department: nothing goes to the kitchen */
-  kPush({id:rec.id,no:rec.no,ot:billOt(rec),tbl:rec.tbl||0,name:rec.name||'',items:its.map(function(x){return {n:(KHI()?hiOf(x.name):x.name)+(x.portion?' ('+x.portion+')':''),h:hiOf(x.name)+(x.portion?' ('+x.portion+')':''),q:x.qty,d:dm(x.name),nt:x.nt||''};}),bn:rec.bn||'',to:to,mob:String(rec.mob||'').replace(/\D/g,'').slice(-10),addr:rec.addr||'',tot:rec.pay||0,dvn:kDv(rec).n,dvm:kDv(rec).m,dvt:kDvText(rec),ts:Date.now(),bts:rec.ts,st:'new',at:0,rt:0,aby:'',ds:(function(){var z={};its.forEach(function(x){var dd=dm(x.name);if(dd)z[dd]={st:'new',t:0,rr:'',hd:0,by:''};});return z;})(),hd:0,sig:sig,pd:kPd(rec).pd,pdue:kPd(rec).pdue,ed:(ex&&KNOWN[ex.st])?1:0,ch:(ex&&KNOWN[ex.st]&&ex.items&&ex.st!=='cancelled')?{f:ex.items.map(function(x){return x.q+' x '+x.n;}).join(', '),t:its.map(function(x){return x.qty+' x '+x.name+(x.portion?' ('+x.portion+')':'');}).join(', '),at:Date.now()}:null});
+  kPush({id:rec.id,no:rec.no,ot:billOt(rec),tbl:rec.tbl||0,name:rec.name||'',items:its.map(function(x){return {n:(KHI()?hiOf(x.name):x.name)+(x.portion?' ('+x.portion+')':''),h:hiOf(x.name)+(x.portion?' ('+x.portion+')':''),q:x.qty,d:dm(x.name),nt:x.nt||''};}),bn:rec.bn||'',to:to,mob:String(rec.mob||'').replace(/\D/g,'').slice(-10),addr:rec.addr||'',tot:rec.pay||0,dvn:kDv(rec).n,dvm:kDv(rec).m,dvt:kDvText(rec),ts:Date.now(),bts:rec.ts,st:'new',at:0,rt:0,aby:'',ds:(function(){var z={};its.forEach(function(x){var dd=dm(x.name);if(dd)z[dd]={st:'new',t:0,rr:'',hd:0,by:''};});return z;})(),hd:0,sig:sig,rp:(force&&ex&&ex.sig)?Date.now():((ex&&ex.rp)||0),pd:kPd(rec).pd,pdue:kPd(rec).pdue,ed:(ex&&KNOWN[ex.st])?1:0,ch:(ex&&KNOWN[ex.st]&&ex.items&&ex.st!=='cancelled')?{f:ex.items.map(function(x){return x.q+' x '+x.n;}).join(', '),t:its.map(function(x){return x.qty+' x '+x.name+(x.portion?' ('+x.portion+')':'');}).join(', '),at:Date.now()}:null});
 }
 function kCancel(id){var ex=KO[id];if(ex&&ex.st!=='cancelled'&&ex.st!=='done')kPush({id:id,st:'cancelled',ct:Date.now()});}
 function kDur(ms){var s=Math.max(0,Math.round(ms/1000)),m=Math.floor(s/60);s=s%60;return m>0?m+' min'+(s?' '+s+' sec':''):s+' sec';}
@@ -3298,13 +3299,23 @@ function kAccText(r){
   (r.items||[]).forEach(function(x){L.push(x.qty+' x '+x.name+(x.portion?' ('+x.portion+')':''));});
   L.push('','Ready hote hi bata denge. \u260E '+SHOP_MOB);return L.join('\n');
 }
+function kReBox(r){
+  var sel=coKtOpts().replace('value="'+esc(r.kt||'')+'"','value="'+esc(r.kt||'')+'" selected'),ar=kAutoRep();
+  var op=function(v,t){return '<option value="'+v+'"'+(ar===v?' selected':'')+'>'+t+'</option>';};
+  return '<div style="margin:0 0 8px;padding:10px;border:1px solid rgba(128,128,128,.35);border-radius:12px"><div style="font-weight:700;margin:0 0 6px">\uD83D\uDD14 Notification dobara bhejo</div><label style="font-size:.85rem;opacity:.8">Kisko bhejna hai</label><select id="kre-to" style="width:100%;margin:2px 0 8px;padding:10px;border-radius:10px;box-sizing:border-box">'+sel+'</select><button type="button" class="btn primary" style="'+KBS+'" data-b="kre">\uD83D\uDD14 Dobara bhejo (awaaz ke saath)</button><label style="font-size:.85rem;opacity:.8">Jab tak Kitchen OK na kare, apne aap repeat</label><select id="kre-auto" style="width:100%;margin:2px 0 0;padding:10px;border-radius:10px;box-sizing:border-box">'+op('0','Band (sirf button se)')+op('1','Har 1 minute')+op('2','Har 2 minute')+op('3','Har 3 minute')+op('5','Har 5 minute')+'</select></div>';
+}
+function kAutoRep(){try{return localStorage.getItem('hr12-k-autorep')||'0';}catch(e){return '0';}}
+document.addEventListener('change',function(e){if(e.target&&e.target.id==='kre-auto'){try{localStorage.setItem('hr12-k-autorep',e.target.value);}catch(x){}msg(e.target.value==='0'?'Auto repeat band':'Har '+e.target.value+' minute me repeat hoga');}});
+/* auto repeat: Kitchen ne abhi tak OK nahi kiya -> notification dobara */
+function kRepScan(){var n=+kAutoRep();if(!n||!KC.on||!kRef)return;var now=Date.now();Object.keys(KO).forEach(function(id){var o=KO[id];if(!o||o.st!=='new'||!o.sig)return;if(o.ds&&Object.keys(o.ds).some(function(d){var z=o.ds[d]&&o.ds[d].st;return z==='accepted'||z==='ready'||z==='done';}))return;if(now-(o.rp||o.ts||0)<n*60000)return;if(now-(o.ts||0)>3*3600*1000)return;kPush({id:id,rp:now});});}
+setInterval(function(){try{kRepScan();}catch(e){}},15000);
 function kBlock(r){
   if(!KC.on)return '';
   var o=KO[r.id],mob=String(r.mob||'').replace(/\D/g,'').slice(-10),h='';
   var box=function(bg,fg,t){return '<div style="padding:10px 12px;border-radius:12px;background:'+bg+';color:'+fg+';font-weight:700;margin:0 0 8px">'+t+'</div>';};
   if(!o||!o.sig||o.st==='cancelled'||!{'new':1,accepted:1,ready:1,rejected:1,done:1}[o.st])return '<button type="button" class="btn" style="'+KBS+'" data-b="ksend">\uD83D\uDC68\u200D\uD83C\uDF73 Kitchen ko order bhejo</button>';
   var tm=function(x){return x?new Date(x).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}):'';};
-  if(o.st==='new')return box('#FFF1D6','#7A4A00','\u23F3 Kitchen ke OK ka intezaar...')+kDeptLines(o)+'<button type="button" class="btn small" style="margin:0 0 8px" data-b="ksend">Dobara bhejo</button>';
+  if(o.st==='new')return box('#FFF1D6','#7A4A00','\u23F3 Kitchen ke OK ka intezaar...')+kDeptLines(o)+kReBox(r);
   if(o.st==='rejected'||(o.st==='done'&&o.xt&&!o.at))return box('#FDECEA','#B3261E','\u274C Kitchen ne order reject kiya'+(o.rr?'<br><span style="font-weight:600">Karan: '+esc(o.rr)+'</span>':''))+'<button type="button" class="btn small" style="margin:0 0 8px" data-b="ksend">Dobara bhejo</button>';
   h=box('#E4F5EA','#17703A',o.st==='ready'?'\uD83C\uDF7D Kitchen: order ready ('+tm(o.rt)+(o.rt&&o.ts?' \u00B7 '+kDur(o.rt-o.ts)+' lage':'')+')':'\u2705 Kitchen ne order accept kiya ('+tm(o.at)+')')+kDeptLines(o);
   if(mob.length===10)h+='<a class="btn primary" style="'+KBS+'" data-b="kacc" target="_blank" rel="noopener" href="'+chatHref(mob,kAccText(r)).replace(/"/g,'&quot;')+'">\u2705 Order Accepted \u2192 Send customer</a>';

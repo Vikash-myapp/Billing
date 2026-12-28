@@ -150,7 +150,7 @@ body:not([data-role=staff]) #pwb{display:none}
 <div id="list"></div>
 <script>
 (function(){
-  var KBUILD=50,KDATE="28 Dec 2026",EXPH=5,NEEDUNL=false,CLR=0,CLRARM=0;window.KBUILD=KBUILD;window.KDATE=KDATE;try{CLR=+localStorage.getItem('hr12-k-clr')||0;}catch(e){}
+  var KBUILD=51,KDATE="28 Dec 2026",EXPH=5,NEEDUNL=false,CLR=0,CLRARM=0;window.KBUILD=KBUILD;window.KDATE=KDATE;try{CLR=+localStorage.getItem('hr12-k-clr')||0;}catch(e){}
   var TABS_A=[['new','🆕','Naye','OK dabao'],['acc','🔥','Ban rahe','Ready karo'],['rdy','✅','Ready','Hide karo'],['all','📋','Sab KOT','sab orders']],TABS_S=[['new','🆕','Naya order','OK dabao'],['acc','🔥','Ban raha','Ready karo'],['rdy','✅','Order ready','Complete karo'],['done','📦','Order complete','ho chuke']],TABS=TABS_A,PREVCNT={},PREVTAB='new';
   var LASTSTAFF='',ME=null,ROLE='',KUR=null,USERS=null,UL=false,TRIES=0,LOCKT=0,SESSK='hr12-k-sess',ADMV='',ADMPW='',DELARM='',PTS={},KPR=null,KVR=null,KV={};
   var ORD={},TAB='new',REF=null,SEEN={},FIRST=true,SOUND=true,AC=null,STAT='';
@@ -566,6 +566,7 @@ body:not([data-role=staff]) #pwb{display:none}
     Object.keys(nx).forEach(function(k){var q=nx[k];if(q&&typeof q==='object'){if(!q.id)q.id=k;if(!q.st)q.st='new';}});
     Object.keys(nx).forEach(function(k){var o=nx[k];if(!SEEN[k]){SEEN[k]=1;if(o.st==='new'&&!FIRST&&Date.now()-o.ts<10*60000&&!view(o).hide)fresh.push(o);}
       else if(o.st==='new'&&ORD[k]&&ORD[k].st!=='new'&&ORD[k].ts!==o.ts&&!view(o).hide)fresh.push(o);
+      else if(o.st==='new'&&ORD[k]&&(ORD[k].rp||0)!==(o.rp||0)&&!view(o).hide)fresh.push(o);
       if(ORD[k]&&o.st==='cancelled'&&ORD[k].st!=='cancelled'&&!view(o).hide)canc=true;
       if(ORD[k]&&ME&&o.st!=='cancelled'){var a1=accBy(ORD[k]),a2=accBy(o);if(!a1&&a2&&a2!==ME.name)taken.push('\u2705 Order #'+o.no+' ko '+a2+' ne accept kar liya');}});
     ORD=nx;FIRST=false;setStat('on');render();
