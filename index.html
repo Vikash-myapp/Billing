@@ -1,7 +1,7 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <script>
 /* Self-update stub: BUILD is this file's version. A newer downloaded copy (Settings > App update) runs instead. */
-var BUILD=493,BDATE="27 Dec 2026";
+var BUILD=494,BDATE="27 Dec 2026";
 (function(){
   if(window.__ovr){try{localStorage.removeItem('hr12-ovr-boot');}catch(e){}return;}
   try{
@@ -3055,6 +3055,26 @@ function coBox(){var sb=document.getElementById('set-body');if(!sb)return;var bo
 document.addEventListener('click',function(e){var t=e.target;if(t&&(t.id==='co-b1'||t.id==='co-b2')){coBuild(t.id==='co-b1'?'cp':'dl');return;}if(!t||(t.id!=='co-cp'&&t.id!=='co-wa'))return;var l=coLink(),m=document.getElementById('co-msg');if(!l){if(m)m.textContent='Pehle Firebase sync jodo (Settings me), tabhi link banega.';return;}
   if(t.id==='co-cp'){copyText(l,'Customer link copy ho gaya');return;}
   var txt='*'+SHOP_NAME+'* par ghar baithe order karo:\n'+l;window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank');});
+
+/* Home: customer ko order link seedha WhatsApp par bhejo */
+function coSendLink(){
+  var old=document.getElementById('cosend');if(old)old.remove();
+  var o=document.createElement('div');o.id='cosend';o.style.cssText='position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto';
+  o.innerHTML='<div style="background:var(--surface,#fff);color:var(--ink,#222);border-radius:16px;padding:16px;width:100%;max-width:400px;box-shadow:0 10px 40px rgba(0,0,0,.4)"><div style="font-weight:800;font-size:1.1rem;margin-bottom:4px">\uD83D\uDED2 Customer ko order link bhejo</div><div style="font-size:.85rem;opacity:.75;margin-bottom:10px">Customer link par click karke apne number se login karega aur order dega.</div><input id="cs-q" type="search" placeholder="Naam ya mobile se dhundo" autocomplete="off" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid var(--line,#ccc);border-radius:10px;font:inherit"><div id="cs-l" style="max-height:170px;overflow:auto;margin:6px 0"></div><input id="cs-m" type="tel" inputmode="numeric" maxlength="10" placeholder="Mobile number (10 digit)" autocomplete="off" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid var(--line,#ccc);border-radius:10px;font:inherit;margin-bottom:10px"><button type="button" class="btn primary" id="cs-go" style="display:block;width:100%;padding:12px;font-weight:700;margin-bottom:8px">\u2705 WhatsApp par bhejo</button><div style="display:flex;gap:8px"><button type="button" class="btn" id="cs-cp" style="flex:1;padding:10px">\uD83D\uDCCB Link copy</button><button type="button" class="btn" id="cs-x" style="flex:1;padding:10px">Band karo</button></div><div id="cs-msg" style="margin-top:8px;font-size:.85rem;font-weight:600"></div></div>';
+  document.body.appendChild(o);
+  var q=o.querySelector('#cs-q'),l=o.querySelector('#cs-l'),mi=o.querySelector('#cs-m'),msg=o.querySelector('#cs-msg'),pick='';
+  function txt(){var n=pick?pick+' ji, ':'';return n+'*'+SHOP_NAME+'* par ghar baithe garam khana order karo \uD83C\uDF5B\nYahan click karo:\n'+COLINK;}
+  function draw(){var t=(q.value||'').trim().toLowerCase(),r=[];if(t.length>=2)(D.custs||[]).forEach(function(c){if(r.length>=8)return;var mb=String(c.mob||'').replace(/\D/g,'');if(mb.length!==10)return;if(String(c.name||'').toLowerCase().indexOf(t)>=0||mb.indexOf(t)>=0)r.push(c);});
+    l.innerHTML=r.map(function(c){return '<button type="button" class="btn small" data-m="'+esc(String(c.mob))+'" data-n="'+esc(c.name||'')+'" style="display:block;width:100%;text-align:left;margin:3px 0">'+esc(c.name||'')+' \u00B7 '+esc(String(c.mob))+'</button>';}).join('');}
+  q.addEventListener('input',draw);
+  l.addEventListener('click',function(e){var b=e.target.closest('[data-m]');if(!b)return;mi.value=String(b.getAttribute('data-m')).replace(/\D/g,'').slice(-10);pick=b.getAttribute('data-n')||'';q.value=pick;l.innerHTML='';});
+  mi.addEventListener('input',function(){var m=mi.value.replace(/\D/g,'').slice(0,10);if(m!==mi.value)mi.value=m;if(!pick||m.length<10)return;});
+  o.querySelector('#cs-go').onclick=function(){var m=mi.value.replace(/\D/g,'');if(m.length!==10){msg.style.color='#c0392b';msg.textContent='10 digit mobile number daalo (ya naam se dhundo).';return;}window.open(chatHref(m,txt()),'_blank');msg.style.color='#1a7f37';msg.textContent='WhatsApp khul gaya \u2014 Send dabao.';};
+  o.querySelector('#cs-cp').onclick=function(){copyText(txt(),'Link copy ho gaya');msg.style.color='#1a7f37';msg.textContent='Copy ho gaya.';};
+  o.querySelector('#cs-x').onclick=function(){o.remove();};
+  setTimeout(function(){q.focus();},100);
+}
+window.__U=window.__U||{};window.__U.coSend=coSendLink;
 setInterval(function(){try{coBox();}catch(e){}},3000);
 
 function kDv(rec){try{var d=dlvOf(rec);return {n:d.n==='Self'?'':String(d.n||''),m:String(d.m||'').replace(/\D/g,'').slice(-10)};}catch(e){return {n:'',m:''};}}
@@ -6964,7 +6984,7 @@ function uMgr(){
   var pr=document.createElement('button');pr.type='button';pr.className='btn small';pr.id='u-add';pr.textContent='👤 Login/Users';zc.appendChild(pr);
   pr.addEventListener('click',function(){if(!uLocked()){US.users[0].pin=US.users[0].pin||'';US.cur='admin';uSave();uApply();uMgr();}else if(uAdmin())uMgr();else uLogin();});
 })();
-window.__U={cur:uCur,locked:uLocked,admin:uAdmin,mgr:uMgr,login:uLogin,out:function(){US.cur='';uSave();uApply();uLogin();},lone:function(){US.users[0].pin=US.users[0].pin||'';US.cur='admin';uSave();uApply();uMgr();}};
+window.__U=Object.assign(window.__U||{},{cur:uCur,locked:uLocked,admin:uAdmin,mgr:uMgr,login:uLogin,out:function(){US.cur='';uSave();uApply();uLogin();},lone:function(){US.users[0].pin=US.users[0].pin||'';US.cur='admin';uSave();uApply();uMgr();}});
 /* permission blocks */
 document.addEventListener('click',function(e){
   var a=e.target.closest('[data-act],[data-cact],#l-save,#cp-s,#cp-r');if(!a)return;
@@ -8805,7 +8825,9 @@ window.__goHome=function(){if(OM)return;CURV='home';try{showView('home');}catch(
   var ur=document.createElement('div');ur.style.cssText='display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:8px';
   var lo=document.createElement('button');lo.type='button';lo.className='btn small';lo.id='h-logout';
   var us=document.createElement('button');us.type='button';us.className='btn small';us.id='h-users';us.textContent='\uD83D\uDC64 Users / Naya user';
-  ur.appendChild(lo);ur.appendChild(us);el.appendChild(ur);
+  var cs=document.createElement('button');cs.type='button';cs.className='btn small';cs.id='h-cosend';cs.textContent='\uD83D\uDED2 Customer ko order link bhejo';cs.style.cssText='display:block;margin:8px auto 0;font-weight:700';
+  cs.onclick=function(){try{window.__U.coSend();}catch(e){um.textContent='Link sheet nahi khuli: '+e.message;}};
+  ur.appendChild(lo);ur.appendChild(us);el.appendChild(ur);el.appendChild(cs);
   var U=window.__U||{cur:function(){return null;},locked:function(){return false;}};
   function lab(){try{var c=U.cur();lo.textContent=(U.locked()&&c)?'\uD83D\uDEAA Logout ('+c.name+')':'\uD83D\uDD11 Login';}catch(e){lo.textContent='\uD83D\uDD11 Login / Logout';}}
   lab();setInterval(lab,1500);
