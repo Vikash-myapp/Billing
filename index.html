@@ -1,7 +1,7 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <script>
 /* Self-update stub: BUILD is this file's version. A newer downloaded copy (Settings > App update) runs instead. */
-var BUILD=497,BDATE="27 Dec 2026";
+var BUILD=498,BDATE="27 Dec 2026";
 (function(){
   if(window.__ovr){try{localStorage.removeItem('hr12-ovr-boot');}catch(e){}return;}
   try{
@@ -7933,6 +7933,50 @@ async function abSend(){
   var o=$('#ac-open');if(!o)return;
   var b=document.createElement('button');b.type='button';b.className='btn';b.id='ab-send';b.textContent='All balance: JPG + Excel → WhatsApp';b.style.marginLeft='8px';
   o.parentNode.insertBefore(b,o.nextSibling);b.addEventListener('click',abSend);
+})();
+/* ---------- Sabhi customers ko sandesh (ek-ek click me agla) ---------- */
+(function(){
+  var o=$('#ab-send');if(!o)return;var b=document.createElement('button');b.type='button';b.className='btn';b.id='ab-msg';b.textContent='\uD83D\uDCE2 Sabko sandesh bhejo';b.style.marginLeft='8px';
+  o.parentNode.insertBefore(b,o.nextSibling);
+  var MK='hr12-bulk-msg',SK='hr12-bulk-sent',FK='hr12-bulk-f';
+  function ld(k,d){try{var v=localStorage.getItem(k);return v==null?d:v;}catch(e){return d;}}
+  function sv(k,v){try{localStorage.setItem(k,v);}catch(e){}}
+  function defMsg(){return '{naam} ji, *'+SHOP_NAME+'* par ghar baithe garam khana order karo \uD83C\uDF5B\nYahan click karo:\n'+COLINK;}
+  function list(f){var r=[],seen={};(D.custs||[]).forEach(function(c){var m=String(c.mob||'').replace(/\D/g,'').slice(-10);if(m.length!==10||seen[m])return;seen[m]=1;
+      if(f==='bal'){var bl=0;try{bl=custBal(c.id);}catch(e){}if(!(bl>0))return;}
+      r.push({m:m,n:String(c.name||'').trim()});});
+    r.sort(function(x,y){return x.n.localeCompare(y.n);});return r;}
+  function nm(n,m){return (!n||/^\d{6,}$/.test(n.replace(/\s/g,'')))?'':n;}
+  function msgFor(t,c){var n=nm(c.n,c.m);var x=t.replace(/\{naam\}\s*ji,\s*/g,n?n+' ji, ':'').replace(/\{naam\}/g,n||'');return x;}
+  b.addEventListener('click',function(){
+    var old=document.getElementById('bulk-ov');if(old)old.remove();
+    var ov=document.createElement('div');ov.id='bulk-ov';ov.style.cssText='position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center';
+    document.body.appendChild(ov);
+    function sent(){try{return JSON.parse(ld(SK,'{}'))||{};}catch(e){return {};}}
+    function draw(keepTxt){
+      var f=ld(FK,'all'),L=list(f),S=sent(),left=L.filter(function(c){return !S[c.m];}),txt=keepTxt!=null?keepTxt:ld(MK,defMsg());
+      ov.innerHTML='<div style="background:var(--surface,#fff);color:var(--ink,#222);border-radius:18px 18px 0 0;padding:14px;width:100%;max-width:480px;max-height:90vh;overflow:auto">'
+      +'<div style="font-weight:800;font-size:1.1rem">\uD83D\uDCE2 Sabhi customers ko sandesh</div>'
+      +'<div style="font-size:.82rem;opacity:.75;margin:2px 0 8px">WhatsApp ek saath sabko apne aap nahi bhejne deta. Yahan ek click me agle customer ki chat khul jayegi, aap bas <b>Send</b> dabao, wapis aakar phir "Agla" dabao.</div>'
+      +'<label style="font-size:.85rem;font-weight:700">Sandesh ({naam} = customer ka naam)</label><textarea id="bk-t" rows="5" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid var(--line,#ccc);border-radius:10px;font:inherit;margin:4px 0 8px">'+esc(txt)+'</textarea>'
+      +'<div style="display:flex;gap:6px;margin:0 0 8px"><button type="button" class="btn small" data-bf="all" aria-pressed="'+(f==='all')+'" style="flex:1">Sabhi ('+list('all').length+')</button><button type="button" class="btn small" data-bf="bal" aria-pressed="'+(f==='bal')+'" style="flex:1">Sirf balance wale ('+list('bal').length+')</button></div>'
+      +'<button type="button" class="btn primary" id="bk-next" style="display:block;width:100%;padding:14px;font-weight:800;font-size:1rem" '+(left.length?'':'disabled')+'>'+(left.length?'\u25B6 Agla bhejo: '+esc(nm(left[0].n,left[0].m)||left[0].m)+' ('+left.length+' baaki)':'\u2705 Sabko bhej diya')+'</button>'
+      +'<div style="font-size:.82rem;margin:6px 0">Bheja: '+(L.length-left.length)+' / '+L.length+'</div>'
+      +'<div style="max-height:34vh;overflow:auto;border-top:1px solid var(--line,#ddd)">'+L.map(function(c){return '<div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line,#ddd)"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+(S[c.m]?'\u2705 ':'')+esc(c.n||c.m)+' <small style="opacity:.6">'+c.m+'</small></span><button type="button" class="btn small" data-one="'+c.m+'">Bhejo</button><button type="button" class="btn small" data-skip="'+c.m+'">'+(S[c.m]?'Dobara':'Skip')+'</button></div>';}).join('')+'</div>'
+      +'<div style="display:flex;gap:8px;margin-top:10px"><button type="button" class="btn" id="bk-rs" style="flex:1">Naye sire se</button><button type="button" class="btn" id="bk-x" style="flex:1">Band karo</button></div></div>';
+    }
+    function curTxt(){var t=ov.querySelector('#bk-t');var v=t?t.value:ld(MK,defMsg());sv(MK,v);return v;}
+    draw();
+    ov.addEventListener('input',function(e){if(e.target.id==='bk-t')sv(MK,e.target.value);});
+    ov.addEventListener('click',function(e){var t=e.target,x;
+      if((x=t.closest('[data-bf]'))){var tx=curTxt();sv(FK,x.getAttribute('data-bf'));draw(tx);return;}
+      if(t.id==='bk-next'||t.closest('#bk-next')){var tx2=curTxt(),f=ld(FK,'all'),S=sent(),c=list(f).filter(function(q){return !S[q.m];})[0];if(!c)return;S[c.m]=Date.now();sv(SK,JSON.stringify(S));window.open(chatHref(c.m,msgFor(tx2,c)),'_blank');draw(tx2);return;}
+      if((x=t.closest('[data-one]'))){var tx3=curTxt(),m=x.getAttribute('data-one'),c3=list('all').filter(function(q){return q.m===m;})[0];if(!c3)return;var S3=sent();S3[m]=Date.now();sv(SK,JSON.stringify(S3));window.open(chatHref(m,msgFor(tx3,c3)),'_blank');draw(tx3);return;}
+      if((x=t.closest('[data-skip]'))){var tx4=curTxt(),m4=x.getAttribute('data-skip'),S4=sent();if(S4[m4])delete S4[m4];else S4[m4]=Date.now();sv(SK,JSON.stringify(S4));draw(tx4);return;}
+      if(t.id==='bk-rs'){var tx5=curTxt();sv(SK,'{}');draw(tx5);return;}
+      if(t.id==='bk-x'||t===ov){ov.remove();}
+    });
+  });
 })();
 
 /* ---------- tab arrange (long press) ---------- */
