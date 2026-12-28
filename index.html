@@ -1,7 +1,7 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <script>
 /* Self-update stub: BUILD is this file's version. A newer downloaded copy (Settings > App update) runs instead. */
-var BUILD=486,BDATE="27 Dec 2026";
+var BUILD=487,BDATE="27 Dec 2026";
 (function(){
   if(window.__ovr){try{localStorage.removeItem('hr12-ovr-boot');}catch(e){}return;}
   try{
@@ -2954,7 +2954,7 @@ function kBillPub(rec){
       var url=c2.toDataURL('image/jpeg',0.8);if(url.length>700000)url=c2.toDataURL('image/jpeg',0.6);
       var d=kDb.doc('config/kb_'+rec.id);await d.set({d:url,ts:Date.now(),no:rec.no||0});
       kPush({id:rec.id,ib:Date.now()});
-    }catch(e){KBI[rec.id]='';}},1200);
+    }catch(e){KBI[rec.id]='';if(!KBI['e'+rec.id]){KBI['e'+rec.id]=1;try{say('Bill JPG Kitchen ke liye nahi bani: '+((e&&e.message)||e));}catch(e2){}}}},1200);
   }catch(e){}
 }
 function kPush(o){
@@ -2966,7 +2966,7 @@ function kPd(b){var d=0;try{d=billDue(b);}catch(e){}var pay=b.pay||0;return d<=0
 function kPayScan(){if(!KC.on||!kRef)return;(D.bills||[]).forEach(function(b){var o=KO[b.id];if(!o||!o.sig||o.st==='done'||o.st==='cancelled'||b.canc)return;var x=kPd(b);if(o.pd!==x.pd||o.pdue!==x.pdue)kPush({id:b.id,pd:x.pd,pdue:x.pdue});});}
 setInterval(function(){try{kPayScan();}catch(e){}},4000);
 /* delivery boy appointed/changed later (Round) -> Kitchen gets the right name, number, text and bill image */
-function kDvScan(){if(!KC.on||!kRef)return;(D.bills||[]).forEach(function(b){var o=KO[b.id];if(!o||!o.sig||o.st==='done'||o.st==='cancelled'||b.canc||o.ot!=='delivery')return;var d=kDv(b);if((o.dvn||'')!==d.n||(o.dvm||'')!==d.m){kPush({id:b.id,dvn:d.n,dvm:d.m,dvt:kDvText(b)});}kBillPub(b);});}
+function kDvScan(){if(!KC.on||!kRef)return;(D.bills||[]).forEach(function(b){var o=KO[b.id];if(!o||!o.sig||o.st==='done'||o.st==='cancelled'||b.canc||o.ot!=='delivery')return;var d=kDv(b);if((o.dvn||'')!==d.n||(o.dvm||'')!==d.m){kPush({id:b.id,dvn:d.n,dvm:d.m,dvt:kDvText(b)});}if((o.ibq||0)>(o.ib||0)&&KBI[b.id]!=='...')KBI[b.id]='';kBillPub(b);});}
 setInterval(function(){try{kDvScan();}catch(e){}},5000);
 
 var KMS='',cmRef=null,coRef=null,KCO={},coSeen=null;

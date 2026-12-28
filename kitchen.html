@@ -149,7 +149,7 @@ body:not([data-role=staff]) #pwb{display:none}
 <div id="list"></div>
 <script>
 (function(){
-  var KBUILD=46,KDATE="28 Dec 2026",EXPH=5,NEEDUNL=false,CLR=0,CLRARM=0;window.KBUILD=KBUILD;window.KDATE=KDATE;try{CLR=+localStorage.getItem('hr12-k-clr')||0;}catch(e){}
+  var KBUILD=47,KDATE="28 Dec 2026",EXPH=5,NEEDUNL=false,CLR=0,CLRARM=0;window.KBUILD=KBUILD;window.KDATE=KDATE;try{CLR=+localStorage.getItem('hr12-k-clr')||0;}catch(e){}
   var TABS_A=[['new','🆕','Naye','OK dabao'],['acc','🔥','Ban rahe','Ready karo'],['rdy','✅','Ready','Hide karo'],['all','📋','Sab KOT','sab orders']],TABS_S=[['new','🆕','Naya order','OK dabao'],['acc','🔥','Ban raha','Ready karo'],['rdy','✅','Order ready','Complete karo'],['done','📦','Order complete','ho chuke']],TABS=TABS_A,PREVCNT={},PREVTAB='new';
   var LASTSTAFF='',ME=null,ROLE='',KUR=null,USERS=null,UL=false,TRIES=0,LOCKT=0,SESSK='hr12-k-sess',ADMV='',ADMPW='',DELARM='',PTS={},KPR=null,KVR=null,KV={};
   var ORD={},TAB='new',REF=null,SEEN={},FIRST=true,SOUND=true,AC=null,STAT='';
@@ -400,7 +400,7 @@ body:not([data-role=staff]) #pwb{display:none}
     var wa='https://wa.me/'+(o.dvm&&o.dvm.length===10?'91'+o.dvm:'')+'?text='+encodeURIComponent(o.dvt||'');
     toast('Bill ki image la rahe hain...');
     window.__kvdb.doc('config/kb_'+o.id).get().then(function(sn){
-      var d=sn&&sn.exists?(sn.data()||{}).d:'';if(!d){toast('Image abhi taiyar nahi — text bhej rahe hain');location.href=wa;return;}
+      var d=sn&&sn.exists?(sn.data()||{}).d:'';if(!d){try{var q={};q[o.id]={ibq:Date.now()};if(REF)REF.set({orders:q},{merge:true});}catch(e){}toast('Bill JPG abhi bani nahi (Billing app khula hona chahiye) \u2014 text bhej rahe hain. 10 second baad dobara dabao.');setTimeout(function(){location.href=wa;},1200);return;}
       var fn='Bill-'+(o.no||o.id)+'.jpg',txt=o.dvt||'';
       try{if(window.AndroidKitchen&&AndroidKitchen.shareImg){AndroidKitchen.shareImg(d.split(',')[1],fn,txt,o.dvm&&o.dvm.length===10?'91'+o.dvm:'');return;}}catch(e){}
       try{var bs=atob(d.split(',')[1]),u=new Uint8Array(bs.length);for(var i=0;i<bs.length;i++)u[i]=bs.charCodeAt(i);
@@ -798,7 +798,7 @@ body:not([data-role=staff]) #pwb{display:none}
     var rr=e.target.closest('[data-rr]');if(rr){$('#rjt').value=rr.getAttribute('data-rr');[].forEach.call($('#rjs').children,function(x){x.classList.toggle('on',x===rr);});return;}
     if(e.target.id==='rjx'){$('#rjm').hidden=true;return;}
     if(e.target.id==='rjok'){var rs=$('#rjt').value.trim();if(!rs){$('#rjt').focus();$('#rjt').placeholder='Karan zaroor likho / chuno';return;}$('#rjm').hidden=true;act(RJ,'rejected',rs);return;}
-    var fwb=e.target.closest('[data-fw]');if(fwb){var fid=fwb.getAttribute('data-fw');if(ORD[fid]){ORD[fid].fwt=Date.now();var fm={};fm[fid]={fwt:ORD[fid].fwt};if(REF)REF.set({orders:fm},{merge:true}).then(null,function(){});if(ORD[fid].ib&&window.__kvdb){e.preventDefault();fwImg(ORD[fid]);}}return;}
+    var fwb=e.target.closest('[data-fw]');if(fwb){var fid=fwb.getAttribute('data-fw');if(ORD[fid]){ORD[fid].fwt=Date.now();var fm={};fm[fid]={fwt:ORD[fid].fwt};if(REF)REF.set({orders:fm},{merge:true}).then(null,function(){});if(window.__kvdb){e.preventDefault();fwImg(ORD[fid]);}}return;}
     var dp=e.target.closest('[data-dep]');if(dp){var dv=dp.getAttribute('data-dep');if(dv==='*')SEL=[];else{var ix=SEL.indexOf(dv);if(ix>=0)SEL.splice(ix,1);else SEL.push(dv);}try{localStorage.setItem('hr12-k-dep',JSON.stringify(SEL));}catch(x){}saveA();drawTones();render();return;}
     var pl=e.target.closest('[data-pl]');if(pl){var pid=SND[pl.getAttribute('data-pl')];if(pid&&pid!=='off')play(pid);return;}
     if(e.target.id==='vc-test'){say('1 मटर पनीर फुल, 2 तंदूरी रोटी।');return;}
