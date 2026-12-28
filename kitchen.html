@@ -150,7 +150,7 @@ body:not([data-role=staff]) #pwb{display:none}
 <div id="list"></div>
 <script>
 (function(){
-  var KBUILD=49,KDATE="28 Dec 2026",EXPH=5,NEEDUNL=false,CLR=0,CLRARM=0;window.KBUILD=KBUILD;window.KDATE=KDATE;try{CLR=+localStorage.getItem('hr12-k-clr')||0;}catch(e){}
+  var KBUILD=50,KDATE="28 Dec 2026",EXPH=5,NEEDUNL=false,CLR=0,CLRARM=0;window.KBUILD=KBUILD;window.KDATE=KDATE;try{CLR=+localStorage.getItem('hr12-k-clr')||0;}catch(e){}
   var TABS_A=[['new','🆕','Naye','OK dabao'],['acc','🔥','Ban rahe','Ready karo'],['rdy','✅','Ready','Hide karo'],['all','📋','Sab KOT','sab orders']],TABS_S=[['new','🆕','Naya order','OK dabao'],['acc','🔥','Ban raha','Ready karo'],['rdy','✅','Order ready','Complete karo'],['done','📦','Order complete','ho chuke']],TABS=TABS_A,PREVCNT={},PREVTAB='new';
   var LASTSTAFF='',ME=null,ROLE='',KUR=null,USERS=null,UL=false,TRIES=0,LOCKT=0,SESSK='hr12-k-sess',ADMV='',ADMPW='',DELARM='',PTS={},KPR=null,KVR=null,KV={};
   var ORD={},TAB='new',REF=null,SEEN={},FIRST=true,SOUND=true,AC=null,STAT='';
@@ -534,6 +534,8 @@ body:not([data-role=staff]) #pwb{display:none}
     else{if(st==='accepted'&&ME){o.aby=ME.name;m[id].aby=ME.name;}o.st=st;m[id].st=st;m[id][f]=now;o[f]=now;if(st==='rejected'){o.rr=reason||'';m[id].rr=o.rr;o.rby=(ME&&ME.name)||SEL.join(', ');m[id].rby=o.rby;}}
     if(st==='accepted')award(id);
     if(st==='ready')toast('⏱ Order #'+o.no+' — '+fmtDur(now-(o.ts||now))+' lage');
+    /* delivery order poora ready -> bill JPG apne aap delivery boy ki WhatsApp chat me (sirf Send dabana hai) */
+    if(st==='ready'&&o.st==='ready'&&o.ot==='delivery'&&o.dvt&&!o.fwt&&window.__kvdb){o.fwt=now;m[id].fwt=now;var ro=o;setTimeout(function(){try{fwImg(ro);}catch(e){}},500);}
     sfx(st==='accepted'?'ok':st==='ready'?'rdy':st==='done'?'hide':'rej');
     render();
     if(REF)REF.set({orders:m},{merge:true}).then(null,function(){setStat('err');});
