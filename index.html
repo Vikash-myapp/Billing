@@ -1,7 +1,7 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <script>
 /* Self-update stub: BUILD is this file's version. A newer downloaded copy (Settings > App update) runs instead. */
-var BUILD=491,BDATE="27 Dec 2026";
+var BUILD=492,BDATE="27 Dec 2026";
 (function(){
   if(window.__ovr){try{localStorage.removeItem('hr12-ovr-boot');}catch(e){}return;}
   try{
@@ -6963,6 +6963,7 @@ function uMgr(){
   var pr=document.createElement('button');pr.type='button';pr.className='btn small';pr.id='u-add';pr.textContent='👤 Login/Users';zc.appendChild(pr);
   pr.addEventListener('click',function(){if(!uLocked()){US.users[0].pin=US.users[0].pin||'';US.cur='admin';uSave();uApply();uMgr();}else if(uAdmin())uMgr();else uLogin();});
 })();
+window.__U={cur:uCur,locked:uLocked,admin:uAdmin,mgr:uMgr,login:uLogin,out:function(){US.cur='';uSave();uApply();uLogin();},lone:function(){US.users[0].pin=US.users[0].pin||'';US.cur='admin';uSave();uApply();uMgr();}};
 /* permission blocks */
 document.addEventListener('click',function(e){
   var a=e.target.closest('[data-act],[data-cact],#l-save,#cp-s,#cp-r');if(!a)return;
@@ -8799,5 +8800,22 @@ window.__goHome=function(){if(OM)return;CURV='home';try{showView('home');}catch(
   var um=document.createElement('div');um.style.cssText='margin-top:4px;font-weight:600';
   ub.onclick=function(){if(!window.updNow){um.textContent='Update abhi taiyar nahi, thodi der me try karo';return;}um.style.color='';window.updNow(function(x,bad){um.textContent=x;um.style.color=bad?'#c0392b':'#1a7f37';});};
   el.appendChild(ub);el.appendChild(um);
+  /* Login / Logout / Users - hamesha dikhe */
+  var ur=document.createElement('div');ur.style.cssText='display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:8px';
+  var lo=document.createElement('button');lo.type='button';lo.className='btn small';lo.id='h-logout';
+  var us=document.createElement('button');us.type='button';us.className='btn small';us.id='h-users';us.textContent='\uD83D\uDC64 Users / Naya user';
+  ur.appendChild(lo);ur.appendChild(us);el.appendChild(ur);
+  var U=window.__U||{cur:function(){return null;},locked:function(){return false;}};
+  function lab(){try{var c=U.cur();lo.textContent=(U.locked()&&c)?'\uD83D\uDEAA Logout ('+c.name+')':'\uD83D\uDD11 Login';}catch(e){lo.textContent='\uD83D\uDD11 Login / Logout';}}
+  lab();setInterval(lab,1500);
+  lo.onclick=function(){try{
+    if(U.locked()&&U.cur()){U.out();}
+    else if(U.locked()){U.login();}
+    else{um.style.color='#c0392b';um.textContent='Abhi sirf ek Admin hai. Pehle "Users / Naya user" se naya user banao, phir Logout chalega.';}
+  }catch(e){um.textContent='Login nahi khul paya: '+e.message;}};
+  us.onclick=function(){try{
+    if(!U.locked()){U.lone();}
+    else if(U.admin())U.mgr();else{um.style.color='#c0392b';um.textContent='Users sirf Admin bana sakta hai. Admin se login karo.';}
+  }catch(e){um.textContent='Users nahi khula: '+e.message;}};
 })();
 </script></body></html>
