@@ -1,7 +1,7 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <script>
 /* Self-update stub: BUILD is this file's version. A newer downloaded copy (Settings > App update) runs instead. */
-var BUILD=485,BDATE="27 Dec 2026";
+var BUILD=486,BDATE="27 Dec 2026";
 (function(){
   if(window.__ovr){try{localStorage.removeItem('hr12-ovr-boot');}catch(e){}return;}
   try{
@@ -2937,6 +2937,26 @@ function showSaveErr(m,id){
 var KCK='hr12-kitchen-v1',KC={on:true},kRef=null,KO={},kQ=[],kSeen=false,KBS='display:block;width:100%;box-sizing:border-box;text-align:center;margin:0 0 8px;padding:13px 10px;font-weight:700';
 try{var _kc=JSON.parse(localStorage.getItem(KCK)||'null');if(_kc&&typeof _kc==='object')KC.on=_kc.on!==false;}catch(e){}
 function kSig(r){return (r.items||[]).map(function(x){return x.name+'|'+(x.portion||'')+'|'+x.qty+'|'+(x.nt||'');}).join(';')+'#'+(r.bn||'')+(KHI()?'#hi':'')+'#'+billOt(r)+'#'+(r.tbl||0)+'#'+(r.mob||'')+'#'+(r.addr||'')+'#'+(r.pay||0)+'#'+(r.rcv||0)+'#'+(r.kt||'');}
+var kDb=null,KBI={};
+/* delivery order: bill JPG (with UPI QR) goes to Firestore config/kb_<id> so Kitchen can send it to the appointed delivery boy */
+function kBillPub(rec){
+  try{
+    if(!kDb||!rec||rec.canc||billOt(rec)!=='delivery')return;
+    var dv=kDv(rec),key=kSig(rec)+'|'+dv.n+'|'+dv.m+'|'+(rec.pay||0)+'|'+(rec.rcv||0);
+    if(KBI[rec.id]===key)return;KBI[rec.id]=key;
+    setTimeout(async function(){try{
+      var cv=await drawReceipt(rec),W=720,sc=Math.min(1,W/cv.width),c2=document.createElement('canvas');
+      /* crop empty white space at the bottom */
+      var g0=cv.getContext('2d'),h=cv.height,id=g0.getImageData(0,0,cv.width,h).data,last=0,row=cv.width*4;
+      for(var y=h-1;y>=0&&!last;y--){for(var x=0;x<cv.width;x+=3){var q=y*row+x*4;if(id[q]<245||id[q+1]<245||id[q+2]<245){last=y;break;}}}
+      var ch=Math.min(h,last+40);
+      c2.width=Math.round(cv.width*sc);c2.height=Math.round(ch*sc);var g=c2.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c2.width,c2.height);g.drawImage(cv,0,0,cv.width,ch,0,0,c2.width,c2.height);
+      var url=c2.toDataURL('image/jpeg',0.8);if(url.length>700000)url=c2.toDataURL('image/jpeg',0.6);
+      var d=kDb.doc('config/kb_'+rec.id);await d.set({d:url,ts:Date.now(),no:rec.no||0});
+      kPush({id:rec.id,ib:Date.now()});
+    }catch(e){KBI[rec.id]='';}},1200);
+  }catch(e){}
+}
 function kPush(o){
   KO[o.id]=Object.assign({},KO[o.id]||{},o);
   if(!kRef){kQ.push(o);return;}
@@ -2945,6 +2965,9 @@ function kPush(o){
 function kPd(b){var d=0;try{d=billDue(b);}catch(e){}var pay=b.pay||0;return d<=0.004?{pd:'paid',pdue:0}:(d<pay-0.004?{pd:'part',pdue:Math.round(d)}:{pd:'due',pdue:Math.round(d)});}
 function kPayScan(){if(!KC.on||!kRef)return;(D.bills||[]).forEach(function(b){var o=KO[b.id];if(!o||!o.sig||o.st==='done'||o.st==='cancelled'||b.canc)return;var x=kPd(b);if(o.pd!==x.pd||o.pdue!==x.pdue)kPush({id:b.id,pd:x.pd,pdue:x.pdue});});}
 setInterval(function(){try{kPayScan();}catch(e){}},4000);
+/* delivery boy appointed/changed later (Round) -> Kitchen gets the right name, number, text and bill image */
+function kDvScan(){if(!KC.on||!kRef)return;(D.bills||[]).forEach(function(b){var o=KO[b.id];if(!o||!o.sig||o.st==='done'||o.st==='cancelled'||b.canc||o.ot!=='delivery')return;var d=kDv(b);if((o.dvn||'')!==d.n||(o.dvm||'')!==d.m){kPush({id:b.id,dvn:d.n,dvm:d.m,dvt:kDvText(b)});}kBillPub(b);});}
+setInterval(function(){try{kDvScan();}catch(e){}},5000);
 
 var KMS='',cmRef=null,coRef=null,KCO={},coSeen=null;
 function kMenuPub(){if(!kRef||!KC.on)return;try{var cats=[];allCats().forEach(function(c){var es=entriesFor(c);if(!es.length)return;cats.push({t:c.title,it:es.map(function(e){return {n:e.name,f:+e.f||0,h:(e.h==null?null:+e.h),hi:e.hi||''};})});});
@@ -3243,6 +3266,7 @@ function hiOf(name){
 function siHi(){var b=$('#si-hi');if(b){var on=KHI();b.textContent=on?'\u0939\u093F\u0902\u0926\u0940 KOT \u2713':'\u0939\u093F\u0902\u0926\u0940 KOT';b.setAttribute('aria-pressed',String(on));if(on)b.classList.add('primary');else b.classList.remove('primary');}}
 function kSend(rec,force){
   if(!KC.on||!rec||rec.canc||rec.d==='opening'||!rec.items||!rec.items.length)return;
+  kBillPub(rec);
   var ex=KO[rec.id],sig=kSig(rec);
   var KNOWN={'new':1,accepted:1,ready:1,rejected:1,done:1};
   if(ex&&ex.sig===sig&&KNOWN[ex.st]&&!force)return;
@@ -3329,7 +3353,7 @@ function kmSend(txt,to){
 document.addEventListener('click',function(e){if(e.target&&e.target.id==='h-kmsg')kmOpen();});
 function kBeep(){try{if(navigator.vibrate)navigator.vibrate([200,100,200]);}catch(e){}}
 if(window.claude&&window.claude.use)window.claude.use('db').then(function(db){
-  if(!db)return;kRef=db.doc('config/kitchen');kPublishDeps();try{cmRef=db.doc('config/cmenu');KMS='';coRef=db.doc('config/corders');coRef.onSnapshot(function(sn){var o=(sn&&sn.exists?(sn.data()||{}):{}).orders||{};var first=coSeen===null;if(first)coSeen={};var fresh=0;Object.keys(o).forEach(function(i){if(!coSeen[i]){coSeen[i]=1;if(!first&&o[i]&&o[i].st==='new')fresh++;}});KCO=o;if(fresh){try{say('\uD83D\uDED2 Naya customer order aaya');kBeep();}catch(e){}}COHS='';try{coHomeRender();}catch(e){}},function(){});}catch(e){}
+  if(!db)return;kDb=db;kRef=db.doc('config/kitchen');kPublishDeps();try{cmRef=db.doc('config/cmenu');KMS='';coRef=db.doc('config/corders');coRef.onSnapshot(function(sn){var o=(sn&&sn.exists?(sn.data()||{}):{}).orders||{};var first=coSeen===null;if(first)coSeen={};var fresh=0;Object.keys(o).forEach(function(i){if(!coSeen[i]){coSeen[i]=1;if(!first&&o[i]&&o[i].st==='new')fresh++;}});KCO=o;if(fresh){try{say('\uD83D\uDED2 Naya customer order aaya');kBeep();}catch(e){}}COHS='';try{coHomeRender();}catch(e){}},function(){});}catch(e){}
   try{kPtsRef=db.doc('config/kpts');kPtsRef.onSnapshot(function(sn){var d=sn&&sn.exists?(sn.data()||{}):{};KP={cfg:d.cfg||{},extra:d.extra||{},pending:d.pending||{},loaded:1};try{ptScan();ptBox();}catch(e){}},function(){});}catch(e){}
   try{db.doc('config/kusers').onSnapshot(function(sn){var us=sn&&sn.exists?(sn.data()||{}).users:null;if(!us)return;var nm=Object.keys(us).filter(function(n){return us[n]&&us[n].role==='staff';});KDEP={};Object.keys(us).forEach(function(n){var d=us[n]&&us[n].dep;if(Array.isArray(d))KDEP[n]=d.slice();});var ad=Object.keys(us).filter(function(n){return us[n]&&us[n].role==='admin';});if(JSON.stringify(ad)!==JSON.stringify(KAD)){KAD=ad;try{ptBox();}catch(e){}}if(JSON.stringify(nm)!==JSON.stringify(KST)){KST=nm;try{ptBox();wtFill();}catch(e){}try{kToFill();}catch(e){}}},function(){});}catch(e){}
   kRef.onSnapshot(function(sn){

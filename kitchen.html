@@ -149,7 +149,7 @@ body:not([data-role=staff]) #pwb{display:none}
 <div id="list"></div>
 <script>
 (function(){
-  var KBUILD=45,KDATE="27 Dec 2026",EXPH=5,NEEDUNL=false,CLR=0,CLRARM=0;window.KBUILD=KBUILD;window.KDATE=KDATE;try{CLR=+localStorage.getItem('hr12-k-clr')||0;}catch(e){}
+  var KBUILD=46,KDATE="28 Dec 2026",EXPH=5,NEEDUNL=false,CLR=0,CLRARM=0;window.KBUILD=KBUILD;window.KDATE=KDATE;try{CLR=+localStorage.getItem('hr12-k-clr')||0;}catch(e){}
   var TABS_A=[['new','🆕','Naye','OK dabao'],['acc','🔥','Ban rahe','Ready karo'],['rdy','✅','Ready','Hide karo'],['all','📋','Sab KOT','sab orders']],TABS_S=[['new','🆕','Naya order','OK dabao'],['acc','🔥','Ban raha','Ready karo'],['rdy','✅','Order ready','Complete karo'],['done','📦','Order complete','ho chuke']],TABS=TABS_A,PREVCNT={},PREVTAB='new';
   var LASTSTAFF='',ME=null,ROLE='',KUR=null,USERS=null,UL=false,TRIES=0,LOCKT=0,SESSK='hr12-k-sess',ADMV='',ADMPW='',DELARM='',PTS={},KPR=null,KVR=null,KV={};
   var ORD={},TAB='new',REF=null,SEEN={},FIRST=true,SOUND=true,AC=null,STAT='';
@@ -395,6 +395,26 @@ body:not([data-role=staff]) #pwb{display:none}
     lib.forEach(function(c){var on=sel===c.id;h+='<div class="sr2" style="align-items:center"><div style="flex:1;font-size:13px;padding:0 4px">'+(on?'\u2705 ':'')+esc(c.n||'Awaaz')+'</div><button type="button" class="tn kv-p" data-id="'+esc(c.id)+'" style="margin:0">\u25B6</button>'+(on?'':'<button type="button" class="tn kv-u" data-id="'+esc(c.id)+'" style="margin:0">\u2705 Lagao</button>')+'<button type="button" class="tn kv-x" data-id="'+esc(c.id)+'" style="margin:0">\uD83D\uDDD1</button></div>';});
     h+=(KV&&KV.intro?'<div class="sr2"><button type="button" class="tn" id="kv-del" style="margin:0">\uD83D\uDD07 Koi nahi (phone ki awaaz)</button></div><div class="sub" style="text-align:left">\u2705 Ek awaaz lagi hui hai</div>':'<div class="sub" style="text-align:left">Abhi koi awaaz nahi lagi (phone ki awaaz chal rahi hai)</div>');
     return h;}
+  /* bill JPG (with UPI QR) to the delivery boy appointed for this order */
+  function fwImg(o){
+    var wa='https://wa.me/'+(o.dvm&&o.dvm.length===10?'91'+o.dvm:'')+'?text='+encodeURIComponent(o.dvt||'');
+    toast('Bill ki image la rahe hain...');
+    window.__kvdb.doc('config/kb_'+o.id).get().then(function(sn){
+      var d=sn&&sn.exists?(sn.data()||{}).d:'';if(!d){toast('Image abhi taiyar nahi — text bhej rahe hain');location.href=wa;return;}
+      var fn='Bill-'+(o.no||o.id)+'.jpg',txt=o.dvt||'';
+      try{if(window.AndroidKitchen&&AndroidKitchen.shareImg){AndroidKitchen.shareImg(d.split(',')[1],fn,txt,o.dvm&&o.dvm.length===10?'91'+o.dvm:'');return;}}catch(e){}
+      try{var bs=atob(d.split(',')[1]),u=new Uint8Array(bs.length);for(var i=0;i<bs.length;i++)u[i]=bs.charCodeAt(i);
+        var f=new File([u],fn,{type:'image/jpeg'});
+        if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],text:txt}).catch(function(){});toast('WhatsApp me '+(o.dvn||'delivery boy')+' ko chuno');return;}}catch(e){}
+      fwShow(d,wa,o);
+    },function(){toast('Image nahi mili — text bhej rahe hain');location.href=wa;});
+  }
+  function fwShow(d,wa,o){
+    var x=document.getElementById('fwov');if(x)x.remove();
+    x=document.createElement('div');x.id='fwov';x.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.92);overflow:auto;padding:12px;text-align:center;color:#fff';
+    x.innerHTML='<div style="margin:6px 0 10px;font-weight:700">Bill'+(o.dvn?' \u2014 '+esc(o.dvn):'')+'</div><img src="'+d+'" style="max-width:100%;border-radius:8px;background:#fff"><div style="margin:10px 0;font-size:.85rem;opacity:.8">Image ko dabake rakho \u2192 Save/Share karo, phir chat me bhejo</div><a class="btn fw" href="'+wa+'" style="display:block;margin:8px 0">WhatsApp chat kholo</a><a class="btn" download="Bill-'+esc(String(o.no||o.id))+'.jpg" href="'+d+'" style="display:block;margin:8px 0">\u2B07 Image download</a><button class="btn" id="fwx" style="width:100%;margin:8px 0">Band karo</button>';
+    document.body.appendChild(x);document.getElementById('fwx').onclick=function(){x.remove();};
+  }
   function kvDoc(id){return window.__kvdb?window.__kvdb.doc('config/kv_'+id):null;}
   function kvSet(patch){KV=Object.assign({},KV,patch);try{KVR.set(Object.assign({ts:Date.now(),by:(ME&&ME.name)||''},{intro:KV.intro||'',sel:KV.sel||'',lib:KV.lib||[]})).then(null,function(){});}catch(e){}drawTones();}
   function kvSave(blob,nm){var m=$('#kv-msg');if(blob.size>700000){if(m)m.textContent='Awaaz bahut badi hai (5-6 second ki rakho).';return;}
@@ -478,7 +498,7 @@ body:not([data-role=staff]) #pwb{display:none}
     var fw='';
     if(o.st==='ready'&&o.ot==='delivery'&&o.dvt){
       var dm=o.dvm&&o.dvm.length===10?'91'+o.dvm:'';
-      fw='<a class="btn fw" data-fw="'+esc(o.id)+'" href="https://wa.me/'+dm+'?text='+encodeURIComponent(o.dvt)+'">🛵 Bill Delivery boy ko bhejo'+(o.dvn?' ('+esc(o.dvn)+')':'')+'</a>'+(o.fwt?'<div class="sub">✔ Pehle bheja gaya</div>':'');
+      fw='<a class="btn fw" data-fw="'+esc(o.id)+'" href="https://wa.me/'+dm+'?text='+encodeURIComponent(o.dvt)+'">🛵 '+(o.ib?'Bill JPG (QR ke saath) ':'Bill ')+'Delivery boy ko bhejo'+(o.dvn?' ('+esc(o.dvn)+')':'')+'</a>'+(o.fwt?'<div class="sub">✔ Pehle bheja gaya</div>':'');
     }
     var acts='';
     if(o.st==='new')acts='<button class="btn ok" data-a="accepted" data-id="'+esc(o.id)+'">✅ OK</button><button class="btn no" data-a="rejected" data-id="'+esc(o.id)+'">Reject</button>';
@@ -778,7 +798,7 @@ body:not([data-role=staff]) #pwb{display:none}
     var rr=e.target.closest('[data-rr]');if(rr){$('#rjt').value=rr.getAttribute('data-rr');[].forEach.call($('#rjs').children,function(x){x.classList.toggle('on',x===rr);});return;}
     if(e.target.id==='rjx'){$('#rjm').hidden=true;return;}
     if(e.target.id==='rjok'){var rs=$('#rjt').value.trim();if(!rs){$('#rjt').focus();$('#rjt').placeholder='Karan zaroor likho / chuno';return;}$('#rjm').hidden=true;act(RJ,'rejected',rs);return;}
-    var fwb=e.target.closest('[data-fw]');if(fwb){var fid=fwb.getAttribute('data-fw');if(ORD[fid]){ORD[fid].fwt=Date.now();var fm={};fm[fid]={fwt:ORD[fid].fwt};if(REF)REF.set({orders:fm},{merge:true}).then(null,function(){});}return;}
+    var fwb=e.target.closest('[data-fw]');if(fwb){var fid=fwb.getAttribute('data-fw');if(ORD[fid]){ORD[fid].fwt=Date.now();var fm={};fm[fid]={fwt:ORD[fid].fwt};if(REF)REF.set({orders:fm},{merge:true}).then(null,function(){});if(ORD[fid].ib&&window.__kvdb){e.preventDefault();fwImg(ORD[fid]);}}return;}
     var dp=e.target.closest('[data-dep]');if(dp){var dv=dp.getAttribute('data-dep');if(dv==='*')SEL=[];else{var ix=SEL.indexOf(dv);if(ix>=0)SEL.splice(ix,1);else SEL.push(dv);}try{localStorage.setItem('hr12-k-dep',JSON.stringify(SEL));}catch(x){}saveA();drawTones();render();return;}
     var pl=e.target.closest('[data-pl]');if(pl){var pid=SND[pl.getAttribute('data-pl')];if(pid&&pid!=='off')play(pid);return;}
     if(e.target.id==='vc-test'){say('1 मटर पनीर फुल, 2 तंदूरी रोटी।');return;}
