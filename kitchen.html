@@ -150,7 +150,7 @@ body:not([data-role=staff]) #pwb{display:none}
 <div id="list"></div>
 <script>
 (function(){
-  var KBUILD=52,KDATE="28 Dec 2026",EXPH=5,NEEDUNL=false,CLR=0,CLRARM=0;window.KBUILD=KBUILD;window.KDATE=KDATE;try{CLR=+localStorage.getItem('hr12-k-clr')||0;}catch(e){}
+  var KBUILD=53,KDATE="28 Dec 2026",EXPH=5,NEEDUNL=false,CLR=0,CLRARM=0;window.KBUILD=KBUILD;window.KDATE=KDATE;try{CLR=+localStorage.getItem('hr12-k-clr')||0;}catch(e){}
   var TABS_A=[['new','🆕','Naye','OK dabao'],['acc','🔥','Ban rahe','Ready karo'],['rdy','✅','Ready','Hide karo'],['all','📋','Sab KOT','sab orders']],TABS_S=[['new','🆕','Naya order','OK dabao'],['acc','🔥','Ban raha','Ready karo'],['rdy','✅','Order ready','Complete karo'],['done','📦','Order complete','ho chuke']],TABS=TABS_A,PREVCNT={},PREVTAB='new';
   var LASTSTAFF='',ME=null,ROLE='',KUR=null,USERS=null,UL=false,TRIES=0,LOCKT=0,SESSK='hr12-k-sess',ADMV='',ADMPW='',DELARM='',PTS={},KPR=null,KVR=null,KV={};
   var ORD={},TAB='new',REF=null,SEEN={},FIRST=true,SOUND=true,AC=null,STAT='';
@@ -832,7 +832,7 @@ var bt=document.createElement('button');bt.type='button';bt.textContent='\uD83D\
 var URL0='https://vikash-myapp.github.io/Billing/kitchen.html';
 bt.onclick=function(){bt.disabled=true;bt.textContent='Check ho raha hai...';
  fetch(URL0+'?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(h){var m=/KBUILD=(\d+)/.exec(h),nb=m?+m[1]:0;
-  if(nb>B){bt.textContent='v'+nb+' mil gaya, laga raha hoon...';return fetch(URL0,{cache:'reload'}).then(function(){location.reload();});}
+  if(nb>B){bt.textContent='v'+nb+' mil gaya, laga raha hoon...';return fetch(URL0,{cache:'reload'}).then(function(){if(/github\.io$/.test(location.hostname)){location.replace(location.pathname+'?t='+Date.now());}else location.reload();});}
   bt.textContent='\u2714 Pehle se latest (v'+B+')';setTimeout(function(){bt.disabled=false;bt.textContent='\uD83D\uDD04 Update';},2500);})
  .catch(function(){bt.textContent='\u274C Net / GitHub nahi mila';setTimeout(function(){bt.disabled=false;bt.textContent='\uD83D\uDD04 Update';},2500);});};
 el.appendChild(bt);}})();</script>
