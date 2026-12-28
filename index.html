@@ -1,7 +1,7 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <script>
 /* Self-update stub: BUILD is this file's version. A newer downloaded copy (Settings > App update) runs instead. */
-var BUILD=487,BDATE="27 Dec 2026";
+var BUILD=488,BDATE="27 Dec 2026";
 (function(){
   if(window.__ovr){try{localStorage.removeItem('hr12-ovr-boot');}catch(e){}return;}
   try{
@@ -3311,16 +3311,33 @@ function kBlock(r){
   return h;
 }
 function kRefreshSheet(){var el=document.getElementById('bs-k');if(!el)return;var r=getRec('bills',el.getAttribute('data-id'));if(r)el.innerHTML=kBlock(r);}
+var KRP=[];
+/* Kitchen ne Ready kiya -> dhaba app par popup (ek ke baad ek) */
+function kReadyPop(b,o,dept){
+  try{
+    if(!b)return;KRP.push({b:b,o:o,d:dept});if(document.getElementById('krp-ov'))return;kReadyNext();
+  }catch(e){}
+}
+function kReadyNext(){
+  var q=KRP.shift();if(!q){return;}
+  var b=q.b,o=q.o||{},ot=billOt(b),mob=String(b.mob||'').replace(/\D/g,'').slice(-10);
+  var d=document.createElement('div');d.id='krp-ov';d.style.cssText='position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px';
+  var its=(b.items||[]).slice(0,8).map(function(x){return esc(x.qty+' x '+x.name+(x.portion?' ('+x.portion+')':''));}).join('<br>');
+  d.innerHTML='<div style="background:var(--card,#fff);color:var(--text,#222);border-radius:18px;padding:18px;width:100%;max-width:380px;box-shadow:0 10px 40px rgba(0,0,0,.4)"><div style="font-size:2.2rem;text-align:center">\uD83C\uDF7D</div><div style="text-align:center;font-weight:800;font-size:1.25rem;margin:4px 0">'+(q.d?esc(q.d)+' ne ':'')+'Order #'+esc(String(b.no))+' READY</div><div style="text-align:center;opacity:.8;margin-bottom:8px">'+(ot==='delivery'?'\uD83D\uDEF5 Delivery':ot==='walk'?'\uD83D\uDECD Walk-in':'\uD83C\uDF7D Table '+(b.tbl||''))+(b.name?' \u00B7 '+esc(b.name):'')+(o.rt&&o.ts?' \u00B7 '+kDur(o.rt-o.ts)+' lage':'')+'</div><div style="font-size:.95rem;line-height:1.5;margin:0 0 12px;padding:8px 10px;background:rgba(128,128,128,.12);border-radius:10px">'+its+'</div>'+(mob.length===10&&!q.d?'<a class="btn primary" id="krp-w" target="_blank" rel="noopener" style="display:block;text-align:center;margin:0 0 8px;padding:12px;font-weight:700" href="'+chatHref(mob,readyText(b)).replace(/"/g,'&quot;')+'">\u2705 Customer ko "Ready" bhejo</a>':'')+'<button type="button" class="btn" id="krp-ok" style="display:block;width:100%;padding:12px;font-weight:700">OK</button></div>';
+  document.body.appendChild(d);
+  function close(){d.remove();setTimeout(kReadyNext,150);}
+  d.querySelector('#krp-ok').onclick=close;var w=d.querySelector('#krp-w');if(w)w.addEventListener('click',function(){setTimeout(close,300);});
+}
 function kNotify(prev,nx){
   Object.keys(nx).forEach(function(id){
     var o=nx[id],p=prev[id];if(!o||!p)return;
     var b0=getRec('bills',id);
-    if(b0&&o.ds){var ch=0;Object.keys(o.ds).forEach(function(d){var a=o.ds[d]&&o.ds[d].st,z=p.ds&&p.ds[d]&&p.ds[d].st;if(a&&a!==z&&(a==='accepted'||a==='ready'||a==='rejected')){ch++;say((a==='ready'?'\uD83C\uDF7D ':a==='rejected'?'\u26D4 ':'\u2705 ')+d+' ne Order #'+b0.no+(a==='ready'?' ready kiya':a==='rejected'?' reject kiya'+(o.ds[d].rr?': '+o.ds[d].rr:''):' accept kiya'));kBeep();}});
+    if(b0&&o.ds){var ch=0;Object.keys(o.ds).forEach(function(d){var a=o.ds[d]&&o.ds[d].st,z=p.ds&&p.ds[d]&&p.ds[d].st;if(a&&a!==z&&(a==='accepted'||a==='ready'||a==='rejected')){ch++;say((a==='ready'?'\uD83C\uDF7D ':a==='rejected'?'\u26D4 ':'\u2705 ')+d+' ne Order #'+b0.no+(a==='ready'?' ready kiya':a==='rejected'?' reject kiya'+(o.ds[d].rr?': '+o.ds[d].rr:''):' accept kiya'));if(a==='ready'&&!(o.st==='ready'&&p.st!=='ready'))kReadyPop(b0,o,d);kBeep();}});
       if(ch&&o.st===p.st)return;}
     if(o.st===p.st)return;
     var b=getRec('bills',id);if(!b)return;
     if(o.st==='accepted'){say('\u2705 Kitchen ne Order #'+b.no+' accept kiya');kBeep();}
-    else if(o.st==='ready'){say('\uD83C\uDF7D Order #'+b.no+' ready'+(o.rt&&o.ts?' \u00B7 '+kDur(o.rt-o.ts)+' lage':''));if(!b.rdy){var nb=JSON.parse(JSON.stringify(b));nb.rdy=Date.now();put('bills',nb);}say('\uD83C\uDF7D Kitchen: Order #'+b.no+' ready');kBeep();}
+    else if(o.st==='ready'){say('\uD83C\uDF7D Order #'+b.no+' ready'+(o.rt&&o.ts?' \u00B7 '+kDur(o.rt-o.ts)+' lage':''));if(!b.rdy){var nb=JSON.parse(JSON.stringify(b));nb.rdy=Date.now();put('bills',nb);}say('\uD83C\uDF7D Kitchen: Order #'+b.no+' ready');kReadyPop(b,o,'');kBeep();}
     else if(o.st==='rejected'){say('\u274C Kitchen ne Order #'+b.no+' reject kiya'+(o.rr?': '+o.rr:''));kBeep();}
   });
 }
