@@ -1,7 +1,7 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <script>
 /* Self-update stub: BUILD is this file's version. A newer downloaded copy (Settings > App update) runs instead. */
-var BUILD=498,BDATE="27 Dec 2026";
+var BUILD=500,BDATE="29 Dec 2026";
 (function(){
   if(window.__ovr){try{localStorage.removeItem('hr12-ovr-boot');}catch(e){}return;}
   try{
@@ -1703,27 +1703,33 @@ function addItem(name,portion,rate,qty,base){
 }
 /* ---------- thali: choose 2 sabzi ---------- */
 function isThali(en){return !!en&&/diet|dyet|dayet/.test(String(en.name||'').replace(/[^a-z]/gi,'').toLowerCase());}
+var SZK='hr12-today-sabzi';
+function szDay(){var d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();}
+function szGet(){try{var o=JSON.parse(localStorage.getItem(SZK)||'null');if(o&&o.d===szDay()&&Array.isArray(o.l))return o.l.slice(0,30);}catch(e){}return [];}
+function szSet(l){try{localStorage.setItem(SZK,JSON.stringify({d:szDay(),l:l}));}catch(e){}try{KMS='';kMenuPub();}catch(e){}}
 function thaliOpts(){var o=[],seen={};['special','sabzi'].forEach(function(id){var c=allCats().filter(function(x){return x.id===id;})[0];if(!c)return;entriesFor(c).forEach(function(e){if(!seen[e.name]){seen[e.name]=1;o.push(e.name);}});});return o;}
 function thaliPick(en,p,rate,q,done){
   var old=document.getElementById('thpop');if(old)old.remove();
-  var max=(p==='Half')?1:2,on=[false,false,false,false],tx=['',''],lab=['Dal','Kadhi'];
+  var max=(p==='Half')?1:2,sel={},SZ=szGet();
   var d=document.createElement('div');d.id='thpop';d.setAttribute('role','dialog');
   d.style.cssText='position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px';
-  function cnt(){return on.filter(Boolean).length;}
+  function chosen(){return Object.keys(sel).filter(function(k){return sel[k];});}
+  function cnt(){return chosen().length;}
   function draw(){
     var full=cnt()>=max,h='<div class="card" style="max-width:420px;width:100%;padding:16px"><h3 style="margin:0 0 4px">'+esc(en.name)+(p?' ('+esc(p)+')':'')+' × '+q+'</h3><div style="margin:0 0 10px;color:var(--muted);font-size:.9rem">Select '+max+' sabzi ('+cnt()+'/'+max+')</div>';
-    for(var k=0;k<4;k++){
-      var dis=!on[k]&&full;
-      h+='<label style="display:flex;gap:10px;align-items:center;margin:0 0 8px;opacity:'+(dis?.45:1)+'"><input type="checkbox" data-c="'+k+'"'+(on[k]?' checked':'')+(dis?' disabled':'')+' style="width:auto;margin:0"><span style="min-width:3.2rem;font-weight:700">'+(k<2?lab[k]:(k-1)+'.')+'</span>'+(k>=2?'<input type="text" data-t="'+(k-2)+'" value="'+esc(tx[k-2])+'" placeholder="Likho: jaise Aloo Gobhi" autocomplete="off"'+(dis?' disabled':'')+' style="flex:1;margin:0">':'')+'</label>';
-    }
+    var opts=['Dal','Kadhi'].concat(SZ.filter(function(x){return x!=='Dal'&&x!=='Kadhi';}));
+    opts.forEach(function(nm,k){var dis=!sel[nm]&&full,ex=k>=2;
+      h+='<label style="display:flex;gap:10px;align-items:center;margin:0 0 8px;opacity:'+(dis?.45:1)+'"><input type="checkbox" data-sz="'+esc(nm)+'"'+(sel[nm]?' checked':'')+(dis?' disabled':'')+' style="width:auto;margin:0"><span style="flex:1;font-weight:700">'+esc(nm)+'</span>'+(ex?'<button type="button" class="btn small" data-szx="'+esc(nm)+'" aria-label="Hatao">\u2715</button>':'')+'</label>';});
+    h+='<div style="margin:10px 0 0;font-size:.82rem;color:var(--muted)">'+(SZ.length?'Aaj ki sabzi poore din dikhegi (customer link me bhi).':'Aaj ki sabzi abhi nahi bhari. Ek baar likho, poore din dikhegi.')+'</div><div style="display:flex;gap:6px;margin:4px 0 0"><input type="text" id="sz-new" placeholder="Aaj ki sabzi likho: jaise Aloo Gobhi" autocomplete="off" style="flex:1;margin:0"><button type="button" class="btn small" data-szadd="1">+ Jodo</button></div>';
     h+='<div class="actions" style="margin:12px 0 0"><button type="button" class="btn" data-th="c">Cancel</button><button type="button" class="btn primary" data-th="ok">Add</button></div></div>';
     d.innerHTML=h;
   }
-  d.addEventListener('change',function(e){var c=e.target.getAttribute&&e.target.getAttribute('data-c');if(c===null||c===undefined)return;c=+c;on[c]=e.target.checked;if(c>=2&&!on[c])tx[c-2]='';draw();});
-  d.addEventListener('input',function(e){var t=e.target.getAttribute&&e.target.getAttribute('data-t');if(t===null||t===undefined)return;t=+t;tx[t]=e.target.value;var v=!!e.target.value.trim();if(v!==on[t+2]){if(v&&cnt()>=max){tx[t]='';e.target.value='';return;}on[t+2]=v;var pos=e.target.selectionStart;draw();var ni=d.querySelector('[data-t="'+t+'"]');if(ni){ni.focus();try{ni.setSelectionRange(pos,pos);}catch(x){}}var cb=d.querySelector('[data-th=ok]');}});
-  d.addEventListener('click',function(e){var b=e.target.closest('button[data-th]');if(!b)return;
+  d.addEventListener('change',function(e){var c=e.target.getAttribute&&e.target.getAttribute('data-sz');if(c===null||c===undefined)return;if(e.target.checked){if(cnt()<max)sel[c]=true;}else delete sel[c];draw();});
+  function szAdd(){var i=d.querySelector('#sz-new');var v=i?i.value.trim().slice(0,40):'';if(!v)return;if(SZ.map(function(x){return x.toLowerCase();}).indexOf(v.toLowerCase())<0&&!/^(dal|kadhi)$/i.test(v)){SZ.push(v);szSet(SZ);}if(cnt()<max)sel[v]=true;draw();}
+  d.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target.id==='sz-new'){e.preventDefault();szAdd();}});
+  d.addEventListener('click',function(e){var ad=e.target.closest('[data-szadd]');if(ad){szAdd();return;}var rx=e.target.closest('[data-szx]');if(rx){var n=rx.getAttribute('data-szx');SZ=SZ.filter(function(x){return x!==n;});delete sel[n];szSet(SZ);draw();return;}var b=e.target.closest('button[data-th]');if(!b)return;
     if(b.getAttribute('data-th')==='c'){d.remove();return;}
-    var ch=[];if(on[0])ch.push('Dal');if(on[1])ch.push('Kadhi');for(var t=0;t<2;t++)if(on[t+2]&&tx[t].trim())ch.push(tx[t].trim().slice(0,40));
+    var ch=chosen();
     var nm=en.name+(ch.length?' – '+ch.join(' + '):'');d.remove();addItem(nm,p,rate,q,en.name);done&&done(nm);
   });
   draw();document.body.appendChild(d);
@@ -2978,7 +2984,7 @@ setInterval(function(){try{kDvScan();}catch(e){}},5000);
 var KMS='',cmRef=null,coRef=null,KCO={},coSeen=null;
 function kMenuPub(){if(!kRef||!KC.on)return;try{var cats=[];allCats().forEach(function(c){var es=entriesFor(c);if(!es.length)return;cats.push({t:c.title,it:es.map(function(e){return {n:e.name,f:+e.f||0,h:(e.h==null?null:+e.h),hi:e.hi||''};})});});
   var mn=coMn(),oc=[],seenN={};cats.forEach(function(c){var it=[];c.it.forEach(function(x){if(mn.off[x.n]||seenN[x.n])return;seenN[x.n]=1;var pf=+mn.pr[x.n+'|f'],ph=+mn.pr[x.n+'|h'];it.push({n:x.n,f:(pf>0?pf:x.f),h:((x.h==null||mn.off[x.n+'|h'])?null:(ph>0?ph:x.h)),hi:x.hi});});if(it.length)oc.push({t:c.t,it:it});});
-  var sg=JSON.stringify(cats)+UPI_ID+JSON.stringify(mn);if(sg===KMS)return;KMS=sg;kRef.set({menu:{cats:cats,ts:Date.now()}},{merge:true}).then(null,function(){});try{if(cmRef)cmRef.set({cats:oc,shop:{n:SHOP_NAME,m:SHOP_MOB,upi:UPI_ID},ts:Date.now()}).then(null,function(){});}catch(e2){}}catch(e){}}
+  var sz=szGet(),sg=JSON.stringify(cats)+UPI_ID+JSON.stringify(mn)+JSON.stringify(sz)+szDay();if(sg===KMS)return;KMS=sg;kRef.set({menu:{cats:cats,ts:Date.now()}},{merge:true}).then(null,function(){});try{if(cmRef)cmRef.set({sz:{d:szDay(),l:sz},cats:oc,shop:{n:SHOP_NAME,m:SHOP_MOB,upi:UPI_ID},ts:Date.now()}).then(null,function(){});}catch(e2){}}catch(e){}}
 setInterval(kMenuPub,15000);setTimeout(kMenuPub,5000);
 var CLHS='';
 function clItems(c){return (c.items&&c.items.length)?c.items:[];}
@@ -7938,7 +7944,12 @@ async function abSend(){
 (function(){
   var o=$('#ab-send');if(!o)return;var b=document.createElement('button');b.type='button';b.className='btn';b.id='ab-msg';b.textContent='\uD83D\uDCE2 Sabko sandesh bhejo';b.style.marginLeft='8px';
   o.parentNode.insertBefore(b,o.nextSibling);
-  var MK='hr12-bulk-msg',SK='hr12-bulk-sent',FK='hr12-bulk-f';
+  var MK='hr12-bulk-msg',SK='hr12-bulk-sent',FK='hr12-bulk-f',LK='hr12-bulk-lim',DK='hr12-bulk-day',WK='hr12-bulk-wait';
+  function today(){var d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();}
+  function lim(){var n=parseInt(ld(LK,'20'),10);return n>0?Math.min(n,100):20;}
+  function cnt(){try{var o=JSON.parse(ld(DK,'{}'))||{};return o.d===today()?(o.n||0):0;}catch(e){return 0;}}
+  function waitLeft(){return Math.max(0,Math.ceil((parseInt(ld(WK,'0'),10)||0)-Date.now())/1000);}
+  function mark(){sv(DK,JSON.stringify({d:today(),n:cnt()+1}));sv(WK,String(Date.now()+(25+Math.floor(Math.random()*21))*1000));}
   function ld(k,d){try{var v=localStorage.getItem(k);return v==null?d:v;}catch(e){return d;}}
   function sv(k,v){try{localStorage.setItem(k,v);}catch(e){}}
   function defMsg(){return '{naam} ji, *'+SHOP_NAME+'* par ghar baithe garam khana order karo \uD83C\uDF5B\nYahan click karo:\n'+COLINK;}
@@ -7960,18 +7971,24 @@ async function abSend(){
       +'<div style="font-size:.82rem;opacity:.75;margin:2px 0 8px">WhatsApp ek saath sabko apne aap nahi bhejne deta. Yahan ek click me agle customer ki chat khul jayegi, aap bas <b>Send</b> dabao, wapis aakar phir "Agla" dabao.</div>'
       +'<label style="font-size:.85rem;font-weight:700">Sandesh ({naam} = customer ka naam)</label><textarea id="bk-t" rows="5" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid var(--line,#ccc);border-radius:10px;font:inherit;margin:4px 0 8px">'+esc(txt)+'</textarea>'
       +'<div style="display:flex;gap:6px;margin:0 0 8px"><button type="button" class="btn small" data-bf="all" aria-pressed="'+(f==='all')+'" style="flex:1">Sabhi ('+list('all').length+')</button><button type="button" class="btn small" data-bf="bal" aria-pressed="'+(f==='bal')+'" style="flex:1">Sirf balance wale ('+list('bal').length+')</button></div>'
+      +'<div style="display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:.85rem"><span style="flex:1">Roz ka limit (WhatsApp restriction se bachne ke liye)</span><input id="bk-lim" type="number" min="1" max="100" value="'+lim()+'" style="width:64px;padding:6px;border:1px solid var(--line,#ccc);border-radius:8px;font:inherit"></div>'
       +'<button type="button" class="btn primary" id="bk-next" style="display:block;width:100%;padding:14px;font-weight:800;font-size:1rem" '+(left.length?'':'disabled')+'>'+(left.length?'\u25B6 Agla bhejo: '+esc(nm(left[0].n,left[0].m)||left[0].m)+' ('+left.length+' baaki)':'\u2705 Sabko bhej diya')+'</button>'
+      +'<div id="bk-st" style="font-size:.82rem;margin:6px 0;font-weight:700"></div>'
       +'<div style="font-size:.82rem;margin:6px 0">Bheja: '+(L.length-left.length)+' / '+L.length+'</div>'
       +'<div style="max-height:34vh;overflow:auto;border-top:1px solid var(--line,#ddd)">'+L.map(function(c){return '<div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line,#ddd)"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+(S[c.m]?'\u2705 ':'')+esc(c.n||c.m)+' <small style="opacity:.6">'+c.m+'</small></span><button type="button" class="btn small" data-one="'+c.m+'">Bhejo</button><button type="button" class="btn small" data-skip="'+c.m+'">'+(S[c.m]?'Dobara':'Skip')+'</button></div>';}).join('')+'</div>'
       +'<div style="display:flex;gap:8px;margin-top:10px"><button type="button" class="btn" id="bk-rs" style="flex:1">Naye sire se</button><button type="button" class="btn" id="bk-x" style="flex:1">Band karo</button></div></div>';
+      try{tick();}catch(e){}
     }
     function curTxt(){var t=ov.querySelector('#bk-t');var v=t?t.value:ld(MK,defMsg());sv(MK,v);return v;}
-    draw();
-    ov.addEventListener('input',function(e){if(e.target.id==='bk-t')sv(MK,e.target.value);});
+    function tick(){var nb=ov.querySelector('#bk-next'),st=ov.querySelector('#bk-st');if(!nb||!st)return;var c=cnt(),l=lim(),w=Math.ceil(waitLeft());
+      st.textContent='Aaj bheje: '+c+' / '+l+(c>=l?' \u2014 Aaj ka limit poora, kal bhejna.':(w>0?' \u2014 Agla '+w+' sec baad.':''));
+      var off=!ov.querySelector('#bk-next').textContent.match(/Agla bhejo/)||c>=l||w>0;nb.style.opacity=off?'.5':'1';}
+    draw();tick();var tm=setInterval(function(){if(!ov.isConnected){clearInterval(tm);return;}tick();},1000);
+    ov.addEventListener('input',function(e){if(e.target.id==='bk-t')sv(MK,e.target.value);if(e.target.id==='bk-lim'){var v=parseInt(e.target.value,10);if(v>0)sv(LK,String(Math.min(v,100)));tick();}});
     ov.addEventListener('click',function(e){var t=e.target,x;
       if((x=t.closest('[data-bf]'))){var tx=curTxt();sv(FK,x.getAttribute('data-bf'));draw(tx);return;}
-      if(t.id==='bk-next'||t.closest('#bk-next')){var tx2=curTxt(),f=ld(FK,'all'),S=sent(),c=list(f).filter(function(q){return !S[q.m];})[0];if(!c)return;S[c.m]=Date.now();sv(SK,JSON.stringify(S));window.open(chatHref(c.m,msgFor(tx2,c)),'_blank');draw(tx2);return;}
-      if((x=t.closest('[data-one]'))){var tx3=curTxt(),m=x.getAttribute('data-one'),c3=list('all').filter(function(q){return q.m===m;})[0];if(!c3)return;var S3=sent();S3[m]=Date.now();sv(SK,JSON.stringify(S3));window.open(chatHref(m,msgFor(tx3,c3)),'_blank');draw(tx3);return;}
+      if(t.id==='bk-next'||t.closest('#bk-next')){var tx2=curTxt(),f=ld(FK,'all'),S=sent(),c=list(f).filter(function(q){return !S[q.m];})[0];if(!c)return;if(cnt()>=lim()||waitLeft()>0){draw(tx2);return;}mark();S[c.m]=Date.now();sv(SK,JSON.stringify(S));window.open(chatHref(c.m,msgFor(tx2,c)),'_blank');draw(tx2);return;}
+      if((x=t.closest('[data-one]'))){var tx3=curTxt(),m=x.getAttribute('data-one'),c3=list('all').filter(function(q){return q.m===m;})[0];if(!c3)return;if(cnt()>=lim()){say('Aaj ka limit poora. Kal bhejo.');return;}if(waitLeft()>0){say('Thoda ruko, '+Math.ceil(waitLeft())+' sec baad.');return;}mark();var S3=sent();S3[m]=Date.now();sv(SK,JSON.stringify(S3));window.open(chatHref(m,msgFor(tx3,c3)),'_blank');draw(tx3);return;}
       if((x=t.closest('[data-skip]'))){var tx4=curTxt(),m4=x.getAttribute('data-skip'),S4=sent();if(S4[m4])delete S4[m4];else S4[m4]=Date.now();sv(SK,JSON.stringify(S4));draw(tx4);return;}
       if(t.id==='bk-rs'){var tx5=curTxt();sv(SK,'{}');draw(tx5);return;}
       if(t.id==='bk-x'||t===ov){ov.remove();}
