@@ -1,7 +1,7 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <script>
 /* Self-update stub: BUILD is this file's version. A newer downloaded copy (Settings > App update) runs instead. */
-var BUILD=500,BDATE="29 Dec 2026";
+var BUILD=505,BDATE="29 Dec 2026";
 (function(){
   if(window.__ovr){try{localStorage.removeItem('hr12-ovr-boot');}catch(e){}return;}
   try{
@@ -1702,7 +1702,8 @@ function addItem(name,portion,rate,qty,base){
   touch();renderCart();
 }
 /* ---------- thali: choose 2 sabzi ---------- */
-function isThali(en){return !!en&&/diet|dyet|dayet/.test(String(en.name||'').replace(/[^a-z]/gi,'').toLowerCase());}
+function isSimple(en){return !!en&&/^simplethali/.test(String(en.name||'').replace(/[^a-z]/gi,'').toLowerCase());}
+function isThali(en){return !!en&&(/diet|dyet|dayet/.test(String(en.name||'').replace(/[^a-z]/gi,'').toLowerCase())||isSimple(en));}
 var SZK='hr12-today-sabzi';
 function szDay(){var d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();}
 function szGet(){try{var o=JSON.parse(localStorage.getItem(SZK)||'null');if(o&&o.d===szDay()&&Array.isArray(o.l))return o.l.slice(0,30);}catch(e){}return [];}
@@ -1710,7 +1711,7 @@ function szSet(l){try{localStorage.setItem(SZK,JSON.stringify({d:szDay(),l:l}));
 function thaliOpts(){var o=[],seen={};['special','sabzi'].forEach(function(id){var c=allCats().filter(function(x){return x.id===id;})[0];if(!c)return;entriesFor(c).forEach(function(e){if(!seen[e.name]){seen[e.name]=1;o.push(e.name);}});});return o;}
 function thaliPick(en,p,rate,q,done){
   var old=document.getElementById('thpop');if(old)old.remove();
-  var max=(p==='Half')?1:2,sel={},SZ=szGet();
+  var smp=isSimple(en),max=(p==='Half'||(smp&&!p))?1:2,sel={},rice=false,SZ=szGet();
   var d=document.createElement('div');d.id='thpop';d.setAttribute('role','dialog');
   d.style.cssText='position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px';
   function chosen(){return Object.keys(sel).filter(function(k){return sel[k];});}
@@ -1720,16 +1721,17 @@ function thaliPick(en,p,rate,q,done){
     var opts=['Dal','Kadhi'].concat(SZ.filter(function(x){return x!=='Dal'&&x!=='Kadhi';}));
     opts.forEach(function(nm,k){var dis=!sel[nm]&&full,ex=k>=2;
       h+='<label style="display:flex;gap:10px;align-items:center;margin:0 0 8px;opacity:'+(dis?.45:1)+'"><input type="checkbox" data-sz="'+esc(nm)+'"'+(sel[nm]?' checked':'')+(dis?' disabled':'')+' style="width:auto;margin:0"><span style="flex:1;font-weight:700">'+esc(nm)+'</span>'+(ex?'<button type="button" class="btn small" data-szx="'+esc(nm)+'" aria-label="Hatao">\u2715</button>':'')+'</label>';});
+    h+='<label style="display:flex;gap:10px;align-items:center;margin:6px 0 0"><input type="checkbox" data-rice="1"'+(rice?' checked':'')+' style="width:auto;margin:0"><span style="flex:1;font-weight:700">Rice <small style="font-weight:400;opacity:.7">(optional)</small></span></label>';
     h+='<div style="margin:10px 0 0;font-size:.82rem;color:var(--muted)">'+(SZ.length?'Aaj ki sabzi poore din dikhegi (customer link me bhi).':'Aaj ki sabzi abhi nahi bhari. Ek baar likho, poore din dikhegi.')+'</div><div style="display:flex;gap:6px;margin:4px 0 0"><input type="text" id="sz-new" placeholder="Aaj ki sabzi likho: jaise Aloo Gobhi" autocomplete="off" style="flex:1;margin:0"><button type="button" class="btn small" data-szadd="1">+ Jodo</button></div>';
     h+='<div class="actions" style="margin:12px 0 0"><button type="button" class="btn" data-th="c">Cancel</button><button type="button" class="btn primary" data-th="ok">Add</button></div></div>';
     d.innerHTML=h;
   }
-  d.addEventListener('change',function(e){var c=e.target.getAttribute&&e.target.getAttribute('data-sz');if(c===null||c===undefined)return;if(e.target.checked){if(cnt()<max)sel[c]=true;}else delete sel[c];draw();});
+  d.addEventListener('change',function(e){if(e.target.getAttribute&&e.target.getAttribute('data-rice')){rice=e.target.checked;draw();return;}var c=e.target.getAttribute&&e.target.getAttribute('data-sz');if(c===null||c===undefined)return;if(e.target.checked){if(cnt()<max)sel[c]=true;}else delete sel[c];draw();});
   function szAdd(){var i=d.querySelector('#sz-new');var v=i?i.value.trim().slice(0,40):'';if(!v)return;if(SZ.map(function(x){return x.toLowerCase();}).indexOf(v.toLowerCase())<0&&!/^(dal|kadhi)$/i.test(v)){SZ.push(v);szSet(SZ);}if(cnt()<max)sel[v]=true;draw();}
   d.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target.id==='sz-new'){e.preventDefault();szAdd();}});
   d.addEventListener('click',function(e){var ad=e.target.closest('[data-szadd]');if(ad){szAdd();return;}var rx=e.target.closest('[data-szx]');if(rx){var n=rx.getAttribute('data-szx');SZ=SZ.filter(function(x){return x!==n;});delete sel[n];szSet(SZ);draw();return;}var b=e.target.closest('button[data-th]');if(!b)return;
     if(b.getAttribute('data-th')==='c'){d.remove();return;}
-    var ch=chosen();
+    var ch=chosen();if(rice)ch.push('Rice');
     var nm=en.name+(ch.length?' – '+ch.join(' + '):'');d.remove();addItem(nm,p,rate,q,en.name);done&&done(nm);
   });
   draw();document.body.appendChild(d);
