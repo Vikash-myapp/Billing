@@ -1,7 +1,7 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <script>
 /* Self-update stub: BUILD is this file's version. A newer downloaded copy (Settings > App update) runs instead. */
-var BUILD=506,BDATE="29 Dec 2026";
+var BUILD=507,BDATE="29 Dec 2026";
 (function(){
   if(window.__ovr){try{localStorage.removeItem('hr12-ovr-boot');}catch(e){}return;}
   try{
@@ -3728,7 +3728,11 @@ function renderHome(){
     var el=$('#h-month');if(el)el.innerHTML='<div style="display:flex;align-items:center;justify-content:space-between;gap:6px"><button type="button" class="btn small" data-hm="-1" aria-label="Pichla mahina">\u2039</button><small style="flex:1;text-align:center">Monthly sale ('+esc(mLabel(mk))+')</small><button type="button" class="btn small" data-hm="1" aria-label="Agla mahina">\u203A</button></div>'+(HF.m?'<div style="text-align:center;margin-top:4px"><button type="button" class="btn small" data-hm="0">Is mahina</button></div>':'')+'<b style="font-size:1.5rem;display:block;margin-top:4px">'+money(r2(ms))+'</b><small>'+mn+(mn===1?' bill':' bills')+'</small><div style="display:flex;justify-content:space-between;gap:8px;margin-top:6px;border-top:1px dashed var(--line);padding-top:6px"><span>Cash <b style="color:var(--ok,#1b7f3b)">'+money(r2(mc))+'</b></span><span>Online <b style="color:var(--ok,#1b7f3b)">'+money(r2(mo))+'</b></span></div>';})();
   $('#h-due').textContent=money(due);$('#h-due-n').textContent=cnt?cnt+(cnt===1?' customer':' customers'):'No pending balance';
   var full=tb.filter(function(b){return b.d!=='opening';}).sort(function(a,b){return b.ts-a.ts;});
-  function isHid(b){return !b.canc&&(b.hid||billDue(b)<=0.004);}
+  function kOk(b){try{if(!KC.on)return true;var o=KO[b.id];if(!o)return true;if(Date.now()-(o.ts||b.ts||0)>14*3600000)return true;
+      if(o.st==='ready'||o.st==='done'||o.st==='cancelled'||o.st==='rejected')return true;
+      if(o.ds){var dk=Object.keys(o.ds).filter(function(d){return o.ds[d]&&o.ds[d].st!=='rejected';});if(dk.length&&dk.every(function(d){var z=o.ds[d].st;return z==='ready'||z==='done';}))return true;}
+      return false;}catch(e){return true;}}
+  function isHid(b){return !b.canc&&(b.hid||(billDue(b)<=0.004&&kOk(b)));}
   var hidl=full.filter(isHid),canl=full.filter(function(b){return !!b.canc;}),all=full.filter(function(b){return !isHid(b)&&!b.canc;});
   var tl=D.bills.filter(function(b){return b.d===realToday&&b.ot==='table';});
   var cn={hid:hidl.length,canc:canl.length,all:all.length,table:0,delivery:0,walk:0,kot:0,est:EST.list.length};all.forEach(function(b){cn[billOt(b)]++;if(KOTS[b.id])cn.kot++;});
