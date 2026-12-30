@@ -1,7 +1,7 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <script>
 /* Self-update stub: BUILD is this file's version. A newer downloaded copy (Settings > App update) runs instead. */
-var BUILD=505,BDATE="29 Dec 2026";
+var BUILD=506,BDATE="29 Dec 2026";
 (function(){
   if(window.__ovr){try{localStorage.removeItem('hr12-ovr-boot');}catch(e){}return;}
   try{
@@ -1690,7 +1690,9 @@ function nextNo(dd){
     var n=parseInt(String(b.no).split('-')[1],10);if(n>max)max=n;
   });
   /* never reuse an id that old payments (of a deleted bill) still point to */
-  var idp=dk.replace(/-/g,'')+'-',seq=String(max+1).padStart(3,'0'),guard=0;
+  var idp=dk.replace(/-/g,'')+'-';
+  try{(typeof HELD!=='undefined'&&HELD||[]).forEach(function(h){if(h&&h.kid&&String(h.kid).indexOf(idp)===0){var n2=parseInt(String(h.kid).slice(idp.length),10);if(n2>max)max=n2;}});}catch(e){}
+  var seq=String(max+1).padStart(3,'0'),guard=0;
   while(guard++<500&&D.pays.some(function(p){return p.bid===idp+seq;})){seq=String(parseInt(seq,10)+1).padStart(3,'0');}
   S.no=pad(d.getMonth()+1)+pad(d.getDate())+'-'+seq;
   S.id=idp+seq;
@@ -5323,6 +5325,7 @@ async function kotSend(rec,k,full){
 }
 $('#kotbtn').addEventListener('click',function(){
   if(!S.items.length){say('Add items to the bill first');return;}
+  if(kotKitchen())return;
   openKot(snapshot(''));
 });
 
@@ -5334,7 +5337,7 @@ function renderHeld(){
   $('#heldbox').hidden=!HELD.length;$('#heldn').textContent=HELD.length;
   function hrow(h){
     var n=h.items.reduce(function(a,x){return a+x.qty;},0);
-    return '<li><div><div class="h1">'+esc(whoOf({ot:h.ot,tbl:h.tbl,name:h.nm,mob:h.mob}))+'</div><div class="h2">'+n+' items · held '+fmtTime(h.hts)+'</div></div><div class="h3">'+money(h.pay)+'</div>'+
+    return '<li><div><div class="h1">'+esc(whoOf({ot:h.ot,tbl:h.tbl,name:h.nm,mob:h.mob}))+'</div><div class="h2">'+n+' items · held '+fmtTime(h.hts)+(h.kid?' · \uD83D\uDC68\u200D\uD83C\uDF73 Kitchen ko gaya':'')+'</div></div><div class="h3">'+money(h.pay)+'</div>'+
       '<div class="h4"><button type="button" class="btn small primary" data-hact="resume" data-hid="'+esc(h.hid)+'">Resume</button>'+
       '<button type="button" class="btn small" data-hact="kot" data-hid="'+esc(h.hid)+'">KOT</button>'+
       '<button type="button" class="btn small" data-hact="del" data-hid="'+esc(h.hid)+'">Cancel</button></div></li>';
@@ -5344,15 +5347,23 @@ function renderHeld(){
   $('#h-heldbox').hidden=!hh.length;$('#h-heldn').textContent=hh.length;
   $('#h-heldlist').innerHTML=hh.map(hrow).join('');
 }
-function holdBill(){
+function holdBill(kid){
   if(!S.items.length){say('Add items to the bill first');return;}
   var cu=readCust(),c=calc();
-  HELD.unshift({hid:'h'+Date.now(),hts:Date.now(),bts:S.ts||0,nm:cu.nm,mob:cu.mob,ad:cu.ad,
+  HELD.unshift({hid:'h'+Date.now(),hts:Date.now(),bts:S.ts||0,kid:kid?S.id:'',kno:kid?S.no:'',kt:kid?(S.kto||''):'',nm:cu.nm,mob:cu.mob,ad:cu.ad,
     items:S.items.map(function(x){return {name:x.name,portion:x.portion||'',rate:x.rate,qty:x.qty,nt:x.nt||''};}),
     dl:$('#delivery').value,pk:$('#packing').value,rp:$('#rapido').value,sv:$('#service').value,rm:S.rm||'',disc:$('#discount').value,rcv:$('#rcv').value,
     dtype:S.dtype,mode:S.mode,recvAuto:S.recvAuto,cr:S.credit?1:0,pay:c.pay,ot:S.ot,tbl:S.tbl,ao:S.addOld});
   heldSave();resetBill();renderHeld();window.scrollTo(0,0);
-  say('Order held. Find it under Held orders.');
+  say(kid?'KOT Kitchen ko bhej diya. Baad me Held orders / Table se Resume karke bill banao.':'Order held. Find it under Held orders.');
+}
+/* Table order: KOT seedha Kitchen ko, bill baad me */
+function kotKitchen(){
+  if(!S.items.length){say('Add items first');return false;}
+  if(S.ot!=='table'||!KC.on)return false;
+  if(!S.tbl){say('Pehle table number chuno');return true;}
+  var rec=snapshot('');rec.kk=1;kSend(rec,true);
+  holdBill(true);return true;
 }
 function heldFind(id){for(var i=0;i<HELD.length;i++)if(HELD[i].hid===id)return HELD[i];return null;}
 function resumeHeld(id){
@@ -5367,6 +5378,7 @@ function resumeHeld(id){
   $('#rcv').value=h.rcv||'';
   S.ot=h.ot||'delivery';S.tbl=h.tbl||0;applyOt();
   if(h.bts){S.ts=h.bts;nextNo(new Date(h.bts));$('#dt').textContent=fmtStamp(h.bts);}
+  if(h.kid){S.id=h.kid;S.no=h.kno||S.no;S.kit=true;S.kto=h.kt||S.kto||'';try{$('#si-kchk').checked=true;kToFill();}catch(e){}}
   HELD=HELD.filter(function(x){return x.hid!==id;});heldSave();renderHeld();
   touch();renderCart();window.scrollTo(0,0);
   say('Held order resumed');
@@ -5377,7 +5389,7 @@ function heldClick(e){
   var id=b.getAttribute('data-hid'),a=b.getAttribute('data-hact'),h=heldFind(id);if(!h)return;
   if(a==='resume'){resumeHeld(id);if(e.currentTarget.id==='h-heldlist'&&!heldFind(id)){SALE.from='';openSale();}}
   else if(a==='kot')openKot({no:'HOLD',ts:h.hts,name:h.nm,mob:h.mob,addr:h.ad,dl:parseFloat(h.dl)||0,items:h.items,ot:h.ot,tbl:h.tbl});
-  else if(a==='del')armTap(b,'Tap again to cancel',function(){HELD=HELD.filter(function(x){return x.hid!==id;});heldSave();renderHeld();});
+  else if(a==='del')armTap(b,'Tap again to cancel',function(){if(h.kid){try{kCancel(h.kid);}catch(e){}}HELD=HELD.filter(function(x){return x.hid!==id;});heldSave();renderHeld();});
 }
 $('#heldlist').addEventListener('click',heldClick);
 $('#h-heldlist').addEventListener('click',heldClick);
@@ -5848,6 +5860,7 @@ $('#si-hold').addEventListener('click',function(){
 $('#si-det').addEventListener('click',function(){closeSale();go('bill');refreshView('bill');});
 $('#si-kot').addEventListener('click',function(){
   if(!S.items.length){say('Add items first');return;}
+  if(kotKitchen())return;
   openKot(snapshot(''));
 });
 $('#si-save').addEventListener('click',function(){
