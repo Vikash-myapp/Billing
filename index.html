@@ -1,7 +1,7 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <script>
 /* Self-update stub: BUILD is this file's version. A newer downloaded copy (Settings > App update) runs instead. */
-var BUILD=507,BDATE="29 Dec 2026";
+var BUILD=508,BDATE="29 Dec 2026";
 (function(){
   if(window.__ovr){try{localStorage.removeItem('hr12-ovr-boot');}catch(e){}return;}
   try{
@@ -3416,8 +3416,31 @@ function kmSend(txt,to){
 }
 document.addEventListener('click',function(e){if(e.target&&e.target.id==='h-kmsg')kmOpen();});
 function kBeep(){try{if(navigator.vibrate)navigator.vibrate([200,100,200]);}catch(e){}}
+/* Customer link ka naya order: loud alarm + popup (OK dabane tak bajta hai) */
+var CPQ=[],CPAC=null,CPTM=null;
+function coAlarmStop(){if(CPTM){clearInterval(CPTM);CPTM=null;}try{if(navigator.vibrate)navigator.vibrate(0);}catch(e){}}
+function coAlarmStart(){
+  coAlarmStop();var n=0;
+  function ring(){
+    try{if(navigator.vibrate)navigator.vibrate([400,150,400,150,400]);}catch(e){}
+    try{var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;if(!CPAC)CPAC=new AC();if(CPAC.state==='suspended')CPAC.resume();
+      var t=CPAC.currentTime,g=CPAC.createGain();g.gain.value=1;g.connect(CPAC.destination);
+      [880,1175,880,1175,880,1175].forEach(function(f,i){var o=CPAC.createOscillator();o.type='square';o.frequency.value=f;o.connect(g);o.start(t+i*.22);o.stop(t+i*.22+.18);});}catch(e){}
+    if(++n>=40)coAlarmStop();
+  }
+  ring();CPTM=setInterval(ring,1700);
+}
+function coPopNext(){
+  var c=CPQ.shift();if(!c){coAlarmStop();return;}
+  var its=coItems(c),tot=0;its.forEach(function(x){tot+=x.r*x.q;});
+  var d=document.createElement('div');d.id='cop-ov';d.style.cssText='position:fixed;inset:0;z-index:100001;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px';
+  d.innerHTML='<div style="background:var(--card,#fff);color:var(--text,#222);border-radius:18px;padding:18px;width:100%;max-width:380px;max-height:90vh;overflow:auto;box-shadow:0 10px 40px rgba(0,0,0,.45);border:3px solid var(--primary,#1B7F4B)"><div style="font-size:2.2rem;text-align:center">\uD83D\uDED2</div><div style="text-align:center;font-weight:800;font-size:1.25rem;margin:2px 0">Naya customer order!</div><div style="text-align:center;margin:4px 0 8px"><b>'+esc(c.nm||'')+'</b>'+(c.mob?' \u00B7 '+esc(c.mob):'')+'</div><div style="font-size:.95rem;line-height:1.5;padding:8px 10px;background:rgba(128,128,128,.12);border-radius:10px">'+its.map(function(x){return esc(x.q+' x '+x.n+(x.p?' ('+x.p+')':''));}).join('<br>')+'</div><div style="margin:8px 0;font-size:.92rem">'+(c.ot==='walk'?'\uD83C\uDFEA Walk-in (dhaba par)':'\uD83D\uDCCD '+esc(c.ad||''))+(c.nt?'<br>\uD83D\uDCDD '+esc(c.nt):'')+'<br>'+(c.pm==='upi'?'\uD83D\uDCF2 UPI':'\uD83D\uDCB5 Cash on delivery')+' \u00B7 <b>'+money(tot)+'</b></div><button type="button" class="btn primary" id="cop-ok" style="display:block;width:100%;padding:14px;font-weight:800">\u2705 Dekho / Confirm karo</button>'+(CPQ.length?'<div style="text-align:center;font-size:.82rem;margin-top:6px">Aur '+CPQ.length+' order baaki</div>':'')+'</div>';
+  document.body.appendChild(d);
+  d.querySelector('#cop-ok').onclick=function(){d.remove();if(CPQ.length){setTimeout(coPopNext,120);}else{coAlarmStop();try{var h=document.getElementById('h-cust');if(h&&h.scrollIntoView)h.scrollIntoView({behavior:'smooth',block:'start'});}catch(e){}}};
+}
+function coPop(list){try{list.forEach(function(c){CPQ.push(c);});if(document.getElementById('cop-ov'))return;coAlarmStart();coPopNext();}catch(e){}}
 if(window.claude&&window.claude.use)window.claude.use('db').then(function(db){
-  if(!db)return;kDb=db;kRef=db.doc('config/kitchen');kPublishDeps();try{cmRef=db.doc('config/cmenu');KMS='';coRef=db.doc('config/corders');coRef.onSnapshot(function(sn){var o=(sn&&sn.exists?(sn.data()||{}):{}).orders||{};var first=coSeen===null;if(first)coSeen={};var fresh=0;Object.keys(o).forEach(function(i){if(!coSeen[i]){coSeen[i]=1;if(!first&&o[i]&&o[i].st==='new')fresh++;}});KCO=o;if(fresh){try{say('\uD83D\uDED2 Naya customer order aaya');kBeep();}catch(e){}}COHS='';try{coHomeRender();}catch(e){}},function(){});}catch(e){}
+  if(!db)return;kDb=db;kRef=db.doc('config/kitchen');kPublishDeps();try{cmRef=db.doc('config/cmenu');KMS='';coRef=db.doc('config/corders');coRef.onSnapshot(function(sn){var o=(sn&&sn.exists?(sn.data()||{}):{}).orders||{};var first=coSeen===null;if(first)coSeen={};var fresh=0,fl=[];Object.keys(o).forEach(function(i){if(!coSeen[i]){coSeen[i]=1;if(!first&&o[i]&&o[i].st==='new'){fresh++;fl.push(o[i]);}}});KCO=o;if(fresh){try{say('\uD83D\uDED2 Naya customer order aaya');kBeep();coPop(fl);}catch(e){}}COHS='';try{coHomeRender();}catch(e){}},function(){});}catch(e){}
   try{kPtsRef=db.doc('config/kpts');kPtsRef.onSnapshot(function(sn){var d=sn&&sn.exists?(sn.data()||{}):{};KP={cfg:d.cfg||{},extra:d.extra||{},pending:d.pending||{},loaded:1};try{ptScan();ptBox();}catch(e){}},function(){});}catch(e){}
   try{db.doc('config/kusers').onSnapshot(function(sn){var us=sn&&sn.exists?(sn.data()||{}).users:null;if(!us)return;var nm=Object.keys(us).filter(function(n){return us[n]&&us[n].role==='staff';});KDEP={};Object.keys(us).forEach(function(n){var d=us[n]&&us[n].dep;if(Array.isArray(d))KDEP[n]=d.slice();});var ad=Object.keys(us).filter(function(n){return us[n]&&us[n].role==='admin';});if(JSON.stringify(ad)!==JSON.stringify(KAD)){KAD=ad;try{ptBox();}catch(e){}}if(JSON.stringify(nm)!==JSON.stringify(KST)){KST=nm;try{ptBox();wtFill();}catch(e){}try{kToFill();}catch(e){}}},function(){});}catch(e){}
   kRef.onSnapshot(function(sn){
