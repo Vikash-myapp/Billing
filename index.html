@@ -1,7 +1,7 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <script>
 /* Self-update stub: BUILD is this file's version. A newer downloaded copy (Settings > App update) runs instead. */
-var BUILD=512,BDATE="29 Dec 2026";
+var BUILD=513,BDATE="29 Dec 2026";
 (function(){
   if(window.__ovr){try{localStorage.removeItem('hr12-ovr-boot');}catch(e){}return;}
   try{
@@ -7738,7 +7738,7 @@ function cbStmtData(mk){
   var pm=0;try{(D.pays||[]).forEach(function(q){if(q.mode!=='disc'&&String(q.d).slice(0,7)===mk)pm+=q.amt||0;});}catch(e){}
   var rcv2=r2(rcv+pm),pt0=r2(pu.c+pu.o),st0=r2(sp.c+sp.o),etot=r2(et+pt0+st0),w=null,dcb=0,dinv=0;
   if(op&&cl&&op!==cl){dcb=r2(cbPart(cl,false)-cbPart(op,false));dinv=r2(cbPart(cl,true)-cbPart(op,true));w=r2(dcb+dinv+etot-rcv2);}
-  var tsale=r2(sale+(w||0));
+  var tsale=w!=null?r2(rcv2+w):r2(sale);
   return {rcv2:rcv2,etot:etot,w:w,dcb:dcb,dinv:dinv,tsale:tsale,pl:r2(tsale-etot),pu:pu,pn:pn,sp:sp,mk:mk,op:op,cl:cl,rows:rows,ot:op?cbTot(op):0,ct:cl?cbTot(cl):0,et:r2(et),by:by,top:top,ne:ex.length,sale:r2(sale),rcv:r2(rcv),nb:nb,firstOpen:!before.length&&!!op};
 }
 function cbStmtText(d){
@@ -7753,9 +7753,9 @@ function cbStmtText(d){
   L.push('Supplier bills: '+cbM(d.sp.bt)+' ('+d.sp.nb+' bills), baaki '+cbM(d.sp.bd));
   L.push('*Kul kharcha (expense + purchase + supplier):* '+cbM(d.etot));
   L.push('Supplier ka abhi tak baaki: '+cbM(d.sp.bd));
-  L.push('');L.push('*Total sale & P/L*');L.push('Bills ki sale: '+cbM(d.sale));
+  L.push('');L.push('*Total sale & P/L*');L.push('Bills ki sale: '+cbM(d.sale));L.push('Udhaar (bill bana, paisa baaki): '+cbM(r2(d.sale-d.rcv2)));L.push('Bills/ledger se paisa mila: '+cbM(d.rcv2));
   if(d.w!=null){L.push('Sale without entry (bacha hua paisa): '+cbM(d.w));}else L.push('Sale without entry: balance ki 2 entry chahiye');
-  L.push('*Total sale: '+cbM(d.tsale)+'*');L.push('Total expenses: '+cbM(d.etot));L.push('*'+(d.pl<0?'Loss ':'Profit +')+cbM(d.pl)+'*');
+  L.push('*Total sale (paisa aaya): '+cbM(d.tsale)+'*');L.push('Total expenses: '+cbM(d.etot));L.push('*'+(d.pl<0?'Loss ':'Profit +')+cbM(d.pl)+'*');
   if(d.op&&d.cl){L.push('');L.push('*Balance*');L.push('Shuru ('+cbD(d.op.d)+'): '+cbM(d.ot));L.push('Ab ('+cbD(d.cl.d)+'): '+cbM(d.ct));var df=r2(d.ct-d.ot);L.push('*'+(df<0?'Loss ':'Profit +')+cbM(df)+'*');
     d.rows.forEach(function(r){if(r.o||r.c)L.push('  '+r.n+': '+cbM(r.o)+' \u2192 '+cbM(r.c)+' ('+(r.df>=0?'+':'')+cbM(r.df)+')');});}
   else{L.push('');L.push('Is mahine ki balance entry nahi hai.');}
@@ -7777,7 +7777,7 @@ function cbStmt(){
     else h+='<p style="opacity:.75">Is mahine ki balance entry nahi hai.</p>';
     var pt=r2(d.pu.c+d.pu.o),st=r2(d.sp.c+d.sp.o);
     h+='<div style="font-weight:800;margin:12px 0 2px">Purchase / Supplier</div>'+card('Daily purchase ('+d.pn+')',cbM(pt),'#B3261E')+'<div style="display:flex;justify-content:space-between;font-size:.85rem;opacity:.8;padding:2px 0 2px 12px"><span>Cash / Online</span><span>'+cbM(d.pu.c)+' / '+cbM(d.pu.o)+'</span></div>'+card('Supplier ko diya',cbM(st),'#B3261E')+'<div style="display:flex;justify-content:space-between;font-size:.85rem;opacity:.8;padding:2px 0 2px 12px"><span>Cash / Online</span><span>'+cbM(d.sp.c)+' / '+cbM(d.sp.o)+'</span></div>'+card('Supplier bills ('+d.sp.nb+')',cbM(d.sp.bt))+card('Supplier ka abhi tak baaki',cbM(d.sp.bd),d.sp.bd>0?'#B3261E':'')+card('Kul kharcha (expense + purchase + supplier)',cbM(d.etot),'#B3261E')
-      +'<div style="font-weight:800;margin:12px 0 2px">Total sale &amp; P/L</div>'+card('Bills ki sale',cbM(d.sale))+(d.w!=null?card('Sale without entry (bacha paisa)',cbM(d.w),d.w<0?'#B3261E':''):'<div style="font-size:.85rem;opacity:.75;padding:4px 0">Sale without entry: is mahine ki 2 balance entry chahiye.</div>')+card('Total sale',cbM(d.tsale))+card('Total expenses',cbM(d.etot),'#B3261E')+'<div style="display:flex;justify-content:space-between;gap:8px;padding:10px;margin-top:4px;border-radius:10px;font-size:1.1rem;font-weight:800;background:'+(d.pl<0?'#FDECEA':'#E4F5EA')+';color:'+(d.pl<0?'#B3261E':'#17703A')+'"><span>'+(d.pl<0?'Loss':'Profit / Loss')+'</span><span>'+(d.pl>=0?'+':'')+cbM(d.pl)+'</span></div>';
+      +'<div style="font-weight:800;margin:12px 0 2px">Total sale &amp; P/L</div>'+card('Bills ki sale',cbM(d.sale))+card('Udhaar (paisa baaki)',cbM(r2(d.sale-d.rcv2)),'#B26A00')+card('Bills/ledger se paisa mila',cbM(d.rcv2))+(d.w!=null?card('Sale without entry (bacha paisa)',cbM(d.w),d.w<0?'#B3261E':''):'<div style="font-size:.85rem;opacity:.75;padding:4px 0">Sale without entry: is mahine ki 2 balance entry chahiye.</div>')+card('Total sale (paisa aaya)',cbM(d.tsale))+card('Total expenses',cbM(d.etot),'#B3261E')+'<div style="display:flex;justify-content:space-between;gap:8px;padding:10px;margin-top:4px;border-radius:10px;font-size:1.1rem;font-weight:800;background:'+(d.pl<0?'#FDECEA':'#E4F5EA')+';color:'+(d.pl<0?'#B3261E':'#17703A')+'"><span>'+(d.pl<0?'Loss':'Profit / Loss')+'</span><span>'+(d.pl>=0?'+':'')+cbM(d.pl)+'</span></div>';
     if(d.top.length){h+='<div style="font-weight:800;margin:12px 0 2px">Kharche ki list</div>';d.top.forEach(function(t){h+='<div style="display:flex;justify-content:space-between;gap:8px;font-size:.88rem;padding:2px 0"><span style="overflow-wrap:anywhere">'+esc(t[0])+'</span><span>'+cbM(t[1])+'</span></div>';});}
     o.querySelector('#cs2-b').innerHTML=h;}
   draw();
