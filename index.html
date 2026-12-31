@@ -1,7 +1,7 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <script>
 /* Self-update stub: BUILD is this file's version. A newer downloaded copy (Settings > App update) runs instead. */
-var BUILD=514,BDATE="29 Dec 2026";
+var BUILD=515,BDATE="29 Dec 2026";
 (function(){
   if(window.__ovr){try{localStorage.removeItem('hr12-ovr-boot');}catch(e){}return;}
   try{
@@ -7719,6 +7719,17 @@ function cbTabs(){
   return '<div class="seg" role="group" aria-label="Balance or Expense" style="display:flex;margin:0 0 12px"><button type="button" data-cbtab="bal" aria-pressed="'+(CBV.tab!=='exp')+'" style="flex:1">Balance</button><button type="button" data-cbtab="exp" aria-pressed="'+(CBV.tab==='exp')+'" style="flex:1">Expense</button></div><button type="button" class="btn" data-cbstmt="1" style="display:block;width:100%;margin:0 0 12px;font-weight:800">\uD83D\uDCC5 Monthly statement</button>';
 }
 /* Monthly statement: balance + sale + expense, mahine ke hisaab se */
+function cbStaffPaid(from,to){
+  var r={sal:0,adv:0,tot:0,rows:[]},m={};
+  try{ST.tx.forEach(function(t){if((t.type!=='sal'&&t.type!=='adv')||!(t.d>=from&&t.d<=to))return;var a=t.amt||0;var q=m[t.sid];if(!q){var sf=ST.list.filter(function(x){return x.id===t.sid;})[0];q=m[t.sid]={n:sf?sf.name:'Staff',sal:0,adv:0};r.rows.push(q);}
+    if(t.type==='sal'){q.sal+=a;r.sal+=a;}else{q.adv+=a;r.adv+=a;}});}catch(e){}
+  r.rows.forEach(function(q){q.sal=r2(q.sal);q.adv=r2(q.adv);});r.sal=r2(r.sal);r.adv=r2(r.adv);r.tot=r2(r.sal+r.adv);
+  r.rows.sort(function(a,b){return (b.sal+b.adv)-(a.sal+a.adv);});return r;
+}
+function cbStaffHtml(r,title){
+  if(!r||!r.tot)return '';
+  return '<div style="margin:0 0 10px;padding:10px;border:1px solid var(--line);border-radius:12px"><div style="display:flex;justify-content:space-between;gap:8px"><b>\uD83D\uDC65 '+title+'</b><b style="color:var(--bad)">'+cbM(r.tot)+'</b></div><div style="font-size:.85rem;color:var(--muted)">Salary '+cbM(r.sal)+' \u00B7 Advance '+cbM(r.adv)+'</div>'+r.rows.map(function(q){return '<div style="display:flex;justify-content:space-between;gap:8px;border-top:1px dashed var(--line);padding:3px 0;font-size:.92rem"><span>'+esc(q.n)+(q.adv?' <small style="color:var(--muted)">(adv '+cbM(q.adv)+')</small>':'')+'</span><b>'+cbM(r2(q.sal+q.adv))+'</b></div>';}).join('')+'</div>';
+}
 function cbStmtData(mk){
   var from=mk+'-01',to=mk+'-31',s=cbSorted(),acc=CB.acc;
   var before=s.filter(function(e){return e.d<from;}),inm=s.filter(function(e){return e.d>=from&&e.d<=to;});
@@ -7736,10 +7747,11 @@ function cbStmtData(mk){
   try{SP.sups.forEach(function(q){var c=spCalc(q.id);if(c.bal>0)sp.bd+=c.bal;});}catch(e){}sp.bd=r2(sp.bd);
   var top=Object.keys(wh).map(function(k){return [k,wh[k]];}).sort(function(a,b){return b[1]-a[1];}).slice(0,15);
   var pm=0;try{(D.pays||[]).forEach(function(q){if(q.mode!=='disc'&&String(q.d).slice(0,7)===mk)pm+=q.amt||0;});}catch(e){}
-  var rcv2=r2(rcv+pm),pt0=r2(pu.c+pu.o),st0=r2(sp.c+sp.o),etot=r2(et+pt0+st0),w=null,dcb=0,dinv=0;
+  var stf=cbStaffPaid(mk+'-01',mk+'-31');
+  var rcv2=r2(rcv+pm),pt0=r2(pu.c+pu.o),st0=r2(sp.c+sp.o),etot=r2(et+pt0+st0+stf.tot),w=null,dcb=0,dinv=0;
   if(op&&cl&&op!==cl){dcb=r2(cbPart(cl,false)-cbPart(op,false));dinv=r2(cbPart(cl,true)-cbPart(op,true));w=r2(dcb+dinv+etot-rcv2);}
   var tsale=w!=null?r2(rcv2+w):r2(sale);
-  return {rcv2:rcv2,etot:etot,w:w,dcb:dcb,dinv:dinv,tsale:tsale,pl:r2(tsale-etot),pu:pu,pn:pn,sp:sp,mk:mk,op:op,cl:cl,rows:rows,ot:op?cbTot(op):0,ct:cl?cbTot(cl):0,et:r2(et),by:by,top:top,ne:ex.length,sale:r2(sale),rcv:r2(rcv),nb:nb,firstOpen:!before.length&&!!op};
+  return {stf:stf,rcv2:rcv2,etot:etot,w:w,dcb:dcb,dinv:dinv,tsale:tsale,pl:r2(tsale-etot),pu:pu,pn:pn,sp:sp,mk:mk,op:op,cl:cl,rows:rows,ot:op?cbTot(op):0,ct:cl?cbTot(cl):0,et:r2(et),by:by,top:top,ne:ex.length,sale:r2(sale),rcv:r2(rcv),nb:nb,firstOpen:!before.length&&!!op};
 }
 function cbStmtText(d){
   var mn=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],p=d.mk.split('-'),L=[];
@@ -7751,7 +7763,8 @@ function cbStmtText(d){
   L.push('');L.push('*Daily purchase:* '+cbM(pt)+' ('+d.pn+' entries)');L.push('  Cash: '+cbM(d.pu.c)+' | Online: '+cbM(d.pu.o));
   L.push('*Supplier ko diya:* '+cbM(st));L.push('  Cash: '+cbM(d.sp.c)+' | Online: '+cbM(d.sp.o));
   L.push('Supplier bills: '+cbM(d.sp.bt)+' ('+d.sp.nb+' bills), baaki '+cbM(d.sp.bd));
-  L.push('*Kul kharcha (expense + purchase + supplier):* '+cbM(d.etot));
+  if(d.stf.tot){L.push('*Staff ko diya:* '+cbM(d.stf.tot)+' (salary '+cbM(d.stf.sal)+', advance '+cbM(d.stf.adv)+')');d.stf.rows.forEach(function(q){L.push('  '+q.n+': '+cbM(r2(q.sal+q.adv)));});}
+  L.push('*Kul kharcha (expense + purchase + supplier + staff):* '+cbM(d.etot));
   L.push('Supplier ka abhi tak baaki: '+cbM(d.sp.bd));
   L.push('');L.push('*Total sale & P/L*');L.push('Bills ki sale: '+cbM(d.sale));L.push('Udhaar (bill bana, paisa baaki): '+cbM(r2(d.sale-d.rcv2)));L.push('Bills/ledger se paisa mila: '+cbM(d.rcv2));
   if(d.w!=null){L.push('Sale without entry (bacha hua paisa): '+cbM(d.w));}else L.push('Sale without entry: balance ki 2 entry chahiye');
@@ -7776,7 +7789,7 @@ function cbStmt(){
       d.rows.forEach(function(r){if(r.o||r.c)h+='<div style="display:flex;justify-content:space-between;gap:6px;font-size:.85rem;padding:2px 0"><span>'+esc(r.n)+'</span><span>'+cbM(r.o)+' \u2192 '+cbM(r.c)+'</span></div>';});}
     else h+='<p style="opacity:.75">Is mahine ki balance entry nahi hai.</p>';
     var pt=r2(d.pu.c+d.pu.o),st=r2(d.sp.c+d.sp.o);
-    h+='<div style="font-weight:800;margin:12px 0 2px">Purchase / Supplier</div>'+card('Daily purchase ('+d.pn+')',cbM(pt),'#B3261E')+'<div style="display:flex;justify-content:space-between;font-size:.85rem;opacity:.8;padding:2px 0 2px 12px"><span>Cash / Online</span><span>'+cbM(d.pu.c)+' / '+cbM(d.pu.o)+'</span></div>'+card('Supplier ko diya',cbM(st),'#B3261E')+'<div style="display:flex;justify-content:space-between;font-size:.85rem;opacity:.8;padding:2px 0 2px 12px"><span>Cash / Online</span><span>'+cbM(d.sp.c)+' / '+cbM(d.sp.o)+'</span></div>'+card('Supplier bills ('+d.sp.nb+')',cbM(d.sp.bt))+card('Supplier ka abhi tak baaki',cbM(d.sp.bd),d.sp.bd>0?'#B3261E':'')+card('Kul kharcha (expense + purchase + supplier)',cbM(d.etot),'#B3261E')
+    h+='<div style="font-weight:800;margin:12px 0 2px">Purchase / Supplier</div>'+card('Daily purchase ('+d.pn+')',cbM(pt),'#B3261E')+'<div style="display:flex;justify-content:space-between;font-size:.85rem;opacity:.8;padding:2px 0 2px 12px"><span>Cash / Online</span><span>'+cbM(d.pu.c)+' / '+cbM(d.pu.o)+'</span></div>'+card('Supplier ko diya',cbM(st),'#B3261E')+'<div style="display:flex;justify-content:space-between;font-size:.85rem;opacity:.8;padding:2px 0 2px 12px"><span>Cash / Online</span><span>'+cbM(d.sp.c)+' / '+cbM(d.sp.o)+'</span></div>'+card('Supplier bills ('+d.sp.nb+')',cbM(d.sp.bt))+card('Supplier ka abhi tak baaki',cbM(d.sp.bd),d.sp.bd>0?'#B3261E':'')+(d.stf.tot?card('Staff ko diya (salary '+cbM(d.stf.sal)+' + adv '+cbM(d.stf.adv)+')',cbM(d.stf.tot),'#B3261E')+d.stf.rows.map(function(q){return '<div style="display:flex;justify-content:space-between;font-size:.85rem;opacity:.8;padding:2px 0 2px 12px"><span>'+esc(q.n)+'</span><span>'+cbM(r2(q.sal+q.adv))+'</span></div>';}).join(''):'')+card('Kul kharcha (expense + purchase + supplier + staff)',cbM(d.etot),'#B3261E')
       +'<div style="font-weight:800;margin:12px 0 2px">Total sale &amp; P/L</div>'+card('Bills ki sale',cbM(d.sale))+card('Udhaar (paisa baaki)',cbM(r2(d.sale-d.rcv2)),'#B26A00')+card('Bills/ledger se paisa mila',cbM(d.rcv2))+(d.w!=null?card('Sale without entry (bacha paisa)',cbM(d.w),d.w<0?'#B3261E':''):'<div style="font-size:.85rem;opacity:.75;padding:4px 0">Sale without entry: is mahine ki 2 balance entry chahiye.</div>')+card('Total sale (paisa aaya)',cbM(d.tsale))+card('Total expenses',cbM(d.etot),'#B3261E')+'<div style="display:flex;justify-content:space-between;gap:8px;padding:10px;margin-top:4px;border-radius:10px;font-size:1.1rem;font-weight:800;background:'+(d.pl<0?'#FDECEA':'#E4F5EA')+';color:'+(d.pl<0?'#B3261E':'#17703A')+'"><span>'+(d.pl<0?'Loss':'Profit / Loss')+'</span><span>'+(d.pl>=0?'+':'')+cbM(d.pl)+'</span></div>';
     if(d.top.length){h+='<div style="font-weight:800;margin:12px 0 2px">Kharche ki list</div>';d.top.forEach(function(t){h+='<div style="display:flex;justify-content:space-between;gap:8px;font-size:.88rem;padding:2px 0"><span style="overflow-wrap:anywhere">'+esc(t[0])+'</span><span>'+cbM(t[1])+'</span></div>';});}
     o.querySelector('#cs2-b').innerHTML=h;}
@@ -7814,6 +7827,7 @@ function renderCBExp(el){
   h+='<div style="display:flex;align-items:center;gap:8px;margin:0 0 8px;flex-wrap:wrap"><h2 class="hh" style="margin:0;flex:1">Expenses</h2><button type="button" class="btn small'+(rg?' primary':'')+'" data-cerange="1">\uD83D\uDCC6 Kai din</button>'+(rg?'':'<input type="date" id="ce-vd" value="'+esc(vd)+'" max="'+today+'" style="max-width:11rem" aria-label="Show expenses of date">')+'</div>';
   if(rg){h+='<div style="display:flex;gap:8px;margin:0 0 6px"><label style="flex:1;margin:0;font-size:.85rem">Se<input type="date" id="ce-vd" value="'+esc(vd)+'" max="'+today+'"></label><label style="flex:1;margin:0;font-size:.85rem">Tak<input type="date" id="ce-vd2" value="'+esc(vd2)+'" max="'+today+'"></label></div><div style="display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px">'+[['today','Aaj'],['yest','Kal'],['7','7 din'],['mon','Is mahine'],['pmon','Pichhla mahina']].map(function(c){return '<button type="button" class="btn small" data-cerq="'+c[0]+'">'+c[1]+'</button>';}).join('')+'</div>';}
   h+='<div class="hcard due" style="display:block;margin:0 0 10px"><small>'+(rg?'Spent '+cbD(vd)+' se '+cbD(vd2)+' tak ('+list.length+' entries)':'Spent on '+cbD(vd))+'</small><b style="font-size:1.5rem;display:block">'+cbM(tot)+'</b>'+Object.keys(by).map(function(k){return '<div style="display:flex;justify-content:space-between;border-top:1px dashed var(--line);padding:4px 0"><span>'+esc(cbModeName(k))+'</span><b>'+cbM(by[k])+'</b></div>';}).join('')+(rg?'':'<small style="display:block;margin-top:6px">This month ('+mk.slice(5)+'/'+mk.slice(0,4)+'): <b>'+cbM(mt)+'</b></small>')+'</div>';
+  h+=cbStaffHtml(cbStaffPaid(rg?vd:vd,rg?vd2:vd),'Staff ko diya (salary + advance)');
   if(rg&&list.length){var tw=Object.keys(wh).map(function(k){return [k,wh[k]];}).sort(function(a,b){return b[1]-a[1];}).slice(0,15);h+='<div style="margin:0 0 10px"><b>Naam ke hisaab se</b>'+tw.map(function(t){return '<div style="display:flex;justify-content:space-between;gap:8px;border-top:1px dashed var(--line);padding:3px 0;font-size:.92rem"><span style="overflow-wrap:anywhere">'+esc(t[0])+'</span><b>'+cbM(t[1])+'</b></div>';}).join('')+'</div>';}
   if(!list.length)h+='<p class="empty">'+(rg?'In dino me koi expense nahi.':'No expenses on this date.')+'</p>';
   else{h+='<ul class="plain" style="display:grid;gap:8px">';list.forEach(function(x){
