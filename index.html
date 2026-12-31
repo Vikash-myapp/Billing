@@ -1,7 +1,7 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <script>
 /* Self-update stub: BUILD is this file's version. A newer downloaded copy (Settings > App update) runs instead. */
-var BUILD=516,BDATE="29 Dec 2026";
+var BUILD=519,BDATE="1 Jan 2027";
 (function(){
   if(window.__ovr){try{localStorage.removeItem('hr12-ovr-boot');}catch(e){}return;}
   try{
@@ -1944,6 +1944,23 @@ async function fontsReady(){
   }catch(e){}
 }
 function F(w,s,disp){return w+' '+s+'px '+(disp?'"Baloo 2",':'Hind,')+'"Noto Sans Devanagari",system-ui,sans-serif';}
+async function drawThankCard(r,line){
+  await fontsReady();
+  var W=480,SC=2,c=document.createElement('canvas');c.width=W*SC;c.height=1000*SC;var g=c.getContext('2d');g.scale(SC,SC);
+  g.fillStyle='#fff';g.fillRect(0,0,W,1000);
+  g.fillStyle='#1B7F4B';g.fillRect(0,0,W,96);g.fillStyle='#fff';g.textAlign='center';
+  var nm=String(SHOP_NAME||''),fs=28;g.font=F(800,fs,1);while(g.measureText(nm).width>W-40&&fs>16){fs-=2;g.font=F(800,fs,1);}
+  g.fillText(nm,W/2,44);g.font=F(600,16);g.fillText('Mob: '+SHOP_MOB,W/2,74);
+  var y=150;g.fillStyle='#17703A';g.font=F(800,26,1);g.fillText('\u2705 Order #'+r.no+' complete hua',W/2,y);y+=40;
+  g.fillStyle='#12222C';g.font=F(700,20);g.fillText('Dhanyavaad '+(r.name||'ji')+'! \uD83D\uDE4F',W/2,y);y+=34;
+  (line||[]).forEach(function(t){g.font=F(700,17);g.fillStyle='#B3261E';g.fillText(t,W/2,y);y+=28;});
+  g.fillStyle='#4F646E';g.font=F(600,17);g.fillText('Phir padharein!',W/2,y);y+=34;
+  var h=document.createElement('div');makeQr(h,COLINK,360);var qc=h.querySelector('canvas'),qi=h.querySelector('img'),src=qc&&qc.width?qc:qi;
+  if(src){g.fillStyle='#000';g.font=F(800,20);g.fillText('Dobara order karne ke liye scan karein',W/2,y+10);y+=26;
+    g.strokeStyle='#1B7F4B';g.lineWidth=5;g.strokeRect(W/2-136,y,272,272);g.drawImage(src,W/2-128,y+8,256,256);y+=272+34;
+    g.fillStyle='#1B7F4B';g.font=F(700,14);g.fillText(COLINK.replace('https://',''),W/2,y);y+=30;}
+  var o=document.createElement('canvas');o.width=W*SC;o.height=Math.ceil((y+10)*SC);o.getContext('2d').drawImage(c,0,0);return o;
+}
 async function drawReceipt(rec,pm){
   await fontsReady();
   var SC=2,W=pm?320:420,M=pm?12:20,c=document.createElement('canvas'),prev=rec.prev||0,bal=r2(prev+rec.pay-rec.rcv);
@@ -2694,7 +2711,7 @@ function bSheet(id){
   }
   function sendView(txt,fn){
     var r=fresh();
-    d.innerHTML='<div style="background:var(--card,#fff);color:var(--text,#222);border-radius:18px 18px 0 0;padding:16px;width:100%;max-width:480px"><b>'+esc(txt)+'</b><div style="margin-top:12px">'+(has?(fn?'<button type="button" class="btn primary" style="'+BS+'" data-b="go">Send customer</button>':'<a class="btn primary" style="'+BS+'" data-b="go2" target="_blank" rel="noopener" href="'+chatHref(mob,thankText(r)).replace(/"/g,'&quot;')+'">Send customer (Thank you)</a>'):'')+'<button type="button" class="btn" style="'+BS+'" data-b="x">Close</button></div></div>';
+    d.innerHTML='<div style="background:var(--card,#fff);color:var(--text,#222);border-radius:18px 18px 0 0;padding:16px;width:100%;max-width:480px"><b>'+esc(txt)+'</b><div style="margin-top:12px">'+(has?(fn?'<button type="button" class="btn primary" style="'+BS+'" data-b="go">Send customer</button>':(coBillOn()&&typeof QRCode!=='undefined'?'<button type="button" class="btn primary" style="'+BS+'" data-b="thx">Send customer (Thank you + QR)</button>':'<a class="btn primary" style="'+BS+'" data-b="go2" target="_blank" rel="noopener" href="'+chatHref(mob,thankText(r)).replace(/"/g,'&quot;')+'">Send customer (Thank you)</a>')):'')+'<button type="button" class="btn" style="'+BS+'" data-b="x">Close</button></div></div>';
     d._go=fn;
   }
   function thankText(r){var due=billDue(r);return '*'+SHOP_NAME+'*\nDhanyavaad '+(r.name||'ji')+'! Aapka order #'+r.no+' complete hua. 🙏'+(due>0?'\nBaaki (credit): '+money(due):'')+(oldDue(r)>0?'\nPurana baaki: '+money(oldDue(r))+'\n*Total baaki: '+money(Math.max(due,0)+oldDue(r))+'*':'')+'\nPhir padharein! '+SHOP_MOB;}
@@ -2733,6 +2750,7 @@ function bSheet(id){
       renderData();renderAll();say('Discount '+money(dv)+' laga diya');doneView();
     }
     else if(k==='cr'){var nc=JSON.parse(JSON.stringify(r));nc.hid=true;nc.cr=1;put('bills',nc);renderData();renderAll();say('Credit me gaya — balance customer ke account me');sendView('Credit me daal diya (baaki '+money(Math.max(billDue(r),0))+'). Thank you message bhejein?',null);}
+    else if(k==='thx'){d.remove();LASTBILL=r;READYTXT=thankText(r);var ln=[],du=billDue(r),od2=oldDue(r);if(du>0)ln.push('Baaki (credit): '+money(du));if(od2>0)ln.push('Total baaki: '+money(Math.max(du,0)+od2));shareImage(function(){return drawThankCard(r,ln);},'Order-complete-'+r.no+'.jpg',r.name,mob,'Order ready');}
     else if(k==='go'){var f=d._go;if(f)f();}
     else if(k==='rev'){d.remove();openBill(r);}
     else if(k==='edt'){d.remove();editBill(r.id);}
@@ -3067,10 +3085,38 @@ document.addEventListener('click',function(e){var t=e.target;if(t&&(t.id==='co-b
   var txt='*'+SHOP_NAME+'* par ghar baithe order karo:\n'+l;window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank');});
 
 /* Home: customer ko order link seedha WhatsApp par bhejo */
+/* Customer scan kare to order wala page khul jaye: QR poster */
+function coQrPoster(){
+  try{
+    var box=document.createElement('div');box.style.cssText='position:fixed;left:-9999px;top:0';document.body.appendChild(box);
+    makeQr(box,COLINK,512);
+    var qc=box.querySelector('canvas'),qi=box.querySelector('img');
+    var W=720,H=1040,cv=document.createElement('canvas');cv.width=W;cv.height=H;var g=cv.getContext('2d');
+    g.fillStyle='#fff';g.fillRect(0,0,W,H);
+    g.fillStyle='#1B7F4B';g.fillRect(0,0,W,210);
+    g.fillStyle='#fff';g.textAlign='center';g.font='800 46px sans-serif';
+    var nm=String(SHOP_NAME||'Dhaba'),fs=46;while(g.measureText(nm).width>W-60&&fs>24){fs-=2;g.font='800 '+fs+'px sans-serif';}
+    g.fillText(nm,W/2,100);g.font='600 30px sans-serif';g.fillText('Ghar baithe garam khana order karo',W/2,160);
+    var src=qc&&qc.width?qc:qi;if(!src){box.remove();return null;}
+    g.fillStyle='#fff';g.strokeStyle='#1B7F4B';g.lineWidth=8;g.strokeRect(82,262,556,556);
+    g.drawImage(src,104,284,512,512);
+    g.fillStyle='#222';g.font='800 40px sans-serif';g.fillText('\uD83D\uDCF1 Scan karo, order karo',W/2,890);
+    g.fillStyle='#555';g.font='500 28px sans-serif';g.fillText('Mobile camera ya Google Lens se scan karo',W/2,940);
+    var mb=String(SHOP_MOB||'');g.fillStyle='#1B7F4B';g.font='700 30px sans-serif';g.fillText('Mob: '+mb,W/2,1000);
+    box.remove();
+    return new Promise(function(res){cv.toBlob(function(b){res(b);},'image/jpeg',0.92);});
+  }catch(e){return null;}
+}
+async function coQrShow(){
+  if(typeof QRCode==='undefined'){say('QR banane ke liye internet chahiye. Net on karke dobara dabao.');return;}
+  var pr=coQrPoster();if(!pr){say('QR nahi ban paya.');return;}
+  var b=await pr;if(!b){say('QR nahi ban paya.');return;}
+  imgSheet(b,'order-qr.jpg','Scan karke order karo: '+COLINK);
+}
 function coSendLink(){
   var old=document.getElementById('cosend');if(old)old.remove();
   var o=document.createElement('div');o.id='cosend';o.style.cssText='position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto';
-  o.innerHTML='<div style="background:var(--surface,#fff);color:var(--ink,#222);border-radius:16px;padding:16px;width:100%;max-width:400px;box-shadow:0 10px 40px rgba(0,0,0,.4)"><div style="font-weight:800;font-size:1.1rem;margin-bottom:4px">\uD83D\uDED2 Customer ko order link bhejo</div><div style="font-size:.85rem;opacity:.75;margin-bottom:10px">Customer link par click karke apne number se login karega aur order dega.</div><input id="cs-q" type="search" placeholder="Naam ya mobile se dhundo" autocomplete="off" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid var(--line,#ccc);border-radius:10px;font:inherit"><div id="cs-l" style="max-height:170px;overflow:auto;margin:6px 0"></div><input id="cs-m" type="tel" inputmode="numeric" maxlength="10" placeholder="Mobile number (10 digit)" autocomplete="off" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid var(--line,#ccc);border-radius:10px;font:inherit;margin-bottom:10px"><button type="button" class="btn primary" id="cs-go" style="display:block;width:100%;padding:12px;font-weight:700;margin-bottom:8px">\u2705 WhatsApp par bhejo</button><div style="display:flex;gap:8px"><button type="button" class="btn" id="cs-cp" style="flex:1;padding:10px">\uD83D\uDCCB Link copy</button><button type="button" class="btn" id="cs-x" style="flex:1;padding:10px">Band karo</button></div><div id="cs-msg" style="margin-top:8px;font-size:.85rem;font-weight:600"></div></div>';
+  o.innerHTML='<div style="background:var(--surface,#fff);color:var(--ink,#222);border-radius:16px;padding:16px;width:100%;max-width:400px;box-shadow:0 10px 40px rgba(0,0,0,.4)"><div style="font-weight:800;font-size:1.1rem;margin-bottom:4px">\uD83D\uDED2 Customer ko order link bhejo</div><div style="font-size:.85rem;opacity:.75;margin-bottom:10px">Customer link par click karke apne number se login karega aur order dega.</div><input id="cs-q" type="search" placeholder="Naam ya mobile se dhundo" autocomplete="off" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid var(--line,#ccc);border-radius:10px;font:inherit"><div id="cs-l" style="max-height:170px;overflow:auto;margin:6px 0"></div><input id="cs-m" type="tel" inputmode="numeric" maxlength="10" placeholder="Mobile number (10 digit)" autocomplete="off" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid var(--line,#ccc);border-radius:10px;font:inherit;margin-bottom:10px"><button type="button" class="btn primary" id="cs-go" style="display:block;width:100%;padding:12px;font-weight:700;margin-bottom:8px">\u2705 WhatsApp par bhejo</button><button type="button" class="btn" id="cs-qr" style="display:block;width:100%;padding:12px;font-weight:800;margin-bottom:8px">\uD83D\uDCF1 QR code (customer scan kare)</button><div style="display:flex;gap:8px"><button type="button" class="btn" id="cs-cp" style="flex:1;padding:10px">\uD83D\uDCCB Link copy</button><button type="button" class="btn" id="cs-x" style="flex:1;padding:10px">Band karo</button></div><div id="cs-msg" style="margin-top:8px;font-size:.85rem;font-weight:600"></div></div>';
   document.body.appendChild(o);
   var q=o.querySelector('#cs-q'),l=o.querySelector('#cs-l'),mi=o.querySelector('#cs-m'),msg=o.querySelector('#cs-msg'),pick='';
   function txt(){var n=pick?pick+' ji, ':'';return n+'*'+SHOP_NAME+'* par ghar baithe garam khana order karo \uD83C\uDF5B\nYahan click karo:\n'+COLINK;}
@@ -3080,6 +3126,7 @@ function coSendLink(){
   l.addEventListener('click',function(e){var b=e.target.closest('[data-m]');if(!b)return;mi.value=String(b.getAttribute('data-m')).replace(/\D/g,'').slice(-10);pick=b.getAttribute('data-n')||'';q.value=pick;l.innerHTML='';});
   mi.addEventListener('input',function(){var m=mi.value.replace(/\D/g,'').slice(0,10);if(m!==mi.value)mi.value=m;if(!pick||m.length<10)return;});
   o.querySelector('#cs-go').onclick=function(){var m=mi.value.replace(/\D/g,'');if(m.length!==10){msg.style.color='#c0392b';msg.textContent='10 digit mobile number daalo (ya naam se dhundo).';return;}window.open(chatHref(m,txt()),'_blank');msg.style.color='#1a7f37';msg.textContent='WhatsApp khul gaya \u2014 Send dabao.';};
+  o.querySelector('#cs-qr').onclick=function(){coQrShow();};
   o.querySelector('#cs-cp').onclick=function(){copyText(txt(),'Link copy ho gaya');msg.style.color='#1a7f37';msg.textContent='Copy ho gaya.';};
   o.querySelector('#cs-x').onclick=function(){o.remove();};
   setTimeout(function(){q.focus();},100);
