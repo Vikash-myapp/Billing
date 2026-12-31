@@ -1,7 +1,7 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <script>
 /* Self-update stub: BUILD is this file's version. A newer downloaded copy (Settings > App update) runs instead. */
-var BUILD=508,BDATE="29 Dec 2026";
+var BUILD=510,BDATE="29 Dec 2026";
 (function(){
   if(window.__ovr){try{localStorage.removeItem('hr12-ovr-boot');}catch(e){}return;}
   try{
@@ -2982,7 +2982,7 @@ function kPd(b){var d=0;try{d=billDue(b);}catch(e){}var pay=b.pay||0;return d<=0
 function kPayScan(){if(!KC.on||!kRef)return;(D.bills||[]).forEach(function(b){var o=KO[b.id];if(!o||!o.sig||o.st==='done'||o.st==='cancelled'||b.canc)return;var x=kPd(b);if(o.pd!==x.pd||o.pdue!==x.pdue)kPush({id:b.id,pd:x.pd,pdue:x.pdue});});}
 setInterval(function(){try{kPayScan();}catch(e){}},4000);
 /* delivery boy appointed/changed later (Round) -> Kitchen gets the right name, number, text and bill image */
-function kDvScan(){if(!KC.on||!kRef)return;(D.bills||[]).forEach(function(b){var o=KO[b.id];if(!o||!o.sig||o.st==='done'||o.st==='cancelled'||b.canc||o.ot!=='delivery')return;var d=kDv(b);if((o.dvn||'')!==d.n||(o.dvm||'')!==d.m){kPush({id:b.id,dvn:d.n,dvm:d.m,dvt:kDvText(b)});}if((o.ibq||0)>(o.ib||0)&&KBI[b.id]!=='...')KBI[b.id]='';kBillPub(b);});}
+function kDvScan(){if(!KC.on||!kRef)return;(D.bills||[]).forEach(function(b){var o=KO[b.id];if(!o||!o.sig||o.st==='done'||o.st==='cancelled'||b.canc||o.ot!=='delivery')return;var d=kDv(b);var dtx=kDvText(b),pp=kPd(b);if((o.dvn||'')!==d.n||(o.dvm||'')!==d.m||(dtx&&(o.dvt||'')!==dtx)||(o.tot||0)!==(b.pay||0)||o.pd!==pp.pd){kPush({id:b.id,dvn:d.n,dvm:d.m,dvt:dtx,tot:b.pay||0,pd:pp.pd,pdue:pp.pdue});}if((o.ibq||0)>(o.ib||0)&&KBI[b.id]!=='...')KBI[b.id]='';kBillPub(b);});}
 setInterval(function(){try{kDvScan();}catch(e){}},5000);
 
 var KMS='',cmRef=null,coRef=null,KCO={},coSeen=null;
@@ -7716,7 +7716,54 @@ function cbDiffHtml(df,big){
   return '<b style="color:'+(df<0?'var(--bad)':'#17703A')+(big?';font-size:1.05rem':'')+'">'+(df<0?'Loss '+cbM(df):'Profit +'+cbM(df))+'</b>';
 }
 function cbTabs(){
-  return '<div class="seg" role="group" aria-label="Balance or Expense" style="display:flex;margin:0 0 12px"><button type="button" data-cbtab="bal" aria-pressed="'+(CBV.tab!=='exp')+'" style="flex:1">Balance</button><button type="button" data-cbtab="exp" aria-pressed="'+(CBV.tab==='exp')+'" style="flex:1">Expense</button></div>';
+  return '<div class="seg" role="group" aria-label="Balance or Expense" style="display:flex;margin:0 0 12px"><button type="button" data-cbtab="bal" aria-pressed="'+(CBV.tab!=='exp')+'" style="flex:1">Balance</button><button type="button" data-cbtab="exp" aria-pressed="'+(CBV.tab==='exp')+'" style="flex:1">Expense</button></div><button type="button" class="btn" data-cbstmt="1" style="display:block;width:100%;margin:0 0 12px;font-weight:800">\uD83D\uDCC5 Monthly statement</button>';
+}
+/* Monthly statement: balance + sale + expense, mahine ke hisaab se */
+function cbStmtData(mk){
+  var from=mk+'-01',to=mk+'-31',s=cbSorted(),acc=CB.acc;
+  var before=s.filter(function(e){return e.d<from;}),inm=s.filter(function(e){return e.d>=from&&e.d<=to;});
+  var op=before.length?before[before.length-1]:(inm.length?inm[0]:null),cl=inm.length?inm[inm.length-1]:(before.length?before[before.length-1]:null);
+  var rows=acc.map(function(a){var o=op?cbNum(op.v&&op.v[a.id]):0,c=cl?cbNum(cl.v&&cl.v[a.id]):0;return {n:a.n,fixed:!!a.fixed,o:o,c:c,df:r2(c-o)};});
+  var ex=(CB.exp||[]).filter(function(x){return String(x.d).slice(0,7)===mk;}),et=0,by={},wh={};
+  var an={};acc.forEach(function(a){an[a.id]=a.n;});
+  ex.forEach(function(x){var a=cbNum(x.amt);et+=a;var m=an[x.mode]||x.mode||'Other';by[m]=r2((by[m]||0)+a);var w=String(x.what||'Expense').trim()||'Expense';wh[w]=r2((wh[w]||0)+a);});
+  var sale=0,rcv=0,nb=0;(D.bills||[]).forEach(function(b){if(b.canc||b.d==='opening'||String(b.d).slice(0,7)!==mk)return;sale+=b.pay||0;rcv+=b.rcv||0;nb++;});
+  var top=Object.keys(wh).map(function(k){return [k,wh[k]];}).sort(function(a,b){return b[1]-a[1];}).slice(0,15);
+  return {mk:mk,op:op,cl:cl,rows:rows,ot:op?cbTot(op):0,ct:cl?cbTot(cl):0,et:r2(et),by:by,top:top,ne:ex.length,sale:r2(sale),rcv:r2(rcv),nb:nb,firstOpen:!before.length&&!!op};
+}
+function cbStmtText(d){
+  var mn=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],p=d.mk.split('-'),L=[];
+  L.push('*'+SHOP_NAME+'*');L.push('\uD83D\uDCC5 Monthly statement: '+mn[+p[1]-1]+' '+p[0]);L.push('');
+  L.push('*Sale:* '+cbM(d.sale)+' ('+d.nb+' bills)');L.push('Paisa mila (bills se): '+cbM(d.rcv));L.push('*Kharcha (expense):* '+cbM(d.et)+' ('+d.ne+' entries)');
+  Object.keys(d.by).forEach(function(k){L.push('  - '+k+': '+cbM(d.by[k]));});
+  if(d.top.length){L.push('');L.push('Kharche ki list:');d.top.forEach(function(t){L.push('  '+t[0]+': '+cbM(t[1]));});}
+  if(d.op&&d.cl){L.push('');L.push('*Balance*');L.push('Shuru ('+cbD(d.op.d)+'): '+cbM(d.ot));L.push('Ab ('+cbD(d.cl.d)+'): '+cbM(d.ct));var df=r2(d.ct-d.ot);L.push('*'+(df<0?'Loss ':'Profit +')+cbM(df)+'*');
+    d.rows.forEach(function(r){if(r.o||r.c)L.push('  '+r.n+': '+cbM(r.o)+' \u2192 '+cbM(r.c)+' ('+(r.df>=0?'+':'')+cbM(r.df)+')');});}
+  else{L.push('');L.push('Is mahine ki balance entry nahi hai.');}
+  return L.join('\n');
+}
+function cbStmt(){
+  var old=document.getElementById('cbstmt');if(old)old.remove();
+  var o=document.createElement('div');o.id='cbstmt';o.style.cssText='position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:12px';
+  var nowk=dateKey().slice(0,7);
+  o.innerHTML='<div style="background:var(--surface,#fff);color:var(--ink,#222);border-radius:16px;padding:14px;width:100%;max-width:420px;max-height:92vh;overflow:auto;box-shadow:0 10px 40px rgba(0,0,0,.4)"><div style="font-weight:800;font-size:1.1rem;margin-bottom:8px">\uD83D\uDCC5 Monthly statement</div><input type="month" id="cs2-m" value="'+nowk+'" max="'+nowk+'" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid var(--line,#ccc);border-radius:10px;font:inherit;margin-bottom:10px"><div id="cs2-b"></div><div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button type="button" class="btn primary" id="cs2-wa" style="flex:1">WhatsApp</button><button type="button" class="btn" id="cs2-cp" style="flex:1">Copy</button><button type="button" class="btn" id="cs2-x" style="flex:1">Band karo</button></div></div>';
+  document.body.appendChild(o);
+  var cur=null;
+  function draw(){var mk=o.querySelector('#cs2-m').value||nowk;cur=cbStmtData(mk);var d=cur,h='';
+    var card=function(t,v,c){return '<div style="display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-top:1px dashed var(--line,#ccc)"><span>'+t+'</span><b'+(c?' style="color:'+c+'"':'')+'>'+v+'</b></div>';};
+    h+=card('Sale ('+d.nb+' bills)',cbM(d.sale))+card('Bills se paisa mila',cbM(d.rcv))+card('Kharcha ('+d.ne+' entries)',cbM(d.et),'#B3261E');
+    Object.keys(d.by).forEach(function(k){h+='<div style="display:flex;justify-content:space-between;font-size:.85rem;opacity:.8;padding:2px 0 2px 12px"><span>'+esc(k)+'</span><span>'+cbM(d.by[k])+'</span></div>';});
+    if(d.op&&d.cl){var df=r2(d.ct-d.ot);h+='<div style="font-weight:800;margin:12px 0 2px">Balance</div>'+card('Shuru ('+cbD(d.op.d)+')',cbM(d.ot))+card('Ab ('+cbD(d.cl.d)+')',cbM(d.ct))+card(df<0?'Loss':'Profit',(df>=0?'+':'')+cbM(df),df<0?'#B3261E':'#17703A');
+      d.rows.forEach(function(r){if(r.o||r.c)h+='<div style="display:flex;justify-content:space-between;gap:6px;font-size:.85rem;padding:2px 0"><span>'+esc(r.n)+'</span><span>'+cbM(r.o)+' \u2192 '+cbM(r.c)+'</span></div>';});}
+    else h+='<p style="opacity:.75">Is mahine ki balance entry nahi hai.</p>';
+    if(d.top.length){h+='<div style="font-weight:800;margin:12px 0 2px">Kharche ki list</div>';d.top.forEach(function(t){h+='<div style="display:flex;justify-content:space-between;gap:8px;font-size:.88rem;padding:2px 0"><span style="overflow-wrap:anywhere">'+esc(t[0])+'</span><span>'+cbM(t[1])+'</span></div>';});}
+    o.querySelector('#cs2-b').innerHTML=h;}
+  draw();
+  o.querySelector('#cs2-m').addEventListener('input',draw);
+  o.querySelector('#cs2-wa').onclick=function(){window.open('https://wa.me/?text='+encodeURIComponent(cbStmtText(cur)),'_blank');};
+  o.querySelector('#cs2-cp').onclick=function(){copyText(cbStmtText(cur),'Statement copy ho gaya');};
+  o.querySelector('#cs2-x').onclick=function(){o.remove();};
+  o.addEventListener('click',function(e){if(e.target===o)o.remove();});
 }
 function cbPend(){var m={},n=0;(CB.exp||[]).forEach(function(x){if(!x.adj&&x.mode){m[x.mode]=r2((m[x.mode]||0)+cbNum(x.amt));n++;}});m._n=n;return m;}
 function cbExpModes(){return CB.acc.filter(function(a){return !a.fixed;});}
@@ -7814,6 +7861,7 @@ function cbForm(){return cbFinal();}
   b.addEventListener('input',function(e){if(e.target.hasAttribute('data-cbi'))cbPrev();});
   b.addEventListener('change',function(e){if(e.target.id==='ce-vd'){CBV.evd=e.target.value||dateKey();CBV.eedit='';CBV.edraft=null;renderCB();}});
   b.addEventListener('click',function(e){
+    if(e.target.closest('[data-cbstmt]')){cbStmt();return;}
     var tb=e.target.closest('button[data-cbtab]');
     if(tb){CBV.tab=tb.getAttribute('data-cbtab');renderCB();return;}
     var mb=e.target.closest('button[data-cem]');
