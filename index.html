@@ -1,7 +1,7 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <script>
 /* Self-update stub: BUILD is this file's version. A newer downloaded copy (Settings > App update) runs instead. */
-var BUILD=510,BDATE="29 Dec 2026";
+var BUILD=511,BDATE="29 Dec 2026";
 (function(){
   if(window.__ovr){try{localStorage.removeItem('hr12-ovr-boot');}catch(e){}return;}
   try{
@@ -7728,8 +7728,13 @@ function cbStmtData(mk){
   var an={};acc.forEach(function(a){an[a.id]=a.n;});
   ex.forEach(function(x){var a=cbNum(x.amt);et+=a;var m=an[x.mode]||x.mode||'Other';by[m]=r2((by[m]||0)+a);var w=String(x.what||'Expense').trim()||'Expense';wh[w]=r2((wh[w]||0)+a);});
   var sale=0,rcv=0,nb=0;(D.bills||[]).forEach(function(b){if(b.canc||b.d==='opening'||String(b.d).slice(0,7)!==mk)return;sale+=b.pay||0;rcv+=b.rcv||0;nb++;});
+  var pu={c:0,o:0},sp={c:0,o:0,bt:0,bd:0,nb:0},pn=0;
+  try{pu=puSplit(null,mk);(D.buys||[]).forEach(function(x){if(String(x.d).slice(0,7)===mk)pn++;});}catch(e){}
+  try{SP.tx.forEach(function(t){if(t.type==='pay'&&String(t.d).slice(0,7)===mk){if(t.mode==='online')sp.o+=t.amt;else sp.c+=t.amt;}});
+    SP.sups.forEach(function(q){spBills(q.id).forEach(function(b){if(String(b.d).slice(0,7)===mk){sp.nb++;sp.bt+=b.total||0;if(b.bal>0)sp.bd+=b.bal;}});});}catch(e){}
+  sp.c=r2(sp.c);sp.o=r2(sp.o);sp.bt=r2(sp.bt);sp.bd=r2(sp.bd);
   var top=Object.keys(wh).map(function(k){return [k,wh[k]];}).sort(function(a,b){return b[1]-a[1];}).slice(0,15);
-  return {mk:mk,op:op,cl:cl,rows:rows,ot:op?cbTot(op):0,ct:cl?cbTot(cl):0,et:r2(et),by:by,top:top,ne:ex.length,sale:r2(sale),rcv:r2(rcv),nb:nb,firstOpen:!before.length&&!!op};
+  return {pu:pu,pn:pn,sp:sp,mk:mk,op:op,cl:cl,rows:rows,ot:op?cbTot(op):0,ct:cl?cbTot(cl):0,et:r2(et),by:by,top:top,ne:ex.length,sale:r2(sale),rcv:r2(rcv),nb:nb,firstOpen:!before.length&&!!op};
 }
 function cbStmtText(d){
   var mn=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],p=d.mk.split('-'),L=[];
@@ -7737,6 +7742,11 @@ function cbStmtText(d){
   L.push('*Sale:* '+cbM(d.sale)+' ('+d.nb+' bills)');L.push('Paisa mila (bills se): '+cbM(d.rcv));L.push('*Kharcha (expense):* '+cbM(d.et)+' ('+d.ne+' entries)');
   Object.keys(d.by).forEach(function(k){L.push('  - '+k+': '+cbM(d.by[k]));});
   if(d.top.length){L.push('');L.push('Kharche ki list:');d.top.forEach(function(t){L.push('  '+t[0]+': '+cbM(t[1]));});}
+  var pt=r2(d.pu.c+d.pu.o),st=r2(d.sp.c+d.sp.o);
+  L.push('');L.push('*Daily purchase:* '+cbM(pt)+' ('+d.pn+' entries)');L.push('  Cash: '+cbM(d.pu.c)+' | Online: '+cbM(d.pu.o));
+  L.push('*Supplier ko diya:* '+cbM(st));L.push('  Cash: '+cbM(d.sp.c)+' | Online: '+cbM(d.sp.o));
+  L.push('Supplier bills: '+cbM(d.sp.bt)+' ('+d.sp.nb+' bills), baaki '+cbM(d.sp.bd));
+  L.push('*Kul kharcha (expense + purchase + supplier):* '+cbM(r2(d.et+pt+st)));
   if(d.op&&d.cl){L.push('');L.push('*Balance*');L.push('Shuru ('+cbD(d.op.d)+'): '+cbM(d.ot));L.push('Ab ('+cbD(d.cl.d)+'): '+cbM(d.ct));var df=r2(d.ct-d.ot);L.push('*'+(df<0?'Loss ':'Profit +')+cbM(df)+'*');
     d.rows.forEach(function(r){if(r.o||r.c)L.push('  '+r.n+': '+cbM(r.o)+' \u2192 '+cbM(r.c)+' ('+(r.df>=0?'+':'')+cbM(r.df)+')');});}
   else{L.push('');L.push('Is mahine ki balance entry nahi hai.');}
@@ -7756,6 +7766,8 @@ function cbStmt(){
     if(d.op&&d.cl){var df=r2(d.ct-d.ot);h+='<div style="font-weight:800;margin:12px 0 2px">Balance</div>'+card('Shuru ('+cbD(d.op.d)+')',cbM(d.ot))+card('Ab ('+cbD(d.cl.d)+')',cbM(d.ct))+card(df<0?'Loss':'Profit',(df>=0?'+':'')+cbM(df),df<0?'#B3261E':'#17703A');
       d.rows.forEach(function(r){if(r.o||r.c)h+='<div style="display:flex;justify-content:space-between;gap:6px;font-size:.85rem;padding:2px 0"><span>'+esc(r.n)+'</span><span>'+cbM(r.o)+' \u2192 '+cbM(r.c)+'</span></div>';});}
     else h+='<p style="opacity:.75">Is mahine ki balance entry nahi hai.</p>';
+    var pt=r2(d.pu.c+d.pu.o),st=r2(d.sp.c+d.sp.o);
+    h+='<div style="font-weight:800;margin:12px 0 2px">Purchase / Supplier</div>'+card('Daily purchase ('+d.pn+')',cbM(pt),'#B3261E')+'<div style="display:flex;justify-content:space-between;font-size:.85rem;opacity:.8;padding:2px 0 2px 12px"><span>Cash / Online</span><span>'+cbM(d.pu.c)+' / '+cbM(d.pu.o)+'</span></div>'+card('Supplier ko diya',cbM(st),'#B3261E')+'<div style="display:flex;justify-content:space-between;font-size:.85rem;opacity:.8;padding:2px 0 2px 12px"><span>Cash / Online</span><span>'+cbM(d.sp.c)+' / '+cbM(d.sp.o)+'</span></div>'+card('Supplier bills ('+d.sp.nb+')',cbM(d.sp.bt))+card('Supplier baaki',cbM(d.sp.bd),d.sp.bd>0?'#B3261E':'')+card('Kul kharcha (expense + purchase + supplier)',cbM(r2(d.et+pt+st)),'#B3261E');
     if(d.top.length){h+='<div style="font-weight:800;margin:12px 0 2px">Kharche ki list</div>';d.top.forEach(function(t){h+='<div style="display:flex;justify-content:space-between;gap:8px;font-size:.88rem;padding:2px 0"><span style="overflow-wrap:anywhere">'+esc(t[0])+'</span><span>'+cbM(t[1])+'</span></div>';});}
     o.querySelector('#cs2-b').innerHTML=h;}
   draw();
