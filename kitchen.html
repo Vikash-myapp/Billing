@@ -80,6 +80,11 @@ header h1{font-size:1rem;margin:0;flex:1;white-space:nowrap}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 #rjm{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.7);display:flex;align-items:flex-end;justify-content:center}
 #rjm[hidden]{display:none}
+#pmm{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.7);display:flex;align-items:flex-end;justify-content:center}
+#pmm[hidden]{display:none}
+#pmm .bx{background:#16222B;border-radius:20px 20px 0 0;padding:16px;width:100%;max-width:520px;color:#fff}
+#pmm button{display:block;width:100%;border:0;border-radius:12px;padding:15px;margin-top:10px;background:#2E9E5B;color:#fff;font:inherit;font-weight:800}
+#pmm button.c{background:#24394a}
 #rjm .bx{background:#16222B;border-radius:20px 20px 0 0;padding:16px;width:100%;max-width:520px}
 #rjm .rs{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
 #rjm .rs button{border:0;border-radius:999px;padding:11px 14px;background:#2A3D4A;color:#fff;font:inherit;font-weight:700}
@@ -150,7 +155,7 @@ body:not([data-role=staff]) #pwb{display:none}
 <div id="list"></div>
 <script>
 (function(){
-  var KBUILD=59,KDATE="1 Jan 2027",EXPH=5,NEEDUNL=false,CLR=0,CLRARM=0;window.KBUILD=KBUILD;window.KDATE=KDATE;try{CLR=+localStorage.getItem('hr12-k-clr')||0;}catch(e){}
+  var KBUILD=60,KDATE="1 Jan 2027",EXPH=5,NEEDUNL=false,CLR=0,CLRARM=0;window.KBUILD=KBUILD;window.KDATE=KDATE;try{CLR=+localStorage.getItem('hr12-k-clr')||0;}catch(e){}
   var TABS_A=[['new','🆕','Naye','OK dabao'],['acc','🔥','Ban rahe','Ready karo'],['rdy','✅','Ready','Hide karo'],['all','📋','Sab KOT','sab orders']],TABS_S=[['new','🆕','Naya order','OK dabao'],['acc','🔥','Ban raha','Ready karo'],['rdy','✅','Order ready','Complete karo'],['done','📦','Order complete','ho chuke']],TABS=TABS_A,PREVCNT={},PREVTAB='new';
   var LASTSTAFF='',ME=null,ROLE='',KUR=null,USERS=null,UL=false,TRIES=0,LOCKT=0,SESSK='hr12-k-sess',ADMV='',ADMPW='',DELARM='',PTS={},PPH={},KPR=null,KVR=null,KV={};
   var ORD={},TAB='new',REF=null,SEEN={},FIRST=true,SOUND=true,AC=null,STAT='';
@@ -234,6 +239,15 @@ body:not([data-role=staff]) #pwb{display:none}
   function toast(t){var el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(function(){el.classList.remove('on');},5000);}
   function readyAt(o){if(o._my&&o.ds){var m=0;o._my.forEach(function(d){var x=o.ds[d];if(x&&x.t>m)m=x.t;});if(m)return m;}return o.rt||0;}
   var RJ=null,RJR=['Item khatam ho gaya','Gas / bhatti ka masla','Bahut rush hai','Samay lagega','Customer se baat karo'];
+  var PMID='',PMN={cash:'💵 Cash',online:'📱 Online',credit:'📒 Credit'};
+  function pmOpen(id){
+    var o=ORD[id];if(!o)return;
+    if(ROLE==='staff'&&ME){var gb=view(o).accBy;if(gb&&gb!==ME.name){toast('🔒 '+gb+' ne accept kiya — wahi karega');return;}}
+    var el=$('#pmm');if(!el){el=document.createElement('div');el.id='pmm';($('#rjm').parentNode).appendChild(el);el.addEventListener('click',function(e){if(e.target===el){el.hidden=true;PMID='';}});}
+    PMID=id;
+    el.innerHTML='<div class="bx"><b style="font-size:1.15rem">Order #'+esc(o.no)+' — payment kaise?</b><div class="sub" style="margin:4px 0 10px">Sirf jankari ke liye, bill par asar nahi</div>'+Object.keys(PMN).map(function(p){return '<button type="button" data-paym="'+p+'">'+PMN[p]+'</button>';}).join('')+'<button type="button" class="c" data-paym="x">Cancel</button></div>';
+    el.hidden=false;
+  }
   function rejOpen(id){RJ=id;$('#rjt').value='';$('#rjs').innerHTML=RJR.map(function(r){return '<button type="button" data-rr="'+esc(r)+'">'+esc(r)+'</button>';}).join('');$('#rjm').hidden=false;}
   function flash(){var f=$('#flash');if(!f)return;f.classList.remove('go');void f.offsetWidth;f.classList.add('go');setTimeout(function(){f.classList.remove('go');},2300);}
   function beep(kind){
@@ -510,6 +524,7 @@ body:not([data-role=staff]) #pwb{display:none}
     if(ROLE==='staff'&&ME&&o.accBy&&o.accBy!==ME.name&&o.st!=='new')b+='<span class="badge" style="background:#3A2B00;color:#FFD27A">\uD83D\uDC64 Order accept by '+esc(o.accBy)+'</span>';
     if(o.st==='accepted')b+='<span class="badge b-ok">✅ OK — ban raha hai</span>';
     if(o.st==='ready')b+='<span class="badge b-ok">🍽 Ready</span>';
+    if(o.pm&&PMN[o.pm]&&(o.st==='ready'||o.st==='done'))b+='<span class="badge b-ok">'+PMN[o.pm]+'</span>';
     var cu='';
     if(o.name||o.mob)cu='<div class="cu">👤 '+esc(o.name||'')+(o.mob?' · <a href="tel:'+esc(o.mob)+'">📞 '+esc(o.mob)+'</a>':'')+(o.addr?'<br>📍 '+esc(o.addr):'')+'</div>';
     var fw='';
@@ -528,7 +543,7 @@ body:not([data-role=staff]) #pwb{display:none}
     return '<div class="card '+esc(o.st)+'"><div class="top"><div><div class="no">#'+esc(o.no)+((TAB==='all'||TAB==='done')?'<span class="stl">'+SL[o.st]+'</span>':'')+'</div><span class="tag">'+esc(otLabel(o))+'</span>'+(o.name?' <span style="color:var(--mut)">'+esc(o.name)+'</span>':'')+'</div><div class="ago'+(late?' late':'')+'">'+esc(ago(o.ts))+'</div></div>'+
       cu+dstHtml(o)+(o.ch&&o.ch.t?'<div style="margin:6px 0;padding:10px;border-radius:10px;background:#FDECEA;color:#7A1A12;font-weight:700">🔁 Order REPLACE hua<div style="font-weight:600;margin:4px 0">Pehle: <s>'+esc(o.ch.f)+'</s></div><div style="margin:4px 0">Ab: '+esc(o.ch.t)+'</div><button type="button" class="btn ok" data-chok="'+esc(o.id)+'" style="width:100%">✔ Samajh gaya — naya order rakho</button></div>':'')+(o.bn?'<div style="margin:6px 0;padding:8px 10px;border-radius:10px;background:#FFF1D6;color:#7A4A00;font-weight:700">\uD83D\uDCDD Note: '+esc(o.bn)+'</div>':'')+'<div class="items">'+(o.items||[]).map(function(i){var x=o.rejd&&o.rejd.indexOf(i.d||'')>=0&&o.st!=='rejected';return '<div class="it"'+(x?' style="opacity:.6"':'')+'><span class="q">'+esc(i.q)+' x</span><span'+(x?' style="text-decoration:line-through"':'')+'>'+esc(iname(i))+'</span>'+(i.nt?'<div style="flex-basis:100%;margin:2px 0 0 34px;color:#b25a00;font-weight:700;font-size:.9rem">\uD83D\uDCDD '+esc(i.nt)+'</div>':'')+(x?'<span class="rsn" style="margin-left:8px">⛔ Reject'+(o.rjr[i.d||'']?': '+esc(o.rjr[i.d||'']):'')+'</span>':'')+'</div>';}).join('')+'</div>'+b+fw+'<div class="acts">'+acts+'</div></div>';
   }
-  function act(id,st,reason){
+  function act(id,st,reason,pm){
     var o=ORD[id];if(!o)return;
     if(ROLE==='staff'&&ME&&(st==='ready'||st==='done')){var gb=view(o).accBy;if(gb&&gb!==ME.name){toast('🔒 '+gb+' ne accept kiya — wahi karega');return;}}
     var now=Date.now(),f=st==='accepted'?'at':st==='ready'?'rt':st==='rejected'?'xt':'dt',m={},vw=view(o);m[id]={};
@@ -548,6 +563,7 @@ body:not([data-role=staff]) #pwb{display:none}
       var all=RN[mn];if(live.length&&all!==o.st&&all!=='new'){o.st=all;m[id].st=all;m[id][all==='accepted'?'at':all==='ready'?'rt':'dt']=now;o[all==='accepted'?'at':all==='ready'?'rt':'dt']=now;}
     }else if(st==='done'&&o.st==='rejected'){o.hd=1;m[id].hd=1;o.dt=now;m[id].dt=now;}
     else{if(st==='accepted'&&ME){o.aby=ME.name;m[id].aby=ME.name;}o.st=st;m[id].st=st;m[id][f]=now;o[f]=now;if(st==='rejected'){o.rr=reason||'';m[id].rr=o.rr;o.rby=(ME&&ME.name)||SEL.join(', ');m[id].rby=o.rby;}}
+    if(pm){o.pm=m[id].pm=pm;o.pmt=m[id].pmt=now;o.pmby=m[id].pmby=(ME&&ME.name)||'';}
     if(st==='accepted')award(id);
     if(st==='ready')toast('⏱ Order #'+o.no+' — '+fmtDur(now-(o.ts||now))+' lage');
     /* delivery order poora ready -> bill JPG apne aap delivery boy ki WhatsApp chat me (sirf Send dabana hai) */
@@ -816,7 +832,8 @@ body:not([data-role=staff]) #pwb{display:none}
     var mkb=e.target.closest&&e.target.closest('[data-mk]');if(mkb){msgAck(mkb.getAttribute('data-mk'));return;}
     var t=e.target.closest('[data-tab]');if(t){var nt2=t.getAttribute('data-tab'),ids=TABS.map(function(x){return x[0];}),dd=ids.indexOf(nt2)-ids.indexOf(TAB);TAB=nt2;sfx('tab');render(dd===0?0:(dd>0?1:-1));return;}
     var ck=e.target.closest('[data-chok]');if(ck){var ci=ck.getAttribute('data-chok');if(ORD[ci])ORD[ci].ch=null;if(REF){var cm={};cm[ci]={ch:null};REF.set({orders:cm},{merge:true}).then(null,function(){});}render();return;}
-    var a=e.target.closest('[data-a]');if(a){if(a.getAttribute('data-a')==='rejected'){rejOpen(a.getAttribute('data-id'));return;}act(a.getAttribute('data-id'),a.getAttribute('data-a'));return;}
+    var pb=e.target.closest('[data-paym]');if(pb){var pv=pb.getAttribute('data-paym'),pid=PMID;$('#pmm').hidden=true;PMID='';if(pv!=='x'&&pid)act(pid,'done','',pv);return;}
+    var a=e.target.closest('[data-a]');if(a){if(a.getAttribute('data-a')==='rejected'){rejOpen(a.getAttribute('data-id'));return;}var ad=ORD[a.getAttribute('data-id')];if(a.getAttribute('data-a')==='done'&&ad&&view(ad).st==='ready'){pmOpen(a.getAttribute('data-id'));return;}act(a.getAttribute('data-id'),a.getAttribute('data-a'));return;}
     if(e.target.id==='clr'){if(!CLRARM){CLRARM=1;render();setTimeout(function(){if(CLRARM){CLRARM=0;render();}},5000);return;}
       CLRARM=0;CLR=Date.now();try{localStorage.setItem('hr12-k-clr',String(CLR));}catch(x){}sfx('hide');toast('🧹 Saare KOT clear ho gaye');render();return;}
     var rr=e.target.closest('[data-rr]');if(rr){$('#rjt').value=rr.getAttribute('data-rr');[].forEach.call($('#rjs').children,function(x){x.classList.toggle('on',x===rr);});return;}

@@ -1,7 +1,7 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <script>
 /* Self-update stub: BUILD is this file's version. A newer downloaded copy (Settings > App update) runs instead. */
-var BUILD=526,BDATE="1 Jan 2027";
+var BUILD=527,BDATE="1 Jan 2027";
 (function(){
   if(window.__ovr){try{localStorage.removeItem('hr12-ovr-boot');}catch(e){}return;}
   try{
@@ -3367,7 +3367,7 @@ function kSend(rec,force){
   if(ex&&ex.sig===sig&&KNOWN[ex.st]&&!force)return;
   var kt=rec.kt||'',whole=kt==='*'||kt.slice(0,2)==='s:',to=kt.slice(0,2)==='s:'?kt.slice(2):'',dm0=kt?function(){return kt;}:kDeptMap(),dm=whole?function(){return '';}:dm0,its=rec.items.filter(function(x){return whole?true:dm0(x.name);});
   if(!its.length){if(ex&&KNOWN[ex.st])kCancel(rec.id);return;} /* no dish has a department: nothing goes to the kitchen */
-  kPush({id:rec.id,no:rec.no,ot:billOt(rec),tbl:rec.tbl||0,name:rec.name||'',items:its.map(function(x){return {n:(KHI()?hiOf(x.name):x.name)+(x.portion?' ('+x.portion+')':''),h:hiOf(x.name)+(x.portion?' ('+x.portion+')':''),q:x.qty,d:dm(x.name),nt:x.nt||''};}),bn:rec.bn||'',to:to,mob:String(rec.mob||'').replace(/\D/g,'').slice(-10),addr:rec.addr||'',tot:rec.pay||0,dvn:kDv(rec).n,dvm:kDv(rec).m,dvt:kDvText(rec),ts:Date.now(),bts:rec.ts,st:'new',at:0,rt:0,aby:'',ds:(function(){var z={};its.forEach(function(x){var dd=dm(x.name);if(dd)z[dd]={st:'new',t:0,rr:'',hd:0,by:''};});return z;})(),hd:0,sig:sig,rp:(force&&ex&&ex.sig)?Date.now():((ex&&ex.rp)||0),pd:kPd(rec).pd,pdue:kPd(rec).pdue,ed:(ex&&KNOWN[ex.st])?1:0,ch:(ex&&KNOWN[ex.st]&&ex.items&&ex.st!=='cancelled')?{f:ex.items.map(function(x){return x.q+' x '+x.n;}).join(', '),t:its.map(function(x){return x.qty+' x '+x.name+(x.portion?' ('+x.portion+')':'');}).join(', '),at:Date.now()}:null});
+  kPush({id:rec.id,no:rec.no,ot:billOt(rec),tbl:rec.tbl||0,name:rec.name||'',items:its.map(function(x){return {n:(KHI()?hiOf(x.name):x.name)+(x.portion?' ('+x.portion+')':''),h:hiOf(x.name)+(x.portion?' ('+x.portion+')':''),q:x.qty,d:dm(x.name),nt:x.nt||''};}),bn:rec.bn||'',to:to,mob:String(rec.mob||'').replace(/\D/g,'').slice(-10),addr:rec.addr||'',tot:rec.pay||0,dvn:kDv(rec).n,dvm:kDv(rec).m,dvt:kDvText(rec),ts:Date.now(),bts:rec.ts,st:'new',at:0,rt:0,aby:'',pm:'',pmby:'',pmt:0,ds:(function(){var z={};its.forEach(function(x){var dd=dm(x.name);if(dd)z[dd]={st:'new',t:0,rr:'',hd:0,by:''};});return z;})(),hd:0,sig:sig,rp:(force&&ex&&ex.sig)?Date.now():((ex&&ex.rp)||0),pd:kPd(rec).pd,pdue:kPd(rec).pdue,ed:(ex&&KNOWN[ex.st])?1:0,ch:(ex&&KNOWN[ex.st]&&ex.items&&ex.st!=='cancelled')?{f:ex.items.map(function(x){return x.q+' x '+x.n;}).join(', '),t:its.map(function(x){return x.qty+' x '+x.name+(x.portion?' ('+x.portion+')':'');}).join(', '),at:Date.now()}:null});
 }
 function kCancel(id){var ex=KO[id];if(ex&&ex.st!=='cancelled'&&ex.st!=='done')kPush({id:id,st:'cancelled',ct:Date.now()});}
 function kDur(ms){var s=Math.max(0,Math.round(ms/1000)),m=Math.floor(s/60);s=s%60;return m>0?m+' min'+(s?' '+s+' sec':''):s+' sec';}
@@ -3380,13 +3380,17 @@ function kDeptLines(o){
   return '<div style="margin:0 0 8px;font-size:.9rem;line-height:1.7">'+names.map(function(d){var x=ds[d]||{},st=x.st||'new';
     return '<div><b>'+esc(d)+'</b>: '+(st==='ready'||st==='done'?'\uD83C\uDF7D Ready ('+kTm(x.t)+(x.t&&o.ts?' \u00B7 '+kDur(x.t-o.ts)+' lage':'')+')':st==='accepted'?'\u2705 Accept kiya ('+kTm(x.t)+')':st==='rejected'?'<span style="color:#B3261E">\u26D4 Reject kiya'+(x.rr?' \u2014 '+esc(x.rr):'')+' ('+kTm(x.t)+')</span>':'\u23F3 abhi wait')+'</div>';}).join('')+'</div>';
 }
+var KPM={cash:'\uD83D\uDCB5 Cash',online:'\uD83D\uDCF1 Online',credit:'\uD83D\uDCD2 Credit'};
+function kPmChip(pm){return KPM[pm]?' <span class="rdytag">Kitchen ne bataya: '+KPM[pm]+'</span>':'';}
+/* Kitchen ka payment mode sirf jankari: bill par b.kpm save hota hai, paise/khata nahi badalte */
+function kPmScan(){(D.bills||[]).forEach(function(b){var o=KO[b.id];if(!o||!KPM[o.pm]||b.kpm===o.pm)return;var nb=JSON.parse(JSON.stringify(b));nb.kpm=o.pm;put('bills',nb);say('Order #'+b.no+' complete \u2014 '+KPM[o.pm]);});}
 function kChip(b){
-  if(!KC.on)return '';var o=KO[b.id];if(!o||o.st==='cancelled')return '';
-  if(o.st==='done')return ' <span class="rdytag">\u2705 Kitchen: complete</span>';
+  if(!KC.on)return '';var o=KO[b.id],pm=kPmChip((o&&o.pm)||b.kpm);if(o&&o.st==='cancelled')return '';if(!o)return kPmChip(b.kpm);
+  if(o.st==='done')return ' <span class="rdytag">\u2705 Kitchen: complete</span>'+pm;
   if(o.ds&&o.st!=='rejected'){var dk=Object.keys(o.ds).filter(function(d){return o.ds[d]&&o.ds[d].st!=='rejected';});if(dk.length&&dk.every(function(d){var z=o.ds[d].st;return z==='ready'||z==='done';})){o=Object.assign({},o,{st:'ready'});}}
   var rjd=o.ds?Object.keys(o.ds).filter(function(d){return o.ds[d]&&o.ds[d].st==='rejected';}).join(', '):'';
   var w=kWho(o),t=(rjd&&o.st!=='rejected')?'\u26D4 '+rjd+' reject'+(w?' \u00B7 \u2705 '+w:''):o.st==='new'?(w?'\u2705 '+w+' OK, baaki wait':'\uD83D\uDC68\u200D\uD83C\uDF73 Kitchen: wait'):o.st==='accepted'?'\u2705 Kitchen OK'+(w?' ('+w+')':''):o.st==='ready'?'\uD83C\uDF7D Kitchen: ready':o.st==='rejected'?'\u274C Kitchen: reject':'';
-  return t?' <span class="rdytag" style="'+(o.st==='new'?'background:#FFF1D6;color:#7A4A00':o.st==='rejected'?'background:#FDECEA;color:#B3261E':'')+'">'+t+'</span>':'';
+  return (t?' <span class="rdytag" style="'+(o.st==='new'?'background:#FFF1D6;color:#7A4A00':o.st==='rejected'?'background:#FDECEA;color:#B3261E':'')+'">'+t+'</span>':'')+pm;
 }
 function kAccText(r){
   var L=['*Order accept ho gaya* \u2705 \u2014 '+SHOP_NAME,'Namaste'+(r.name?' '+r.name:'')+', aapka order #'+r.no+' kitchen me accept ho gaya hai aur ban raha hai. \uD83D\uDE4F',''];
@@ -3412,6 +3416,7 @@ function kBlock(r){
   if(o.st==='new')return box('#FFF1D6','#7A4A00','\u23F3 Kitchen ke OK ka intezaar...')+kDeptLines(o)+kReBox(r);
   if(o.st==='rejected'||(o.st==='done'&&o.xt&&!o.at))return box('#FDECEA','#B3261E','\u274C Kitchen ne order reject kiya'+(o.rr?'<br><span style="font-weight:600">Karan: '+esc(o.rr)+'</span>':''))+'<button type="button" class="btn small" style="margin:0 0 8px" data-b="ksend">Dobara bhejo</button>';
   h=box('#E4F5EA','#17703A',o.st==='ready'?'\uD83C\uDF7D Kitchen: order ready ('+tm(o.rt)+(o.rt&&o.ts?' \u00B7 '+kDur(o.rt-o.ts)+' lage':'')+')':'\u2705 Kitchen ne order accept kiya ('+tm(o.at)+')')+kDeptLines(o);
+  if(KPM[o.pm])h+=box('#E8F0FE','#174EA6','Payment (Kitchen se): '+KPM[o.pm]);
   if(mob.length===10)h+='<a class="btn primary" style="'+KBS+'" data-b="kacc" target="_blank" rel="noopener" href="'+chatHref(mob,kAccText(r)).replace(/"/g,'&quot;')+'">\u2705 Order Accepted \u2192 Send customer</a>';
   return h;
 }
@@ -3510,6 +3515,7 @@ if(window.claude&&window.claude.use)window.claude.use('db').then(function(db){
     kSeen=true;
     var keep={};Object.keys(KO).forEach(function(k){if(!nx[k]&&KO[k]&&KO[k].ts&&Date.now()-KO[k].ts<60000)keep[k]=KO[k];});
     KO=Object.assign({},nx,keep);
+    try{kPmScan();}catch(e){}
     try{renderHome();}catch(e){}kRefreshSheet();
   },function(){});
   kQM.splice(0).forEach(function(m){var o={};o[m.id]=m;try{kRef.set({msgs:o},{merge:true}).then(null,function(){});}catch(e){}});
