@@ -1,7 +1,7 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <script>
 /* Self-update stub: BUILD is this file's version. A newer downloaded copy (Settings > App update) runs instead. */
-var BUILD=527,BDATE="1 Jan 2027";
+var BUILD=528,BDATE="1 Jan 2027";
 (function(){
   if(window.__ovr){try{localStorage.removeItem('hr12-ovr-boot');}catch(e){}return;}
   try{
@@ -3694,7 +3694,7 @@ function renderDetail(m){
     }
     var p=x.r;
     return '<li class="ent"><div class="pl"><span class="e-l"><b>'+(p.mode==='disc'?'Discount':(p.amt<0?'Advance returned':'Payment received'))+'</b><small>'+fmtDate(p.ts)+' · '+modeName(p.mode)+(p.note?' · '+esc(p.note):'')+'</small></span>'+
-      '<span class="e-r"><b style="color:var(--good)">-'+money(p.amt)+'</b><small class="bal '+cls+'">'+balTxt+'</small><span style="display:flex;gap:6px"><button type="button" class="btn small" data-act="rcpt" data-id="'+esc(p.id)+'">'+(function(){var g_=grpPay(p);return g_.n>1?'Poori receipt '+money(g_.p.amt):'Receipt JPG';})()+'</button><button type="button" class="btn small" data-act="delpay" data-id="'+esc(p.id)+'">Delete</button></span></span></div></li>';
+      '<span class="e-r"><b style="color:var(--good)">-'+money(p.amt)+'</b><small class="bal '+cls+'">'+balTxt+'</small><span style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><button type="button" class="btn small" data-act="rcpt" data-id="'+esc(p.id)+'">'+(function(){var g_=grpPay(p);return g_.n>1?'Poori receipt '+money(g_.p.amt):'Receipt JPG';})()+'</button>'+(function(){var g_=grpPay(p);return g_.n>1?'<button type="button" class="btn small" data-act="delpay" data-all="1" data-id="'+esc(p.id)+'" style="color:var(--bad);border-color:var(--bad)">\u21A9 Poora '+money(g_.p.amt)+' wapas</button><button type="button" class="btn small" data-act="delpay" data-id="'+esc(p.id)+'">Delete</button>':'<button type="button" class="btn small" data-act="delpay" data-id="'+esc(p.id)+'" style="color:var(--bad);border-color:var(--bad)">\u21A9 Wapas</button>';})()+'</span></span></div></li>';
   }).join(''):'<li><span class="empty">No bills or payments yet.</span></li>';
 }
 function openCust(id){
@@ -4535,7 +4535,10 @@ function onAct(e){
     say('Bill deleted');renderData();
   });
   else if(act==='rcpt'){var pr=getRec('pays',id);if(pr)payRcptOpen(grpPay(pr).p,false);}
-  else if(act==='delpay')armTap(b,'Tap again to delete',function(){removeRec('pays',id);say('Payment deleted');renderData();});
+  else if(act==='delpay')armTap(b,'Pakka? Dobara dabao',function(){
+    var p0=getRec('pays',id);if(!p0)return;
+    var L_=b.getAttribute('data-all')?D.pays.filter(function(q){return q.cid===p0.cid&&q.ts===p0.ts&&q.mode===p0.mode;}):[p0],tot=0;
+    L_.forEach(function(q){tot+=q.amt;removeRec('pays',q.id);});say('Payment '+money(r2(tot))+' wapas ho gaya');renderData();renderAll();});
 }
 $('#l-stmt').addEventListener('click',onAct);
 
@@ -6133,19 +6136,38 @@ function stCarry(){
   if(ch)stSave();
 }
 try{stCarry();}catch(e){}
+/* salary ka mahina: payment kisi bhi din ho, t.fm wale mahine me ginti hai */
+function stTxM(t){return t.type==='sal'&&t.fm?t.fm:String(t.d).slice(0,7);}
+function stInM(t,m){return stTxM(t)===m||String(t.d).slice(0,7)===m;}
+function stObLeft(s){var v=+s.ob||0;ST.tx.forEach(function(t){if(t.sid===s.id)(t.cf||[]).forEach(function(x){if(x.m==='ob')v-=x.v;});});return r2(v);}
+function stPayInfo(s){
+  var dj=s.doj||dateKey(new Date(s.ts||Date.now())),dm=dj.slice(0,7),cm=SV.m,pm=mShift(cm,-1),months=pm>=dm?[pm,cm]:[cm],tm=months.indexOf(SV.fm)>=0?SV.fm:months[0];
+  var c=stCalc(s,tm),old=[],tot=0;
+  for(var k=dm,i=0;k<tm&&i<120;k=mShift(k,1),i++){var x=stCalc(s,k),v=r2(x.bal-x.ob);if(Math.abs(v)>0.004){old.push({m:k,v:v});tot+=v;}}
+  return {months:months,tm:tm,c:c,due:r2(c.bal-c.ob),old:old,oldTot:r2(tot),ob:stObLeft(s)};
+}
+function stSgn(v){return (v>0?'+ ':'- ')+money(Math.abs(v));}
+function stPayable(p){var o=$('#st-uo'),b=$('#st-ub');return r2(p.due+(o&&o.checked?p.oldTot:0)+(b&&b.checked?p.ob:0));}
+function stPayBox(s){
+  var p=stPayInfo(s),chk=function(id,l,v){return '<label style="display:flex;gap:10px;align-items:center;margin:6px 0"><input type="checkbox" id="'+id+'" style="width:20px;height:20px;min-height:0;flex:none"><span>'+l+' <b>'+stSgn(v)+'</b> ('+(v>0?'jodna hai':'katna hai')+')</span></label>';};
+  return '<label for="st-fm">Kis mahine ki salary</label><select id="st-fm" style="width:100%;box-sizing:border-box">'+p.months.map(function(k){return '<option value="'+k+'"'+(k===p.tm?' selected':'')+'>'+mLabel(k)+'</option>';}).join('')+'</select>'+
+    '<table class="st-sum"><tr><td>'+mLabel(p.tm)+(p.due<0?' me zyada diya':' ka due')+'</td><td>'+money(Math.abs(p.due))+'</td></tr></table>'+
+    (p.oldTot?chk('st-uo','Purana balance',p.oldTot):'')+(p.ob?chk('st-ub','Opening balance',p.ob):'')+
+    '<table class="st-sum"><tr class="tot"><td>Payable</td><td id="st-payable">'+money(Math.max(0,p.due))+'</td></tr></table>';
+}
 function stCalc(s,m){
   try{stCarry();}catch(e){}
   var nd=mDays(m),el=stElapsed(m),pr=0,ab=0,hf=0,abE=0,hfE=0,i,k,a;
   var dj=s.doj||dateKey(new Date(s.ts||Date.now())),dm=dj.slice(0,7),st0=!s.doj?1:(m>dm?1:(m===dm?(+dj.slice(8)||1):nd+1));
   for(i=1;i<=nd;i++){if(i<st0)continue;k=m+'-'+pad(i);a=(ST.att[k]||{})[s.id];if(a==='P')pr++;else if(a==='A'){ab++;if(i<=el)abE++;}else if(a==='H'){hf++;if(i<=el)hfE++;}}
-  var wd=Math.max(0,el-st0+1),ob=(m===dm&&s.ob)?r2(s.ob):0;
+  var wd=Math.max(0,el-st0+1),ob=(m===dm&&s.ob)?stObLeft(s):0,cf=0;
   var per=s.sal/nd,base=r2(per*wd),ded=r2(per*(abE+hfE*0.5)),net=r2(base-ded),adv=0,ml=0,paid=0,ot=0;
-  ST.tx.forEach(function(t){if(t.sid!==s.id||String(t.d).slice(0,7)!==m)return;if(t.type==='adv')adv+=t.amt;else if(t.type==='meal')ml+=t.amt;else if(t.type==='sal')paid+=t.amt;else if(t.type==='ot')ot+=t.amt;});
-  return {nd:nd,el:el,wd:wd,ob:ob,pr:pr,ab:ab,hf:hf,per:per,base:base,ded:ded,net:net,ot:r2(ot),adv:r2(adv),ml:r2(ml),paid:r2(paid),bal:r2(net+ot+ob-adv-ml-paid)};
+  ST.tx.forEach(function(t){if(t.sid!==s.id)return;(t.cf||[]).forEach(function(x){if(t.fm===m)cf+=x.v;if(x.m===m)cf-=x.v;});if(stTxM(t)!==m)return;if(t.type==='adv')adv+=t.amt;else if(t.type==='meal')ml+=t.amt;else if(t.type==='sal')paid+=t.amt;else if(t.type==='ot')ot+=t.amt;});
+  return {nd:nd,el:el,wd:wd,ob:ob,pr:pr,ab:ab,hf:hf,per:per,base:base,ded:ded,net:net,ot:r2(ot),adv:r2(adv),ml:r2(ml),paid:r2(paid),cf:r2(cf),bal:r2(net+ot+ob+cf-adv-ml-paid)};
 }
 async function drawStaff(s,m){
   await fontsReady();
-  var c=stCalc(s,m),tx=ST.tx.filter(function(t){return t.sid===s.id&&String(t.d).slice(0,7)===m;}).sort(function(a,b){return a.ts-b.ts;});
+  var c=stCalc(s,m),tx=ST.tx.filter(function(t){return t.sid===s.id&&stInM(t,m);}).sort(function(a,b){return a.ts-b.ts;});
   var SC=2,W=420,M=20,H=260+tx.length*34+tx.reduce(function(a,t){return a+(t.type==='meal'&&t.items?t.items.length*20:0);},0)+520;
   var cv=document.createElement('canvas');cv.width=W*SC;cv.height=H*SC;
   var g=cv.getContext('2d');g.scale(SC,SC);g.fillStyle='#fff';g.fillRect(0,0,W,H);
@@ -6163,6 +6185,7 @@ async function drawStaff(s,m){
   row('Net salary',money(c.net),y);y+=26;
   if(c.ot){row('Overtime','+ '+money(c.ot),y,'#1E7A3C');y+=26;}
   if(c.ob){row('Opening balance',(c.ob>0?'+ ':'- ')+money(Math.abs(c.ob)),y);y+=26;}
+  if(c.cf){row('Purana / opening balance',stSgn(c.cf),y);y+=26;}
   row('Advance taken','- '+money(c.adv),y);y+=26;
   row('Menu items taken','- '+money(c.ml),y);y+=26;
   row('Salary paid','- '+money(c.paid),y);y+=14;hr(y);y+=40;
@@ -6222,6 +6245,7 @@ function stDetailHtml(s){
     '<tr><td>Net salary (so far)</td><td>'+money(c.net)+'</td></tr>'+
     (c.ot?'<tr><td>Overtime</td><td>+ '+money(c.ot)+'</td></tr>':'')+
     (c.ob?'<tr><td>Opening balance</td><td>'+(c.ob>0?'+ ':'- ')+money(Math.abs(c.ob))+'</td></tr>':'')+
+    (c.cf?'<tr><td>Purana / opening balance</td><td>'+stSgn(c.cf)+'</td></tr>':'')+
     '<tr><td>Advance taken</td><td>- '+money(c.adv)+'</td></tr>'+
     '<tr><td>Menu items taken</td><td>- '+money(c.ml)+'</td></tr>'+
     '<tr><td>Salary paid</td><td>- '+money(c.paid)+'</td></tr>'+
@@ -6233,10 +6257,10 @@ function stDetailHtml(s){
   h+='</div><div class="actions" style="margin:0 0 6px"><button type="button" class="btn small" data-st="allp">All Present till today</button></div>';
   h+='<div class="actions" style="margin:12px 0 0"><button type="button" class="btn primary" data-st="form" data-t="adv">Advance</button><button type="button" class="btn primary" data-st="form" data-t="sal">Pay salary</button><button type="button" class="btn primary" data-st="form" data-t="meal">Menu item</button><button type="button" class="btn primary" data-st="form" data-t="ot">Overtime</button></div><div class="actions" style="margin:10px 0 0"><button type="button" class="btn" data-st="jpg">Send statement JPG</button></div>';
   if(SV.form)h+=stFormHtml();
-  var tx=ST.tx.filter(function(t){return t.sid===s.id&&String(t.d).slice(0,7)===m;}).sort(function(a,b){return b.ts-a.ts;});
+  var tx=ST.tx.filter(function(t){return t.sid===s.id&&stInM(t,m);}).sort(function(a,b){return b.ts-a.ts;});
   h+='<h3 style="margin:14px 0 4px;font-size:1rem">Statement for this month</h3>'+(tx.length?tx.map(function(t){
     var nm=t.type==='adv'?'Advance':t.type==='sal'?'Salary paid':t.type==='ot'?'Overtime':'Menu items';
-    var sub=fmtDate(new Date(t.d+'T00:00:00').getTime())+(t.type==='ot'?(t.hrs?' &middot; '+t.hrs+' hrs x '+money(t.rate||0):''):(t.type!=='meal'?' &middot; '+(t.mode==='online'?'Online':'Cash'):''))+(t.note?' &middot; '+esc(t.note):'');
+    var sub=fmtDate(new Date(t.d+'T00:00:00').getTime())+(t.type==='ot'?(t.hrs?' &middot; '+t.hrs+' hrs x '+money(t.rate||0):''):(t.type!=='meal'?' &middot; '+(t.mode==='online'?'Online':'Cash'):''))+(t.note?' &middot; '+esc(t.note):'')+(t.fm?' &middot; '+mLabel(t.fm)+' ki salary':'');
     if(t.type==='meal'&&t.items)sub+='<br>'+t.items.map(function(x){return esc(x.name)+(x.portion?' ('+esc(x.portion)+')':'')+' x'+x.qty;}).join(', ');
     return '<div class="st-tx"><div><b>'+nm+'</b><small>'+sub+'</small></div><div style="text-align:right"><b>'+money(t.amt)+'</b><br><button type="button" class="btn small" data-st="edtx" data-id="'+esc(t.id)+'">Edit</button> <button type="button" class="btn small" data-st="deltx" data-id="'+esc(t.id)+'">Delete</button></div></div>';}).join(''):'<p class="hint">No entries yet.</p>');
   h+='<div class="actions" style="margin:16px 0 0"><button type="button" class="btn small" data-st="delstaff" data-id="'+esc(s.id)+'">Staff delete</button></div>';
@@ -6246,7 +6270,7 @@ function stFormHtml(){
   var t=SV.form;
   if(t==='meal')return '<div class="st-f"><b>Item from menu (cost is deducted from salary)</b><label for="st-q">Search item</label><input id="st-q" type="search" autocomplete="off" placeholder="e.g. roti, tea" value="'+esc(SV.q)+'"><div id="st-mres" style="max-height:220px;overflow:auto;margin-top:6px"></div><label>Not on the menu? Type it</label><div style="display:flex;gap:6px;flex-wrap:wrap"><input id="st-cn" type="text" placeholder="Item name" style="flex:2 1 120px;min-width:0"><input id="st-cr" type="number" inputmode="decimal" min="0" placeholder="Rate" style="flex:1 1 70px;min-width:0"><input id="st-cq" type="number" inputmode="numeric" min="1" value="1" placeholder="Qty" style="flex:1 1 60px;min-width:0"><button type="button" class="btn small" data-st="mcustom">Add</button></div><div id="st-mlist"></div><label for="st-note">Note (optional)</label><input id="st-note" type="text"><div class="actions" style="margin:10px 0 0"><button type="button" class="btn primary" data-st="savemeal">Save items</button><button type="button" class="btn" data-st="cancelform">Cancel</button></div></div>';
   if(t==='ot')return '<div class="st-f"><b>Overtime (added to salary)</b><label for="st-oh">Hours</label><input id="st-oh" type="number" inputmode="decimal" min="0" step="0.5"><label for="st-or">Rate per hour (₹)</label><input id="st-or" type="number" inputmode="decimal" min="0"><label for="st-amt">Or enter the amount directly (₹)</label><input id="st-amt" type="number" inputmode="decimal" min="0" placeholder="Leave blank to use hours x rate"><label for="st-date">Date</label><input id="st-date" type="date" value="'+stFormDate()+'"><label for="st-note">Note (optional)</label><input id="st-note" type="text"><div class="actions" style="margin:10px 0 0"><button type="button" class="btn primary" data-st="savetx">Save</button><button type="button" class="btn" data-st="cancelform">Cancel</button></div></div>';
-  return '<div class="st-f"><b>'+(t==='adv'?'Give advance':'Pay salary')+'</b><label for="st-amt">Amount (₹)</label><input id="st-amt" type="number" inputmode="decimal" min="0"><label>Payment mode</label><div class="seg" id="st-mode" role="group"><button type="button" data-st="mode" data-m="cash" aria-pressed="'+(SV.mode==='cash')+'">Cash</button><button type="button" data-st="mode" data-m="online" aria-pressed="'+(SV.mode==='online')+'">Online</button></div><label for="st-date">Date</label><input id="st-date" type="date" value="'+stFormDate()+'"><label for="st-note">Note (optional)</label><input id="st-note" type="text"><div class="actions" style="margin:10px 0 0"><button type="button" class="btn primary" data-st="savetx">Save</button><button type="button" class="btn" data-st="cancelform">Cancel</button></div></div>';
+  return '<div class="st-f"><b>'+(t==='adv'?'Give advance':'Pay salary')+'</b>'+(t==='sal'?stPayBox(stFind(SV.sid)):'')+'<label for="st-amt">Amount (₹)</label><input id="st-amt" type="number" inputmode="decimal" min="0" value="'+(t==='sal'?Math.max(0,stPayInfo(stFind(SV.sid)).due)||'':'')+'"><label>Payment mode</label><div class="seg" id="st-mode" role="group"><button type="button" data-st="mode" data-m="cash" aria-pressed="'+(SV.mode==='cash')+'">Cash</button><button type="button" data-st="mode" data-m="online" aria-pressed="'+(SV.mode==='online')+'">Online</button></div><label for="st-date">Date</label><input id="st-date" type="date" value="'+stFormDate()+'"><label for="st-note">Note (optional)</label><input id="st-note" type="text"><div class="actions" style="margin:10px 0 0"><button type="button" class="btn primary" data-st="savetx">Save</button><button type="button" class="btn" data-st="cancelform">Cancel</button></div></div>';
 }
 function stMenuEntries(){
   var out=[];allCats().forEach(function(c){entriesFor(c).forEach(function(e){e.tob=isTob(e.cat);out.push(e);});});return out;
@@ -6291,6 +6315,11 @@ function stMealRender(){
   lst.innerHTML=SV.meal.length?'<div style="margin-top:8px"><b>Items taken</b>'+SV.meal.map(function(x,i){return '<div class="st-mi"><span>'+esc(x.name)+(x.portion?' ('+esc(x.portion)+')':'')+' '+money(x.rate)+'</span><span class="stp" style="display:flex;gap:4px;align-items:center"><button type="button" class="btn small" data-st="mq" data-i="'+i+'" data-d="-1">&minus;</button><b>'+x.qty+'</b><button type="button" class="btn small" data-st="mq" data-i="'+i+'" data-d="1">+</button></span></div>';}).join('')+'<div class="st-mi"><b>Total</b><b>'+money(r2(tot))+'</b></div></div>':'';
 }
 $('#view-staff').addEventListener('input',function(e){if(e.target.id==='st-q'){SV.q=e.target.value;stMealRender();}});
+$('#view-staff').addEventListener('change',function(e){
+  var id=e.target.id,s=stFind(SV.sid);if(!s)return;
+  if(id==='st-fm'){SV.fm=e.target.value;renderStaff();}
+  else if(id==='st-uo'||id==='st-ub'){var v=Math.max(0,stPayable(stPayInfo(s)));$('#st-payable').textContent=money(v);$('#st-amt').value=v||'';}
+});
 $('#view-staff').addEventListener('click',function(e){
   var b=e.target.closest('button[data-st]');if(!b)return;
   var a=b.getAttribute('data-st'),id=b.getAttribute('data-id'),s=SV.sid?stFind(SV.sid):null;
@@ -6312,15 +6341,18 @@ $('#view-staff').addEventListener('click',function(e){
   else if(a==='day'&&s){var k=b.getAttribute('data-d'),cur=(ST.att[k]||{})[s.id]||'',nx={'':'P','P':'A','A':'H','H':''}[cur];
     var row=ST.att[k]=ST.att[k]||{};if(nx)row[s.id]=nx;else delete row[s.id];if(!Object.keys(row).length)delete ST.att[k];stSave();renderStaff();}
   else if(a==='allp'&&s){var t=dateKey(),nd=mDays(SV.m);for(var d=1;d<=nd;d++){var kk=SV.m+'-'+pad(d);if(kk>t)break;var r=ST.att[kk]=ST.att[kk]||{};if(!r[s.id])r[s.id]='P';}stSave();renderStaff();say('Blank days marked Present');}
-  else if(a==='form'&&s){SV.form=b.getAttribute('data-t');SV.mode='cash';SV.meal=[];SV.q='';renderStaff();var f=$('#st-amt')||$('#st-q');if(f)f.focus();}
+  else if(a==='form'&&s){SV.form=b.getAttribute('data-t');SV.fm='';SV.mode='cash';SV.meal=[];SV.q='';renderStaff();var f=$('#st-amt')||$('#st-q');if(f)f.focus();}
   else if(a==='cancelform'){SV.form='';SV.meal=[];renderStaff();}
   else if(a==='mode'){SV.mode=b.getAttribute('data-m');setSeg('#st-mode','m',SV.mode);}
   else if(a==='savetx'&&s){
     var amt=num($('#st-amt').value),dt=$('#st-date').value||stFormDate(),hrs=0,rt=0,ty=SV.form;
     if(ty==='ot'){hrs=num($('#st-oh').value);rt=num($('#st-or').value);if(!(amt>0))amt=r2(hrs*rt);}
-    if(!(amt>0)){say(ty==='ot'?'Enter hours and rate, or the amount directly.':'Enter amount.');return;}
+    var pay=ty==='sal'?stPayInfo(s):null,cfl=[];
+    if(pay){if($('#st-uo')&&$('#st-uo').checked)cfl=pay.old.slice();if($('#st-ub')&&$('#st-ub').checked)cfl.push({m:'ob',v:pay.ob});}
+    if(!(amt>0)&&!(cfl.length&&stPayable(pay)<=0)){say(ty==='ot'?'Enter hours and rate, or the amount directly.':'Enter amount.');return;}
     var rec={id:stId(),sid:s.id,ts:Date.now(),d:dt,type:ty,amt:amt,mode:ty==='ot'?'':SV.mode,note:$('#st-note').value.trim()};
     if(ty==='ot'&&hrs>0&&rt>0){rec.hrs=hrs;rec.rate=rt;}
+    if(pay){rec.fm=pay.tm;if(cfl.length)rec.cf=cfl;if(!(rec.amt>0))rec.amt=0;}
     ST.tx.push(rec);
     stSave();SV.form='';if(dt.slice(0,7)!==SV.m)SV.m=dt.slice(0,7);renderStaff();say((ty==='adv'?'Advance':ty==='ot'?'Overtime':'Salary')+' entry saved');
   }
