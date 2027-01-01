@@ -150,7 +150,7 @@ body:not([data-role=staff]) #pwb{display:none}
 <div id="list"></div>
 <script>
 (function(){
-  var KBUILD=57,KDATE="1 Jan 2027",EXPH=5,NEEDUNL=false,CLR=0,CLRARM=0;window.KBUILD=KBUILD;window.KDATE=KDATE;try{CLR=+localStorage.getItem('hr12-k-clr')||0;}catch(e){}
+  var KBUILD=58,KDATE="1 Jan 2027",EXPH=5,NEEDUNL=false,CLR=0,CLRARM=0;window.KBUILD=KBUILD;window.KDATE=KDATE;try{CLR=+localStorage.getItem('hr12-k-clr')||0;}catch(e){}
   var TABS_A=[['new','🆕','Naye','OK dabao'],['acc','🔥','Ban rahe','Ready karo'],['rdy','✅','Ready','Hide karo'],['all','📋','Sab KOT','sab orders']],TABS_S=[['new','🆕','Naya order','OK dabao'],['acc','🔥','Ban raha','Ready karo'],['rdy','✅','Order ready','Complete karo'],['done','📦','Order complete','ho chuke']],TABS=TABS_A,PREVCNT={},PREVTAB='new';
   var LASTSTAFF='',ME=null,ROLE='',KUR=null,USERS=null,UL=false,TRIES=0,LOCKT=0,SESSK='hr12-k-sess',ADMV='',ADMPW='',DELARM='',PTS={},PPH={},KPR=null,KVR=null,KV={};
   var ORD={},TAB='new',REF=null,SEEN={},FIRST=true,SOUND=true,AC=null,STAT='';
@@ -356,7 +356,7 @@ body:not([data-role=staff]) #pwb{display:none}
     var h='<div style="font-weight:800;color:#F5B700;margin:10px 0 4px">\u2B50 Points approval ('+L.length+')</div>';
     L.slice(0,40).forEach(function(x){h+='<div data-pk="'+esc(x.id)+'" style="margin-top:8px;padding:10px;border-radius:12px;background:#1f2a10;border:1px solid #8BC34A"><b>'+esc(x.lb||('Order #'+x.no))+'</b> <small style="color:#9ab">'+esc(new Date(x.ts||Date.now()).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}))+'</small>'+ppInfo(x);
       var ST=x.a6?ppSt(x):null,hw=+x.hw||1,dlp=x.dlp!=null?+x.dlp:1,tbp=x.tbp!=null?+x.tbp:1,tot=+x.tot||6;
-      if(x.a6){var an=(x.ln||[]).map(function(l){return String(l.n).toLowerCase();}),hn=names.filter(function(n){return an.indexOf(String(n).toLowerCase())<0;});
+      if(x.a6){var an=(x.ln||[]).map(function(l){return String(l.n).toLowerCase();}),hn=names;
         h+='<div style="margin-top:8px;font-weight:800;color:#FFF">Ek order ke kul '+tot+' point</div>';
         if(ST.isD)h+='<div style="margin-top:8px;font-weight:800;color:#FFD27A">\uD83D\uDEF5 Delivery kisne ki? (+'+dlp+')'+(x.dv?' <small style="color:#9ab;font-weight:600">bill me: '+esc(x.dv)+'</small>':'')+'</div>'+ppChips(names,'data-hd',x.id,ST.dv?[ST.dv]:[]);
         if(ST.isT)h+='<div style="margin-top:8px;font-weight:800;color:#8FE3F5">\uD83C\uDF7D Table service kisne ki? (+'+tbp+')'+(x.wt?' <small style="color:#9ab;font-weight:600">bill me: '+esc(x.wt)+'</small>':'')+'</div>'+ppChips(names,'data-hw',x.id,ST.wt?[ST.wt]:[]);
