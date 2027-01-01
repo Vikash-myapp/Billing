@@ -1,7 +1,7 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <script>
 /* Self-update stub: BUILD is this file's version. A newer downloaded copy (Settings > App update) runs instead. */
-var BUILD=520,BDATE="1 Jan 2027";
+var BUILD=521,BDATE="1 Jan 2027";
 (function(){
   if(window.__ovr){try{localStorage.removeItem('hr12-ovr-boot');}catch(e){}return;}
   try{
@@ -3248,7 +3248,7 @@ function kPublishDeps(){if(kRef)try{kRef.set({deps:depNames()},{merge:true}).the
 var KST=[],KAD=[],KDEP={},KCL={};
 /* ===== Points: delivery / table service / fast bonus / head cook (billing side) ===== */
 var KP={cfg:{},extra:{}},kPtsRef=null;
-function ptCfg(){var c=KP.cfg||{};function n(v,d){v=parseFloat(v);return isNaN(v)?d:v;}return {per:n(c.per,1),dl:n(c.dl,1),tb:n(c.tb,1),fast:n(c.fast,1),fm:n(c.fm,10),hp:n(c.hp,1),head:c.head||'',since:n(c.since,0),own:n(c.own,2),dsh:n(c.dsh,1),cl:n(c.cl,1),v2:!!c.v2,hs:Array.isArray(c.hs)?c.hs:['Ramesh']};}
+function ptCfg(){var c=KP.cfg||{};function n(v,d){v=parseFloat(v);return isNaN(v)?d:v;}return {per:n(c.per,1),dl:n(c.dl,1),tb:n(c.tb,1),fast:n(c.fast,1),fm:n(c.fm,10),hp:n(c.hp,1),head:c.head||'',since:n(c.since,0),own:n(c.own,2),dsh:n(c.dsh,1),cl:n(c.cl,1),tot:n(c.tot,6),hw:n(c.hw,1),v2:!!c.v2,hs:Array.isArray(c.hs)?c.hs:['Ramesh']};}
 function hsList(){try{return ptCfg().hs.map(function(x){return String(x).trim().toLowerCase();}).filter(Boolean);}catch(e){return ['ramesh'];}}
 function hsHas(n){return !!n&&hsList().indexOf(String(n).trim().toLowerCase())>=0;}
 function hiRec(rec){var r=Object.assign({},rec);r.items=(rec.items||[]).map(function(x){return Object.assign({},x,{name:hiOf(x.name)});});return r;}
@@ -3279,13 +3279,11 @@ function ptScan(){
   Object.keys(KO||{}).forEach(function(id){
     var o=KO[id];if(!o||(o.st!=='ready'&&o.st!=='done')||!o.rt||!(o.rt>now-W)||o.rt<SN||seen.indexOf(id)>=0)return;
     var key='o:'+id;if(pend[key]||newp[key]){ko.push(id);return;}
-    var L=[],who={},dks=Object.keys(o.ds||{}).filter(function(d){var e=o.ds[d];return e&&e.by&&(e.st==='accepted'||e.st==='ready'||e.st==='done');});
-    dks.forEach(function(d){var e=o.ds[d],A=ptStaff(e.by),mem=depMembers(d);who[e.by]=1;
-      if(A){if(mem.some(function(n){return n.toLowerCase()===A.toLowerCase();}))ln(L,A,cfg.own,'Accept (apna department: '+d+')');else{ln(L,A,cfg.per,'Accept ('+d+')');mem.forEach(function(n){ln(L,ptStaff(n),cfg.dsh,'Department: '+d);});}}});
-    if(!dks.length&&o.aby){who[o.aby]=1;ln(L,ptStaff(o.aby),cfg.per,'Accept');}
-    if(cfg.fast>0&&o.ts&&(o.rt-o.ts)<=cfg.fm*60000)Object.keys(who).forEach(function(w){ln(L,ptStaff(w),cfg.fast,'Jaldi ready');});
-    if(cfg.hp>0&&cfg.head)ln(L,ptStaff(cfg.head),cfg.hp,'Head cook');
-    if(L.length)card(key,o.no,'Order #'+o.no,L,{it:(o.items||[]).map(function(i){return i.q+' x '+i.n;}).join(', ').slice(0,300),ty:(o.ot==='delivery'?'\uD83D\uDEF5 Delivery':o.ot==='table'?'\uD83C\uDF7D Table '+(o.tbl||''):'\uD83D\uDEB6 Walk-in / Parcel')+(o.name?' \u00B7 '+o.name:''),dv:o.ot==='delivery'?String(o.dvn||''):''});
+    var L=[],dks=Object.keys(o.ds||{}).filter(function(d){var e=o.ds[d];return e&&e.by&&(e.st==='accepted'||e.st==='ready'||e.st==='done');}),acc={};
+    /* naya system: order accept par cfg.tot (6) point; admin batayega kisne tayar kiya, unko cfg.hw (1) har ek, baaki accept karne wale ko */
+    dks.forEach(function(d){var A=ptStaff(o.ds[d].by);if(A&&!acc[A]){acc[A]=1;ln(L,A,cfg.tot,'Accept');}});
+    if(!dks.length&&o.aby){var A2=ptStaff(o.aby);if(A2)ln(L,A2,cfg.tot,'Accept');}
+    if(L.length)card(key,o.no,'Order #'+o.no,L,{a6:1,tot:cfg.tot,hw:cfg.hw,it:(o.items||[]).map(function(i){return i.q+' x '+i.n;}).join(', ').slice(0,300),ty:(o.ot==='delivery'?'\uD83D\uDEF5 Delivery':o.ot==='table'?'\uD83C\uDF7D Table '+(o.tbl||''):'\uD83D\uDEB6 Walk-in / Parcel')+(o.name?' \u00B7 '+o.name:''),dv:o.ot==='delivery'?String(o.dvn||''):''});
     ko.push(id);
   });
   var np=Object.keys(newp).length;
