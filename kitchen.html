@@ -150,7 +150,7 @@ body:not([data-role=staff]) #pwb{display:none}
 <div id="list"></div>
 <script>
 (function(){
-  var KBUILD=55,KDATE="1 Jan 2027",EXPH=5,NEEDUNL=false,CLR=0,CLRARM=0;window.KBUILD=KBUILD;window.KDATE=KDATE;try{CLR=+localStorage.getItem('hr12-k-clr')||0;}catch(e){}
+  var KBUILD=56,KDATE="1 Jan 2027",EXPH=5,NEEDUNL=false,CLR=0,CLRARM=0;window.KBUILD=KBUILD;window.KDATE=KDATE;try{CLR=+localStorage.getItem('hr12-k-clr')||0;}catch(e){}
   var TABS_A=[['new','🆕','Naye','OK dabao'],['acc','🔥','Ban rahe','Ready karo'],['rdy','✅','Ready','Hide karo'],['all','📋','Sab KOT','sab orders']],TABS_S=[['new','🆕','Naya order','OK dabao'],['acc','🔥','Ban raha','Ready karo'],['rdy','✅','Order ready','Complete karo'],['done','📦','Order complete','ho chuke']],TABS=TABS_A,PREVCNT={},PREVTAB='new';
   var LASTSTAFF='',ME=null,ROLE='',KUR=null,USERS=null,UL=false,TRIES=0,LOCKT=0,SESSK='hr12-k-sess',ADMV='',ADMPW='',DELARM='',PTS={},PPH={},KPR=null,KVR=null,KV={};
   var ORD={},TAB='new',REF=null,SEEN={},FIRST=true,SOUND=true,AC=null,STAT='';
@@ -346,6 +346,7 @@ body:not([data-role=staff]) #pwb{display:none}
       its=x.it||(o?(o.items||[]).map(function(i){return i.q+' x '+i.n;}).join(', '):''),isD=(o&&o.ot==='delivery')||/Delivery/.test(String(x.ty||x.lb||'')),dv=ppDv(x),h='';
     if(ty||its)h+='<div style="margin-top:6px;padding:8px;border-radius:10px;background:#101a24;font-size:.9rem">'+(ty?'<div style="color:#9ab">'+esc(ty)+'</div>':'')+(its?'<div style="font-weight:700;margin-top:2px">'+esc(its)+'</div>':'')+'</div>';
     if(isD)h+='<div style="margin-top:6px;padding:7px 8px;border-radius:10px;background:#2a2410;color:#FFD27A;font-size:.88rem">\uD83D\uDEF5 Delivery ka point: <b>'+esc(dv||'delivery boy abhi tay nahi')+'</b>'+(String(x.id).indexOf('o:')===0?'<div style="color:#9ab;font-size:.8rem">Bill paid hone par alag card me aata hai, ya neeche \u2795 Staff jodo se yahin do.</div>':'')+'</div>';
+    if(!isD&&(String(x.id).indexOf('o:')===0||x.wt)&&(/Table/.test(String(x.ty||x.lb||''))||(o&&o.ot==='table'))){var wt=String(x.wt||'').trim();h+='<div style="margin-top:6px;padding:7px 8px;border-radius:10px;background:#10242a;color:#8FE3F5;font-size:.88rem">\uD83C\uDF7D Table service ka point: <b>'+esc(wt||'waiter abhi tay nahi')+'</b>'+(String(x.id).indexOf('o:')===0?'<div style="color:#9ab;font-size:.8rem">Bill paid hone par alag card me aata hai, ya neeche \u2795 Staff jodo se yahin do.</div>':'')+'</div>';}
     return h;}
   function ppHtml(){var L=ppList();if(!L.length)return '';var names=Object.keys(USERS||{});
     var h='<div style="font-weight:800;color:#F5B700;margin:10px 0 4px">\u2B50 Points approval ('+L.length+')</div>';
