@@ -1,7 +1,7 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <script>
 /* Self-update stub: BUILD is this file's version. A newer downloaded copy (Settings > App update) runs instead. */
-var BUILD=523,BDATE="1 Jan 2027";
+var BUILD=524,BDATE="1 Jan 2027";
 (function(){
   if(window.__ovr){try{localStorage.removeItem('hr12-ovr-boot');}catch(e){}return;}
   try{
@@ -3269,6 +3269,7 @@ function ptScan(){
     if(b.pt||b.canc||b.d==='opening'||!(b.ts>now-W)||b.ts<SN||!(b.pay>0))return;
     if(!(b.hid||billDue(b)<=0.004))return;
     var key='b:'+b.id;if(pend[key]||newp[key])return;
+    var ko0=KO&&KO[b.id];if(ko0&&ko0.st!=='cancelled'&&ko0.st!=='rejected'){ch.push(b.id);return;} /* kitchen order hai: delivery/table point usi ke 6 point wale card me */
     var L=[],ot=billOt(b);
     if(ot==='delivery'){var dv=null;try{dv=dlvOf(b);}catch(e){}ln(L,ptStaff(dv&&dv.n),cfg.dl,'Delivery');}
     else if(ot==='table'){ln(L,ptStaff(b.wt),cfg.tb,'Table service');}
@@ -3286,7 +3287,7 @@ function ptScan(){
     /* naya system: order accept par cfg.tot (6) point; admin batayega kisne tayar kiya, unko cfg.hw (1) har ek, baaki accept karne wale ko */
     dks.forEach(function(d){var A=ptStaff(o.ds[d].by);if(A&&!acc[A]){acc[A]=1;ln(L,A,cfg.tot,'Accept');}});
     if(!dks.length&&o.aby){var A2=ptStaff(o.aby);if(A2)ln(L,A2,cfg.tot,'Accept');}
-    if(L.length)card(key,o.no,'Order #'+o.no,L,{a6:1,tot:cfg.tot,hw:cfg.hw,it:(o.items||[]).map(function(i){return i.q+' x '+i.n;}).join(', ').slice(0,300),ty:(o.ot==='delivery'?'\uD83D\uDEF5 Delivery':o.ot==='table'?'\uD83C\uDF7D Table '+(o.tbl||''):'\uD83D\uDEB6 Walk-in / Parcel')+(o.name?' \u00B7 '+o.name:''),dv:o.ot==='delivery'?kOrdDv(id,o):'',wt:o.ot==='table'?kOrdWt(id):''});
+    if(L.length)card(key,o.no,'Order #'+o.no,L,{a6:1,tot:cfg.tot,hw:cfg.hw,dlp:cfg.dl,tbp:cfg.tb,it:(o.items||[]).map(function(i){return i.q+' x '+i.n;}).join(', ').slice(0,300),ty:(o.ot==='delivery'?'\uD83D\uDEF5 Delivery':o.ot==='table'?'\uD83C\uDF7D Table '+(o.tbl||''):'\uD83D\uDEB6 Walk-in / Parcel')+(o.name?' \u00B7 '+o.name:''),dv:o.ot==='delivery'?kOrdDv(id,o):'',wt:o.ot==='table'?kOrdWt(id):''});
     ko.push(id);
   });
   var np=Object.keys(newp).length;
