@@ -1,7 +1,7 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <script>
 /* Self-update stub: BUILD is this file's version. A newer downloaded copy (Settings > App update) runs instead. */
-var BUILD=522,BDATE="1 Jan 2027";
+var BUILD=523,BDATE="1 Jan 2027";
 (function(){
   if(window.__ovr){try{localStorage.removeItem('hr12-ovr-boot');}catch(e){}return;}
   try{
@@ -2474,13 +2474,13 @@ function balAfterPay(p){
   D.pays.forEach(function(q){if(q.cid===p.cid&&(q.ts<p.ts||(q.ts===p.ts&&q.id<=p.id)))b-=q.amt;});
   return r2(b);
 }
-async function drawPayRcpt(p){
+async function drawPayRcpt(p,qr){
   await fontsReady();
   var cu=getRec('custs',p.cid)||{},after=balAfterPay(p),before=r2(after+p.amt);
   var SC=2,W=420,M=20,c=document.createElement('canvas');
-  var PT=payParts(p),ptot=0;PT.forEach(function(x){ptot=r2(ptot+x.amt);});var extra=r2(p.amt-ptot);if(!PT.length||extra<=0)extra=0;var NR=PT.length+(extra>0?1:0);c.width=W*SC;c.height=(800+NR*30)*SC;
+  var PT=payParts(p),ptot=0;PT.forEach(function(x){ptot=r2(ptot+x.amt);});var extra=r2(p.amt-ptot);if(!PT.length||extra<=0)extra=0;var NR=PT.length+(extra>0?1:0);c.width=W*SC;c.height=((800+NR*30+(qr?360:0)))*SC;
   var g=c.getContext('2d');g.scale(SC,SC);
-  g.fillStyle='#ffffff';g.fillRect(0,0,W,800+NR*30);
+  g.fillStyle='#ffffff';g.fillRect(0,0,W,(800+NR*30+(qr?360:0)));
   function hr(y){g.strokeStyle='#C5D6DF';g.lineWidth=1;g.beginPath();g.moveTo(M,y);g.lineTo(W-M,y);g.stroke();}
   function row(l,v,y,col){g.fillStyle='#12222C';g.textAlign='left';g.fillText(l,M,y);g.fillStyle=col||'#12222C';g.textAlign='right';g.fillText(v,W-M,y);g.textAlign='left';}
   g.fillStyle='#FFE81A';g.fillRect(0,0,W,80);
@@ -2520,6 +2520,7 @@ async function drawPayRcpt(p){
   y+=84;
   g.fillStyle='#4C6272';g.textAlign='center';g.font=F(600,14);g.fillText('Thank you! '+SHOP_NAME,W/2,y);
   y+=30;
+  if(qr&&coBillOn()&&typeof QRCode!=='undefined'){try{var hq=document.createElement('div');makeQr(hq,COLINK,360);var qc=hq.querySelector('canvas');if(qc&&qc.width>0){y+=6;g.fillStyle='#12222C';g.font=F(800,18);g.textAlign='center';g.fillText('Dobara order karne ke liye scan karein',W/2,y);y+=12;g.strokeStyle='#1B7F4B';g.lineWidth=4;g.strokeRect(W/2-126,y,252,252);g.imageSmoothingEnabled=false;g.drawImage(qc,W/2-120,y+6,240,240);g.imageSmoothingEnabled=true;y+=252+26;g.fillStyle='#1B7F4B';g.font=F(700,13);g.fillText(COLINK.replace('https://',''),W/2,y);y+=26;}}catch(e){}}
   var out=document.createElement('canvas');out.width=W*SC;out.height=y*SC;
   out.getContext('2d').drawImage(c,0,0);
   return out;
@@ -2532,10 +2533,10 @@ function sendPayRcpt(p){
   var cu=getRec('custs',p.cid)||{};if(!cu.mob||p.mode==='disc')return;
   askSend('Payment '+money(p.amt)+' save ho gaya. Receipt customer ko bhejni hai?',function(){sendPayRcpt0(p);},(p.parts&&p.parts.length)||p.bid?function(){sendPayRcpt0(Object.assign({},p,{showBills:true}));}:null,'Send + "Ye payment in bills me lagi" list');
 }
-function sendPayRcpt0(p){
+function sendPayRcpt0(p,qr){
   var cu=getRec('custs',p.cid)||{};if(!cu.mob||p.mode==='disc')return;
   WATEXT=payText(p);
-  shareImage(function(){return drawPayRcpt(p);},'Payment-'+dateKey(new Date(p.ts))+'-'+cu.mob+'.jpg',cu.name,cu.mob,'Payment receipt');
+  shareImage(function(){return drawPayRcpt(p,qr);},'Payment-'+dateKey(new Date(p.ts))+'-'+cu.mob+'.jpg',cu.name,cu.mob,'Payment receipt');
 }
 function payParts(p){
   if(!p.showBills)return [];
@@ -2736,7 +2737,7 @@ function bSheet(id){
     else if(k==='cash'||k==='onl'){
       var due=billDue(r),md=k==='onl'?'online':'cash';
       if(due>0&&r.cust&&t.getAttribute('data-arm')!=='1'){t.setAttribute('data-arm','1');t.setAttribute('data-keep',t.textContent);t.textContent=money(due)+' '+(k==='onl'?'Online':'Cash')+' mila? Dobara dabao';setTimeout(function(){try{if(t.getAttribute('data-arm')==='1'){t.removeAttribute('data-arm');t.textContent=t.getAttribute('data-keep');}}catch(e){}},5000);return;}
-      if(due>0&&r.cust){var ts=Date.now(),rp={id:'p'+ts.toString(36)+Math.floor(Math.random()*1296).toString(36),cid:r.cust,bid:r.id,ts:ts,d:dateKey(new Date(ts)),amt:due,mode:md,note:'Bill #'+r.no};put('pays',rp);renderData();renderAll();say('Payment '+money(due)+' ('+(md==='online'?'Online':'Cash')+') save hua');sendView(money(due)+' ('+(md==='online'?'Online':'Cash')+') mil gaya — receipt customer ko bhejein?',function(){d.remove();sendPayRcpt0(rp);});var ub=document.createElement('button');ub.type='button';ub.className='btn';ub.setAttribute('data-b','undo');ub.setAttribute('data-pid',rp.id);ub.style.cssText=BS+';margin-top:8px';ub.textContent='↩ Galti se ho gaya — payment hatao';d.firstElementChild.appendChild(ub);}
+      if(due>0&&r.cust){var ts=Date.now(),rp={id:'p'+ts.toString(36)+Math.floor(Math.random()*1296).toString(36),cid:r.cust,bid:r.id,ts:ts,d:dateKey(new Date(ts)),amt:due,mode:md,note:'Bill #'+r.no};put('pays',rp);renderData();renderAll();say('Payment '+money(due)+' ('+(md==='online'?'Online':'Cash')+') save hua');sendView(money(due)+' ('+(md==='online'?'Online':'Cash')+') mil gaya — receipt customer ko bhejein?',function(){d.remove();sendPayRcpt0(rp,true);});var ub=document.createElement('button');ub.type='button';ub.className='btn';ub.setAttribute('data-b','undo');ub.setAttribute('data-pid',rp.id);ub.style.cssText=BS+';margin-top:8px';ub.textContent='↩ Galti se ho gaya — payment hatao';d.firstElementChild.appendChild(ub);}
       else sendView('Payment pehle se clear hai. Thank you message bhejein?',null);
     }
     else if(k==='ksend'){kSend(fresh(),true);kRefreshSheet();msg('Kitchen ko order bhej diya');}
