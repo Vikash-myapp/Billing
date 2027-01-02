@@ -1,7 +1,7 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <script>
 /* Self-update stub: BUILD is this file's version. A newer downloaded copy (Settings > App update) runs instead. */
-var BUILD=532,BDATE="1 Jan 2027";
+var BUILD=533,BDATE="1 Jan 2027";
 (function(){
   if(window.__ovr){try{localStorage.removeItem('hr12-ovr-boot');}catch(e){}return;}
   try{
@@ -3396,6 +3396,8 @@ function kCancel(id){var ex=KO[id];if(ex&&ex.st!=='cancelled'&&ex.st!=='done')kP
 function kDur(ms){var s=Math.max(0,Math.round(ms/1000)),m=Math.floor(s/60);s=s%60;return m>0?m+' min'+(s?' '+s+' sec':''):s+' sec';}
 function kTm(x){return x?new Date(x).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}):'';}
 function kWho(o,min){var ds=o&&o.ds;if(!ds)return '';var rk={accepted:1,ready:2,done:3},out=[];Object.keys(ds).forEach(function(d){var st=ds[d]&&ds[d].st;if(rk[st]>=(min||1))out.push(d);});return out.join(', ');}
+/* OK karne wale ka naam */
+function kBy(o){var out=[],ds=(o&&o.ds)||{};function add(n){n=String(n||'').trim();if(n&&out.indexOf(n)<0)out.push(n);}Object.keys(ds).forEach(function(d){var x=ds[d];if(x&&{accepted:1,ready:1,done:1}[x.st])add(x.by);});if(!out.length&&o)add(o.aby);return esc(out.join(', '));}
 function kDeptLines(o){
   if(!o||!o.ds)return '';var seen={},ds=o.ds,names=[];
   (o.items||[]).forEach(function(i){if(i.d&&!seen[i.d]){seen[i.d]=1;names.push(i.d);}});Object.keys(ds).forEach(function(d){if(!seen[d]){seen[d]=1;names.push(d);}});
@@ -3412,7 +3414,7 @@ function kChip(b){
   if(o.st==='done')return ' <span class="rdytag">\u2705 Kitchen: complete</span>'+pm;
   if(o.ds&&o.st!=='rejected'){var dk=Object.keys(o.ds).filter(function(d){return o.ds[d]&&o.ds[d].st!=='rejected';});if(dk.length&&dk.every(function(d){var z=o.ds[d].st;return z==='ready'||z==='done';})){o=Object.assign({},o,{st:'ready'});}}
   var rjd=o.ds?Object.keys(o.ds).filter(function(d){return o.ds[d]&&o.ds[d].st==='rejected';}).join(', '):'';
-  var w=kWho(o),t=(rjd&&o.st!=='rejected')?'\u26D4 '+rjd+' reject'+(w?' \u00B7 \u2705 '+w:''):o.st==='new'?(w?'\u2705 '+w+' OK, baaki wait':'\uD83D\uDC68\u200D\uD83C\uDF73 Kitchen: wait'):o.st==='accepted'?'\u2705 Kitchen OK'+(w?' ('+w+')':''):o.st==='ready'?'\uD83C\uDF7D Kitchen: ready':o.st==='rejected'?'\u274C Kitchen: reject':'';
+  var w=kWho(o),t=(rjd&&o.st!=='rejected')?'\u26D4 '+rjd+' reject'+(w?' \u00B7 \u2705 '+w:''):o.st==='new'?(w?'\u2705 '+w+' OK, baaki wait':'\uD83D\uDC68\u200D\uD83C\uDF73 Kitchen: wait'):o.st==='accepted'?(kBy(o)?'\u2705 '+kBy(o)+' ne OK kiya':'\u2705 Kitchen OK'+(w?' ('+w+')':'')):o.st==='ready'?'\uD83C\uDF7D '+(kBy(o)?kBy(o)+': ':'Kitchen: ')+'ready':o.st==='rejected'?'\u274C Kitchen: reject':'';
   return (t?' <span class="rdytag" style="'+(o.st==='new'?'background:#FFF1D6;color:#7A4A00':o.st==='rejected'?'background:#FDECEA;color:#B3261E':'')+'">'+t+'</span>':'')+pm;
 }
 function kAccText(r){
@@ -3438,7 +3440,7 @@ function kBlock(r){
   var tm=function(x){return x?new Date(x).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}):'';};
   if(o.st==='new')return box('#FFF1D6','#7A4A00','\u23F3 Kitchen ke OK ka intezaar...')+kDeptLines(o)+kReBox(r);
   if(o.st==='rejected'||(o.st==='done'&&o.xt&&!o.at))return box('#FDECEA','#B3261E','\u274C Kitchen ne order reject kiya'+(o.rr?'<br><span style="font-weight:600">Karan: '+esc(o.rr)+'</span>':''))+'<button type="button" class="btn small" style="margin:0 0 8px" data-b="ksend">Dobara bhejo</button>';
-  h=box('#E4F5EA','#17703A',o.st==='ready'?'\uD83C\uDF7D Kitchen: order ready ('+tm(o.rt)+(o.rt&&o.ts?' \u00B7 '+kDur(o.rt-o.ts)+' lage':'')+')':'\u2705 Kitchen ne order accept kiya ('+tm(o.at)+')')+kDeptLines(o);
+  h=box('#E4F5EA','#17703A',o.st==='ready'?'\uD83C\uDF7D Kitchen: order ready ('+tm(o.rt)+(o.rt&&o.ts?' \u00B7 '+kDur(o.rt-o.ts)+' lage':'')+')':'\u2705 '+(kBy(o)||'Kitchen')+' ne order accept kiya ('+tm(o.at)+')')+kDeptLines(o);
   if(KPM[o.pm])h+=box('#E8F0FE','#174EA6','Payment (Kitchen se): '+KPM[o.pm]);
   if(mob.length===10)h+='<a class="btn primary" style="'+KBS+'" data-b="kacc" target="_blank" rel="noopener" href="'+chatHref(mob,kAccText(r)).replace(/"/g,'&quot;')+'">\u2705 Order Accepted \u2192 Send customer</a>';
   return h;
