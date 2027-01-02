@@ -156,7 +156,7 @@ body:not([data-role=staff]) #pwb{display:none}
 <div id="list"></div>
 <script>
 (function(){
-  var KBUILD=64,KDATE="2 Jan 2027",EXPH=5,NEEDUNL=false,CLR=0,CLRARM=0;window.KBUILD=KBUILD;window.KDATE=KDATE;try{CLR=+localStorage.getItem('hr12-k-clr')||0;}catch(e){}
+  var KBUILD=65,KDATE="2 Jan 2027",EXPH=5,NEEDUNL=false,CLR=0,CLRARM=0;window.KBUILD=KBUILD;window.KDATE=KDATE;try{CLR=+localStorage.getItem('hr12-k-clr')||0;}catch(e){}
   var TABS_A=[['new','🆕','Naye','OK dabao'],['acc','🔥','Ban rahe','Ready karo'],['rdy','✅','Ready','Hide karo'],['all','📋','Sab KOT','sab orders']],TABS_S=[['new','🆕','Naya order','OK dabao'],['acc','🔥','Ban raha','Ready karo'],['rdy','✅','Order ready','Complete karo'],['done','📦','Order complete','ho chuke']],TABS_V=[['new','🆕','Naya order','naye'],['all','📋','Sab order','sab'],['usr','👥','Users','list']],TABS=TABS_A,PREVCNT={},PREVTAB='new';
   var LASTSTAFF='',ME=null,ROLE='',KUR=null,USERS=null,UL=false,TRIES=0,LOCKT=0,SESSK='hr12-k-sess',ADMV='',ADMPW='',DELARM='',PTS={},PPH={},KPR=null,KVR=null,KV={};
   var ORD={},TAB='new',REF=null,SEEN={},FIRST=true,SOUND=true,AC=null,STAT='';
@@ -325,13 +325,35 @@ body:not([data-role=staff]) #pwb{display:none}
   }
   function vwCnt(A){var c={n:0,r:0,y:0,d:0};A.forEach(function(o){if(o.st==='done')c.d++;else if(o.st==='rejected'||o.st==='cancelled'||isStale(o))return;else if(o.st==='accepted')c.r++;else if(o.st==='ready')c.y++;else c.n++;});return c;}
   function vwStrip(A){var c=vwCnt(A);return '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:0 0 10px"><div class="empty" style="padding:8px 2px;margin:0"><b style="font-size:1.3rem">'+c.n+'</b><br><small>🆕 Naya</small></div><div class="empty" style="padding:8px 2px;margin:0"><b style="font-size:1.3rem">'+c.r+'</b><br><small>🔥 Chal raha</small></div><div class="empty" style="padding:8px 2px;margin:0"><b style="font-size:1.3rem">'+c.y+'</b><br><small>✅ Ready</small></div><div class="empty" style="padding:8px 2px;margin:0"><b style="font-size:1.3rem">'+c.d+'</b><br><small>📦 Complete</small></div></div>';}
-  function vwUsers(){var now=Date.now(),st={};Object.keys(USERS||{}).forEach(function(n){st[n]={r:0,d:0,v:0};});
+  var VU='',VDAY='';
+  function dkey(t){var d=new Date(t);return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}
+  function dlab(k){var p=k.split('-'),d=new Date(+p[0],+p[1]-1,+p[2]),n=['Ravi','Som','Mangal','Budh','Guru','Shukra','Shani'];return p[2]+'/'+p[1]+'/'+p[0]+' ('+n[d.getDay()]+')';}
+  function vwMine(o,n){if(!o||!o.id)return '';var r='';if(o.aby===n)r='accept';Object.keys(o.ds||{}).forEach(function(d){var x=o.ds[d];if(x&&x.by===n&&x.st!=='rejected')r='accept';});if(o.st==='done'&&o.dvn===n)r=r?r:'delivery';return r;}
+  function vwDetail(n){var u=USERS[n];if(!u){VU='';return '';}var tk=dkey(Date.now());if(!VDAY)VDAY=tk;
+    var run=[],dn=[],days={};
+    Object.keys(ORD).forEach(function(k){var o=ORD[k];if(!vwMine(o,n))return;if(o.st==='done'){dn.push(o);days[dkey(o.ts||0)]=1;}else if(o.st!=='rejected'&&o.st!=='cancelled'&&!isStale(o))run.push(o);});
+    var dd=dn.filter(function(o){return dkey(o.ts||0)===VDAY;}).sort(function(a,b){return b.ts-a.ts;});
+    run.sort(function(a,b){return a.ts-b.ts;});
+    var rl=u.role==='admin'?'👑 Admin':u.role==='viewer'?'👁 Viewer':(u.dlv?'🛵 Delivery':'👤 Staff'),bs='style="padding:10px 14px;border-radius:10px;border:0;background:#3A4C58;color:#fff;font-size:1rem"';
+    return '<button type="button" '+bs+' data-vb="1">← Users list</button><div class="empty" style="margin:10px 0"><b style="font-size:1.2rem">'+esc(n)+'</b> <small>'+rl+'</small><br><small>🔥 Chal rahe: '+run.length+' · 📦 Complete (sab din): '+dn.length+'</small></div>'+
+    '<div style="font-weight:700;margin:8px 0">🔥 Chal rahe orders ('+run.length+')</div>'+(run.length?run.map(function(o){return card(view(o));}).join(''):'<div class="empty">Abhi koi order nahi chal raha</div>')+
+    '<div style="font-weight:700;margin:14px 0 6px">📦 Complete orders — date ke hisab se</div><div style="display:flex;gap:6px;align-items:center;margin-bottom:8px"><button type="button" '+bs+' data-vdn="-1">◀</button><input type="date" data-vdi="1" value="'+VDAY+'" max="'+tk+'" style="flex:1;min-width:0;padding:10px;border-radius:10px;border:0;font-size:1rem"><button type="button" '+bs+' data-vdn="1"'+(VDAY>=tk?' disabled style="opacity:.4;padding:10px 14px;border-radius:10px;border:0;background:#3A4C58;color:#fff;font-size:1rem"':'')+'>▶</button></div>'+
+    '<div style="margin:0 0 8px"><small>'+dlab(VDAY)+' — <b>'+dd.length+'</b> order complete</small>'+(VDAY!==tk?' <button type="button" '+bs+' data-vdn="0">Aaj</button>':'')+'</div>'+
+    (dd.length?dd.map(function(o){return card(view(o));}).join(''):'<div class="empty">Is din koi complete order nahi'+(Object.keys(days).length?'<br><small>Complete order wale din: '+Object.keys(days).sort().reverse().slice(0,6).map(dlab).join(', ')+'</small>':'')+'</div>');}
+  function vwUsers(){if(VU&&USERS&&USERS[VU])return vwDetail(VU);VU='';var now=Date.now(),st={};Object.keys(USERS||{}).forEach(function(n){st[n]={r:0,d:0,v:0};});
     Object.keys(ORD).forEach(function(k){var o=ORD[k];if(!o||(o.ts||0)<=CLR||now-(o.ts||0)>=36*3600*1000)return;var live=o.st!=='rejected'&&o.st!=='cancelled'&&!isStale(o),nm={};if(o.aby)nm[o.aby]=1;Object.keys(o.ds||{}).forEach(function(d){var x=o.ds[d];if(x&&x.by&&x.st!=='rejected')nm[x.by]=1;});
       Object.keys(nm).forEach(function(n){if(!st[n])return;if(o.st==='done')st[n].d++;else if(live)st[n].r++;});if(o.st==='done'&&o.dvn&&st[o.dvn])st[o.dvn].v++;});
     var names=Object.keys(USERS||{}).sort(function(a,b){var ra=USERS[a].role==='admin'?0:USERS[a].role==='viewer'?2:1,rb=USERS[b].role==='admin'?0:USERS[b].role==='viewer'?2:1;return ra-rb||a.localeCompare(b);});
     if(!names.length)return '<div class="empty">Koi user nahi</div>';
     return names.map(function(n){var u=USERS[n],s=st[n],rl=u.role==='admin'?'👑 Admin':u.role==='viewer'?'👁 Viewer':(u.dlv?'🛵 Delivery':'👤 Staff'),dp=(u.dep&&u.dep.length)?' · '+u.dep.join(', '):'';
-      return '<div class="card"><div class="top"><div><div class="no" style="font-size:1.15rem">'+esc(n)+'</div><span class="tag">'+rl+esc(dp)+'</span></div></div><div style="display:flex;gap:14px;margin-top:8px"><div>🔥 Chal rahe<br><b style="font-size:1.3rem">'+s.r+'</b></div><div>📦 Complete<br><b style="font-size:1.3rem">'+s.d+'</b></div>'+(u.dlv?'<div>🛵 Delivery<br><b style="font-size:1.3rem">'+s.v+'</b></div>':'')+'</div></div>';}).join('');}
+      return '<div class="card" data-vu="'+esc(n)+'" style="cursor:pointer"><div class="top"><div><div class="no" style="font-size:1.15rem">'+esc(n)+'</div><span class="tag">'+rl+esc(dp)+'</span></div></div><div style="display:flex;gap:14px;margin-top:8px"><div>🔥 Chal rahe<br><b style="font-size:1.3rem">'+s.r+'</b></div><div>📦 Complete<br><b style="font-size:1.3rem">'+s.d+'</b></div>'+(u.dlv?'<div>🛵 Delivery<br><b style="font-size:1.3rem">'+s.v+'</b></div>':'')+'</div></div>';}).join('');}
+  document.addEventListener('click',function(e){if(ROLE!=='viewer')return;var t=e.target.closest&&e.target.closest('[data-vu],[data-vb],[data-vdn],[data-tab]');if(!t)return;
+    if(t.hasAttribute('data-tab')){if(t.getAttribute('data-tab')==='usr')VU='';return;}
+    if(t.hasAttribute('data-vu')){VU=t.getAttribute('data-vu');VDAY=dkey(Date.now());}
+    else if(t.hasAttribute('data-vb'))VU='';
+    else{if(t.disabled)return;var k=+t.getAttribute('data-vdn'),p=VDAY.split('-'),d=new Date(+p[0],+p[1]-1,+p[2]);if(k===0)d=new Date();else d.setDate(d.getDate()+k);VDAY=dkey(d.getTime());if(VDAY>dkey(Date.now()))VDAY=dkey(Date.now());}
+    render(0);window.scrollTo(0,0);},true);
+  document.addEventListener('change',function(e){var t=e.target;if(ROLE==='viewer'&&t&&t.getAttribute&&t.getAttribute('data-vdi')){if(t.value){VDAY=t.value;if(VDAY>dkey(Date.now()))VDAY=dkey(Date.now());}render(0);}},true);
   function render(dir){
     var A=list(true),cnt={all:A.length};TABS.forEach(function(t){cnt[t[0]]=0;});
     A.forEach(function(o){var b=tabOf(o);if(b&&cnt[b]!=null)cnt[b]++;});
@@ -560,8 +582,8 @@ body:not([data-role=staff]) #pwb{display:none}
     var nt=function(t){return '<div class="sub" style="text-align:left;font-weight:700;color:#FFD27A">'+t+'</div>';};
     if(isBoy())acts=o.st==='ready'?'<button class="btn gr" data-a="done" data-id="'+esc(o.id)+'">✅ Delivery complete</button>':nt('👨‍🍳 Kitchen bana rahi hai');
     else if(ROLE==='staff'&&o.st==='ready'&&o.ot==='delivery'&&boys().length)acts=nt('🛵 Delivery boy complete karega'+(o.dvn?' ('+esc(o.dvn)+')':''));
-    if(TAB==='all'||TAB==='done')acts='';
-    return '<div class="card '+esc(o.st)+'"><div class="top"><div><div class="no">#'+esc(o.no)+((TAB==='all'||TAB==='done')?'<span class="stl">'+(ROLE==='viewer'&&o.st==='done'?'📦 Complete':SL[o.st])+'</span>':'')+'</div><span class="tag">'+esc(otLabel(o))+'</span>'+(o.name?' <span style="color:var(--mut)">'+esc(o.name)+'</span>':'')+'</div><div class="ago'+(late?' late':'')+'">'+esc(ago(o.ts))+'</div></div>'+
+    if(TAB==='all'||TAB==='done'||TAB==='usr')acts='';
+    return '<div class="card '+esc(o.st)+'"><div class="top"><div><div class="no">#'+esc(o.no)+((TAB==='all'||TAB==='done'||TAB==='usr')?'<span class="stl">'+(ROLE==='viewer'&&o.st==='done'?'📦 Complete':SL[o.st])+'</span>':'')+'</div><span class="tag">'+esc(otLabel(o))+'</span>'+(o.name?' <span style="color:var(--mut)">'+esc(o.name)+'</span>':'')+'</div><div class="ago'+(late?' late':'')+'">'+esc(ago(o.ts))+'</div></div>'+
       cu+dstHtml(o)+(o.ch&&o.ch.t?'<div style="margin:6px 0;padding:10px;border-radius:10px;background:#FDECEA;color:#7A1A12;font-weight:700">🔁 Order REPLACE hua<div style="font-weight:600;margin:4px 0">Pehle: <s>'+esc(o.ch.f)+'</s></div><div style="margin:4px 0">Ab: '+esc(o.ch.t)+'</div><button type="button" class="btn ok" data-chok="'+esc(o.id)+'" style="width:100%">✔ Samajh gaya — naya order rakho</button></div>':'')+(o.bn?'<div style="margin:6px 0;padding:8px 10px;border-radius:10px;background:#FFF1D6;color:#7A4A00;font-weight:700">\uD83D\uDCDD Note: '+esc(o.bn)+'</div>':'')+'<div class="items">'+(o.items||[]).map(function(i){var x=o.rejd&&o.rejd.indexOf(i.d||'')>=0&&o.st!=='rejected';return '<div class="it"'+(x?' style="opacity:.6"':'')+'><span class="q">'+esc(i.q)+' x</span><span'+(x?' style="text-decoration:line-through"':'')+'>'+esc(iname(i))+'</span>'+(i.nt?'<div style="flex-basis:100%;margin:2px 0 0 34px;color:#b25a00;font-weight:700;font-size:.9rem">\uD83D\uDCDD '+esc(i.nt)+'</div>':'')+(x?'<span class="rsn" style="margin-left:8px">⛔ Reject'+(o.rjr[i.d||'']?': '+esc(o.rjr[i.d||'']):'')+'</span>':'')+'</div>';}).join('')+'</div>'+b+fw+'<div class="acts">'+acts+'</div></div>';
   }
   function act(id,st,reason,pm){
