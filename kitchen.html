@@ -128,7 +128,8 @@ header h1{font-size:1rem;margin:0;flex:1;white-space:nowrap}
 body[data-role=staff] #snd,body[data-role=staff] #tnb,body[data-role=staff] #cfgb,body[data-role=staff] #adb,body[data-role=staff] #ptb{display:none}
 body[data-role=staff][data-st="1"] #tnb{display:inline-block}
 body:not([data-role]) #snd,body:not([data-role]) #tnb,body:not([data-role]) #adb,body:not([data-role]) #lgo,body[data-role=""] #adb,body[data-role=""] #lgo{display:none}
-body[data-role=admin] #adb,body[data-role=admin] #ptb,body[data-role=admin] #lgo,body[data-role=staff] #lgo{display:inline-block}
+body[data-role=admin] #adb,body[data-role=admin] #ptb,body[data-role=admin] #lgo,body[data-role=staff] #lgo,body[data-role=viewer] #lgo{display:inline-block}
+body[data-role=viewer] #snd,body[data-role=viewer] #tnb,body[data-role=viewer] #cfgb,body[data-role=viewer] #adb,body[data-role=viewer] #ptb,body[data-role=viewer] #pwb,body[data-role=viewer] .card .btn,body[data-role=viewer] [data-chok],body[data-role=viewer] [data-fw]{display:none!important}
 #ptb{display:none}
 
 /* chhoti screen par kuch bahar na nikle */
@@ -155,7 +156,7 @@ body:not([data-role=staff]) #pwb{display:none}
 <div id="list"></div>
 <script>
 (function(){
-  var KBUILD=61,KDATE="1 Jan 2027",EXPH=5,NEEDUNL=false,CLR=0,CLRARM=0;window.KBUILD=KBUILD;window.KDATE=KDATE;try{CLR=+localStorage.getItem('hr12-k-clr')||0;}catch(e){}
+  var KBUILD=62,KDATE="2 Jan 2027",EXPH=5,NEEDUNL=false,CLR=0,CLRARM=0;window.KBUILD=KBUILD;window.KDATE=KDATE;try{CLR=+localStorage.getItem('hr12-k-clr')||0;}catch(e){}
   var TABS_A=[['new','🆕','Naye','OK dabao'],['acc','🔥','Ban rahe','Ready karo'],['rdy','✅','Ready','Hide karo'],['all','📋','Sab KOT','sab orders']],TABS_S=[['new','🆕','Naya order','OK dabao'],['acc','🔥','Ban raha','Ready karo'],['rdy','✅','Order ready','Complete karo'],['done','📦','Order complete','ho chuke']],TABS=TABS_A,PREVCNT={},PREVTAB='new';
   var LASTSTAFF='',ME=null,ROLE='',KUR=null,USERS=null,UL=false,TRIES=0,LOCKT=0,SESSK='hr12-k-sess',ADMV='',ADMPW='',DELARM='',PTS={},PPH={},KPR=null,KVR=null,KV={};
   var ORD={},TAB='new',REF=null,SEEN={},FIRST=true,SOUND=true,AC=null,STAT='';
@@ -553,6 +554,7 @@ body:not([data-role=staff]) #pwb{display:none}
       cu+dstHtml(o)+(o.ch&&o.ch.t?'<div style="margin:6px 0;padding:10px;border-radius:10px;background:#FDECEA;color:#7A1A12;font-weight:700">🔁 Order REPLACE hua<div style="font-weight:600;margin:4px 0">Pehle: <s>'+esc(o.ch.f)+'</s></div><div style="margin:4px 0">Ab: '+esc(o.ch.t)+'</div><button type="button" class="btn ok" data-chok="'+esc(o.id)+'" style="width:100%">✔ Samajh gaya — naya order rakho</button></div>':'')+(o.bn?'<div style="margin:6px 0;padding:8px 10px;border-radius:10px;background:#FFF1D6;color:#7A4A00;font-weight:700">\uD83D\uDCDD Note: '+esc(o.bn)+'</div>':'')+'<div class="items">'+(o.items||[]).map(function(i){var x=o.rejd&&o.rejd.indexOf(i.d||'')>=0&&o.st!=='rejected';return '<div class="it"'+(x?' style="opacity:.6"':'')+'><span class="q">'+esc(i.q)+' x</span><span'+(x?' style="text-decoration:line-through"':'')+'>'+esc(iname(i))+'</span>'+(i.nt?'<div style="flex-basis:100%;margin:2px 0 0 34px;color:#b25a00;font-weight:700;font-size:.9rem">\uD83D\uDCDD '+esc(i.nt)+'</div>':'')+(x?'<span class="rsn" style="margin-left:8px">⛔ Reject'+(o.rjr[i.d||'']?': '+esc(o.rjr[i.d||'']):'')+'</span>':'')+'</div>';}).join('')+'</div>'+b+fw+'<div class="acts">'+acts+'</div></div>';
   }
   function act(id,st,reason,pm){
+    if(ROLE==='viewer')return;
     var o=ORD[id];if(!o)return;
     if(ROLE==='staff'&&ME&&!isBoy()&&(st==='ready'||st==='done')){var gb=view(o).accBy;if(gb&&gb!==ME.name){toast('🔒 '+gb+' ne accept kiya — wahi karega');return;}}
     var now=Date.now(),f=st==='accepted'?'at':st==='ready'?'rt':st==='rejected'?'xt':'dt',m={},vw=view(o);m[id]={};
@@ -585,6 +587,7 @@ body:not([data-role=staff]) #pwb{display:none}
   function msgMine(m){if(!m.to)return true;if(m.to.slice(0,2)==='s:')return !!(ME&&ME.name&&ME.name.toLowerCase()===m.to.slice(2).toLowerCase());return !SEL.length||SEL.indexOf(m.to)>=0;}
   function msgPend(){return Object.keys(MSGS).map(function(k){var m=MSGS[k];if(m&&!m.id)m.id=k;return m;}).filter(function(m){return m&&m.txt&&!m.ak&&msgMine(m)&&Date.now()-(m.ts||0)<12*3600*1000;}).sort(function(a,b){return (a.ts||0)-(b.ts||0);});}
   function msgCheck(){
+    if(ROLE==='viewer'){var bx0=$('#msgm');if(bx0){bx0.hidden=true;bx0.innerHTML='';}return;}
     var P=msgPend(),box=$('#msgm');if(!box)return;
     if(!P.length){box.hidden=true;box.innerHTML='';return;}
     var fresh=P.filter(function(m){return !MSEEN[m.id];});
@@ -653,6 +656,7 @@ body:not([data-role=staff]) #pwb{display:none}
     el.innerHTML=h+'</div>';
   }
   function resultCheck(){
+    if(ROLE==='viewer')return;
     if(!ME||ROLE==='')return;var pk=prevMk(),mo=Object.assign({},(PTS.months||{})[pk]||{},(PTS.extra||{})[pk]||{});if(!Object.keys(mo).length)return;
     var sk='hr12-k-res-'+pk;try{if(localStorage.getItem(sk))return;localStorage.setItem(sk,'1');}catch(e){}
     var r=rank(pk);if(r.length&&r[0][1]>0){var el=$('#ldb');el.hidden=false;drawLdb();toast('🏆 '+mLabel(pk)+' ka result: '+r[0][0]+' (⭐ '+r[0][1]+') — naya mahina shuru!');}
@@ -675,7 +679,7 @@ body:not([data-role=staff]) #pwb{display:none}
   }
   function applyCfg(u){
     SEL=(u.dep||[]).slice();EVS.forEach(function(e){SND[e[0]]=e[2];});var sn=u.snd||{};for(var k in sn)if(sn[k])SND[k]=sn[k];
-    VOICE=Object.assign({},DEFAULTS_V,u.voice||{});SOUND=u.on!==false;
+    VOICE=Object.assign({},DEFAULTS_V,u.voice||{});if(u.role==='viewer')VOICE.on=false;SOUND=u.on!==false;
     try{localStorage.setItem('hr12-k-dep',JSON.stringify(SEL));localStorage.setItem('hr12-k-snd',SOUND?'1':'0');}catch(e){}
     saveSnd();$('#snd').textContent=SOUND?'🔔 Awaaz ON':'🔕 Awaaz OFF';
   }
@@ -688,11 +692,11 @@ body:not([data-role=staff]) #pwb{display:none}
   }
   function setMe(name){
     var u=USERS&&USERS[name];if(!u)return;
-    var first=!ME;ME={name:name,role:u.role==='admin'?'admin':'staff'};ROLE=ME.role;setTimeout(function(){try{clRender();}catch(e){}},50);
+    var first=!ME;ME={name:name,role:u.role==='admin'?'admin':(u.role==='viewer'?'viewer':'staff')};ROLE=ME.role;setTimeout(function(){try{clRender();}catch(e){}},50);
     try{localStorage.setItem(SESSK,JSON.stringify({u:name,h:u.h}));}catch(e){}
     setRoleUi();
-    if(first){if(ROLE==='staff')applyCfg(u);else loadAdminLocal();TAB='new';}
-    else if(ROLE==='staff')applyCfg(u);
+    if(first){if(ROLE==='staff'||ROLE==='viewer')applyCfg(u);else loadAdminLocal();TAB='new';}
+    else if(ROLE==='staff'||ROLE==='viewer')applyCfg(u);
     $('#lg').hidden=true;render();try{msgCheck();}catch(e){}try{resultCheck();}catch(e){}
   }
   function pwOpen(){
@@ -721,7 +725,7 @@ body:not([data-role=staff]) #pwb{display:none}
     if(ME&&ROLE==='admin'&&REF){var sl=Object.keys(USERS).filter(function(n){return USERS[n]&&USERS[n].role==='staff';}).sort(),sj=JSON.stringify(sl);if(sj!==LASTSTAFF){LASTSTAFF=sj;REF.set({staff:sl},{merge:true}).then(null,function(){});}}
     if(ME){var u=USERS[ME.name],ss=null;try{ss=JSON.parse(localStorage.getItem(SESSK)||'null');}catch(e){}
       if(!u||(ss&&ss.h&&ss.h!==u.h)){toast('Aapka login badal gaya — dobara login karo');logout();return;}
-      if(u.role!=='admin'&&ROLE==='staff')applyCfg(u);
+      if(u.role!=='admin'&&(ROLE==='staff'||ROLE==='viewer'))applyCfg(u);
       if(!$('#adm').hidden&&!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#adm')&&/INPUT|SELECT/.test(document.activeElement.tagName)))drawAdm();
       render();return;}
     authShow();
@@ -755,15 +759,16 @@ body:not([data-role=staff]) #pwb{display:none}
     if(ADT==='pts'){var pb=admClaimsHtml()+ppHtml();h+=(pb||'<div style="padding:16px;color:#9ab;text-align:center">\u2705 Abhi koi approval baaki nahi hai.</div>')+'</div>';el.innerHTML=h;return;}
     Object.keys(USERS).forEach(function(n){var u=USERS[n],me=ME&&ME.name===n;
       h+='<div class="ur"><b>'+esc(n)+(u.role==='admin'?' 👑':'')+'</b>'+(u.role!=='admin'?'<button class="sm'+(ADMV===n?' on':'')+'" data-ua="edit" data-n="'+esc(n)+'" type="button">⚙️ Settings</button>':'')+'<button class="sm'+(ADMPW===n?' on':'')+'" data-ua="pw" data-n="'+esc(n)+'" type="button">🔑 Password</button>'+(u.role!=='admin'?'<button class="sm red" data-ua="del" data-n="'+esc(n)+'" type="button">'+(DELARM===n?'⚠️ Pakka? Dobara dabao':'🗑')+'</button>':'')
-        +(u.role!=='admin'?'<div style="width:100%;color:var(--mut);font-size:.85rem">'+(u.dep&&u.dep.length?'👥 '+esc(u.dep.join(', ')):'⚠️ Department nahi diya — poore orders aayenge')+(u.on===false?' · 🔕 Awaaz band':'')+'</div>':'')+'</div>';
+        +(u.role==='viewer'?'<div style="width:100%;color:var(--mut);font-size:.85rem">\uD83D\uDC41 Viewer \u2014 sab dekhe, koi button nahi, sirf beep'+(u.on===false?' \u00B7 \uD83D\uDD15 Awaaz band':'')+'</div>':u.role!=='admin'?'<div style="width:100%;color:var(--mut);font-size:.85rem">'+(u.dep&&u.dep.length?'👥 '+esc(u.dep.join(', ')):'⚠️ Department nahi diya — poore orders aayenge')+(u.on===false?' · 🔕 Awaaz band':'')+'</div>':'')+'</div>';
       if(ADMPW===n)h+='<div class="sr" style="margin-top:6px"><b>🔑 '+esc(n)+' ka naya password</b><input class="t" id="ad-np" type="text" placeholder="Naya password (kam se kam 4)" maxlength="30"><div class="err" id="ad-pe" style="color:#FF9EA1;margin-top:6px" hidden></div><button class="btn ok" data-ua="pwok" data-n="'+esc(n)+'" type="button" style="width:100%;margin-top:10px">Password badlo</button></div>';
       if(ADMV===n&&u.role!=='admin')h+=admEdit(n,u);
     });
     h+='<div class="ur" style="display:block"><b>⌛ Purana order apne aap hatao</b><div style="color:var(--mut);font-size:.85rem;margin:4px 0 8px">Jo order itne ghante baad bhi ready/complete nahi hua, wo Naya order / Ready se hat jayega</div><select class="t" id="ad-exp">'+[2,3,4,5,6,8,12].map(function(n){return '<option value="'+n+'"'+(EXPH===n?' selected':'')+'>'+n+' ghante</option>';}).join('')+'</select></div>';
-    h+='<div class="ur" style="display:block"><b>➕ Naya staff</b><input class="t" id="ad-n" type="text" placeholder="Staff ka naam" maxlength="20"><input class="t" id="ad-p" type="text" placeholder="Password (kam se kam 4)" maxlength="30"><div class="err" id="ad-e" style="color:#FF9EA1;margin-top:6px" hidden></div><label style="display:flex;gap:10px;align-items:center;margin-top:10px"><input type="checkbox" id="ad-st"><span>\uD83C\uDFB5 Is staff ko <b>Settings tab</b> dena hai? (awaaz / department badalne ka)</span></label><button class="btn ok" data-ua="add" type="button" style="width:100%;margin-top:10px">Staff jodo</button></div></div>';
+    h+='<div class="ur" style="display:block"><b>➕ Naya staff</b><input class="t" id="ad-n" type="text" placeholder="Staff ka naam" maxlength="20"><input class="t" id="ad-p" type="text" placeholder="Password (kam se kam 4)" maxlength="30"><div class="err" id="ad-e" style="color:#FF9EA1;margin-top:6px" hidden></div><label style="display:flex;gap:10px;align-items:center;margin-top:10px"><input type="checkbox" id="ad-st"><span>\uD83C\uDFB5 Is staff ko <b>Settings tab</b> dena hai? (awaaz / department badalne ka)</span></label><label style="display:flex;gap:10px;align-items:center;margin-top:10px"><input type="checkbox" id="ad-vw"><span>\uD83D\uDC41 <b>Viewer</b> banao \u2014 sab dekhe, accept / decline / koi button nahi, sirf beep (awaaz nahi)</span></label><button class="btn ok" data-ua="add" type="button" style="width:100%;margin-top:10px">Staff / Viewer jodo</button></div></div>';
     el.innerHTML=h;
   }
   function admEdit(n,u){
+    if(u.role==='viewer'){var sn0=u.snd||{},opt0=function(cur){return '<option value="off"'+(cur==='off'?' selected':'')+'>\uD83D\uDD07 Band</option>'+TONES.map(function(t){return '<option value="'+t.id+'"'+(t.id===cur?' selected':'')+'>'+t.n+'</option>';}).join('')+QUICK.map(function(t){return '<option value="'+t.id+'"'+(t.id===cur?' selected':'')+'>'+t.n+'</option>';}).join('');};var hv='<div class="sr" style="margin-top:6px"><label style="display:flex;gap:10px;align-items:center;margin-bottom:10px"><input type="checkbox" data-uo="'+esc(n)+'"'+(u.on!==false?' checked':'')+'><span>Is phone par beep / notification chalu</span></label><div class="sub" style="text-align:left;margin:6px 0 4px"><b>Beep (sirf awaaz, bolna nahi)</b></div>';EVS.forEach(function(e){var cur=sn0[e[0]]||e[2];hv+='<div class="sr"><div>'+e[1]+'</div><div class="sr2"><select data-ue="'+e[0]+'" data-n="'+esc(n)+'">'+opt0(cur)+'</select></div></div>';});return hv+'</div>';}
     var deps=allDeps(),sn=u.snd||{},vo=Object.assign({},DEFAULTS_V,u.voice||{});
     var h='<div class="sr" style="margin-top:6px"><label style="display:flex;gap:10px;align-items:center;margin-bottom:10px"><input type="checkbox" data-ust="'+esc(n)+'"'+(u.st?' checked':'')+'><span>\uD83C\uDFB5 Settings tab dena hai (staff apni awaaz / department badal sake)</span></label><label style="display:flex;gap:10px;align-items:center;margin-bottom:10px"><input type="checkbox" data-udl="'+esc(n)+'"'+(u.dlv?' checked':'')+'><span>\uD83D\uDEF5 Delivery boy hai (delivery order yahi complete karega)</span></label><b>👥 Is staff ko kya department milega</b>';
     if(!deps.length)h+='<div class="sub" style="text-align:left">Abhi koi department nahi mila. Billing me menu item par staff chuno.</div>';
@@ -780,7 +785,7 @@ body:not([data-role=staff]) #pwb{display:none}
   function admAdd(){
     var n=$('#ad-n').value.trim(),p=$('#ad-p').value,er=$('#ad-e');function bad(t){er.hidden=false;er.textContent=t;}
     if(!n){bad('Naam likho');return;}if(USERS[n]){bad('Ye naam pehle se hai');return;}if(p.length<4){bad('Password kam se kam 4 akshar');return;}
-    var salt=rndSalt();hashPw(p,salt).then(function(h){USERS[n]={h:h,s:salt,role:'staff',dep:[],snd:{},voice:Object.assign({},DEFAULTS_V),on:true,st:!!($('#ad-st')&&$('#ad-st').checked)};saveUsers();ADMV=n;drawAdm();toast('✅ '+n+' jud gaya — ab department chuno');});
+    var salt=rndSalt();hashPw(p,salt).then(function(h){var vw=!!($('#ad-vw')&&$('#ad-vw').checked);USERS[n]={h:h,s:salt,role:vw?'viewer':'staff',dep:[],snd:{},voice:Object.assign({},DEFAULTS_V,vw?{on:false}:{}),on:true,st:vw?false:!!($('#ad-st')&&$('#ad-st').checked)};saveUsers();ADMV=vw?'':n;drawAdm();toast(vw?'\u2705 '+n+' Viewer ban gaya':'\u2705 '+n+' jud gaya \u2014 ab department chuno');});
   }
   function admPw(n){ADMPW=ADMPW===n?'':n;drawAdm();}
   function admPwOk(n){
@@ -869,6 +874,7 @@ body:not([data-role=staff]) #pwb{display:none}
 })();
 </script><script>
 /* Android app bridge (does nothing in a normal browser): hand config, department, tone and voice choice to the app's background service */
+document.addEventListener('click',function(e){if(document.body.getAttribute('data-role')!=='viewer')return;var t=e.target.closest&&e.target.closest('[data-a],[data-chok],[data-fw],[data-paym],[data-rr],[data-cl],[data-pw],[data-msgok],#cfgb,#tnb,#pwb,#snd');if(t){e.stopImmediatePropagation();e.preventDefault();try{var te=document.getElementById('toast');te.textContent='\uD83D\uDC41 Viewer \u2014 sirf dekh sakte ho';te.classList.add('on');setTimeout(function(){te.classList.remove('on');},2500);}catch(x){}}},true);
 (function(){var last='',ld='',lt='',lv='';setInterval(function(){try{if(!window.AndroidKitchen)return;var c=localStorage.getItem('hr12-dhaba-fbcfg');if(c&&c!==last){last=c;AndroidKitchen.setConfig(c);}var d=localStorage.getItem('hr12-k-dep')||'[]';try{var da=JSON.parse(d)||[],ss=JSON.parse(localStorage.getItem('hr12-k-sess')||'null');if(ss&&ss.u&&da[0]!=='__logout__'){da.push('@@'+(localStorage.getItem('hr12-k-role')==='admin'?'*':ss.u));d=JSON.stringify(da);}}catch(e){}if(d!==ld){ld=d;AndroidKitchen.setDeps(d);}var t=localStorage.getItem('hr12-k-tone')||'t3';if(t!==lt){lt=t;AndroidKitchen.setTone(t);}var v=localStorage.getItem('hr12-k-voice')||'';if(v!==lv){lv=v;var o={};try{o=JSON.parse(v||'{}')||{};}catch(e){}AndroidKitchen.setVoice(o.on!==false);if(AndroidKitchen.setVoiceOpt)AndroidKitchen.setVoiceOpt(o.rate||0.7,o.male!==false);}}catch(e){}},3000);})();
 </script>
 <script>(function(){function f(t){try{var d=new Date(t);return d.toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})+', '+d.toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'});}catch(e){return '';}}
