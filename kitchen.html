@@ -149,6 +149,21 @@ body:not([data-role=staff]) #pwb{display:none}
 #pwm input{width:100%;box-sizing:border-box;padding:13px;border-radius:12px;border:1px solid #2E4352;background:#0B1116;color:#fff;font:inherit;margin-top:8px}
 #pwm .pb{width:100%;border:0;border-radius:12px;padding:14px;font:inherit;font-weight:800;margin-top:10px;background:#2E9E5B;color:#fff}
 #pwm .pb.g{background:#24394a}
+body[data-boy="1"]{--bg:#0B1A2E;--card:#12294A;--ink:#F4F8FF;--mut:#9DB6D6;--line:#244A7A;--new:#FF9F1C;--acc:#21C7B0;--rdy:#FF9F1C;background:radial-gradient(120% 60% at 50% 0,#14355F 0,#0B1A2E 60%) fixed}
+body[data-boy="1"] header{background:linear-gradient(90deg,#0A2342,#0E3B5C);border-bottom:1px solid #244A7A}
+body[data-boy="1"] #depbar{background:#0F2A4A;color:#BFE0FF}
+body[data-boy="1"] #clbar{display:none}
+body[data-boy="1"] .tabs{background:linear-gradient(#0B1A2E 70%,transparent)}
+body[data-boy="1"] .tab{background:linear-gradient(160deg,#18365F,#10274A);box-shadow:0 3px 0 #08142A}
+body[data-boy="1"] .tab[data-tab=pend][aria-pressed=true]{background:linear-gradient(160deg,#FFB13B,#E8710A);color:#231100}
+body[data-boy="1"] .tab[data-tab=comp][aria-pressed=true]{background:linear-gradient(160deg,#2FE0C8,#0E9F8E);color:#03211D}
+body[data-boy="1"] .tab[aria-pressed=true] small{color:inherit;opacity:.85}
+body[data-boy="1"] .card{background:linear-gradient(160deg,#16305A,#10264A);border:1px solid #244A7A;border-radius:18px;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+body[data-boy="1"] .card.ready{border-left:5px solid #FF9F1C}body[data-boy="1"] .card.done{border-left:5px solid #21C7B0}
+body[data-boy="1"] [data-bp=cash]{background:linear-gradient(160deg,#2EBE6B,#1C8A4B)}
+body[data-boy="1"] [data-bp=online]{background:linear-gradient(160deg,#3B8BFF,#1F5FD1)}
+body[data-boy="1"] [data-bp=credit]{background:linear-gradient(160deg,#FFA63D,#D9760A);color:#1E0E00}
+body[data-boy="1"] [data-bp]{border-radius:14px;font-weight:800;box-shadow:0 3px 0 rgba(0,0,0,.35);transition:transform .1s}body[data-boy="1"] [data-bp]:active{transform:scale(.95)}
 </style></head><body>
 <header><h1><span class="dot" id="dot"></span>HR 12 Kitchen</h1><button class="hb" id="snd" type="button">🔔 Awaaz ON</button><button class="hb" id="tnb" type="button">🎵 / 👥</button><button class="hb" id="adb" type="button">👤</button><button class="hb" id="ptb" type="button">🏆</button><button class="hb" id="cfgb" type="button">⚙️</button><button class="hb" id="pwb" type="button">🔑</button><button class="hb" id="lgo" type="button">🚪</button><div id="tones" hidden></div></header><div id="vtag" style="padding:3px 12px;font-size:.72rem;color:#8aa;text-align:right"></div><div id="depbar" hidden style="padding:6px 12px;background:#1C2A34;color:#9fd8ff;font-weight:700;font-size:.85rem"></div><div id="lock" hidden style="background:#B3261E;color:#fff;padding:10px 12px;font-weight:700;text-align:center">🔇 Awaaz abhi band hai — screen par kahin ek baar dabao (phir order aate hi bajegi)</div>
 <div id="setup" class="setup" hidden></div>
@@ -157,7 +172,7 @@ body:not([data-role=staff]) #pwb{display:none}
 <div id="list"></div>
 <script>
 (function(){
-  var KBUILD=70,KDATE="2 Jan 2027",EXPH=5,NEEDUNL=false,CLR=0,CLRARM=0;window.KBUILD=KBUILD;window.KDATE=KDATE;try{CLR=+localStorage.getItem('hr12-k-clr')||0;}catch(e){}
+  var KBUILD=72,KDATE="2 Jan 2027",EXPH=5,NEEDUNL=false,CLR=0,CLRARM=0;window.KBUILD=KBUILD;window.KDATE=KDATE;try{CLR=+localStorage.getItem('hr12-k-clr')||0;}catch(e){}
   var TABS_A=[['new','🆕','Naye','OK dabao'],['acc','🔥','Ban rahe','Ready karo'],['rdy','✅','Ready','Hide karo'],['all','📋','Sab KOT','sab orders']],TABS_S=[['new','🆕','Naya order','OK dabao'],['acc','🔥','Ban raha','Ready karo'],['rdy','✅','Order ready','Complete karo'],['done','📦','Order complete','ho chuke']],TABS_B=[['pend','\uD83D\uDCC4','Pending order bill','ready orders'],['comp','\u2705','Complete order bill','ho chuke']],TABS_V=[['new','🆕','Naya order','naye'],['all','📋','Sab order','sab'],['usr','👥','Users','list']],TABS=TABS_A,PREVCNT={},PREVTAB='new';
   var LASTSTAFF='',ME=null,ROLE='',KUR=null,USERS=null,UL=false,TRIES=0,LOCKT=0,SESSK='hr12-k-sess',ADMV='',ADMPW='',DELARM='',PTS={},PPH={},KPR=null,KVR=null,KV={};
   var ORD={},TAB='new',REF=null,SEEN={},FIRST=true,SOUND=true,AC=null,STAT='';
@@ -358,6 +373,7 @@ body:not([data-role=staff]) #pwb{display:none}
     render(0);window.scrollTo(0,0);},true);
   document.addEventListener('change',function(e){var t=e.target;if(ROLE==='viewer'&&t&&t.getAttribute&&t.getAttribute('data-vdi')){if(t.value){VDAY=t.value;if(VDAY>dkey(Date.now()))VDAY=dkey(Date.now());}render(0);}},true);
   function render(dir){
+    try{document.body.setAttribute('data-boy',(ROLE==='staff'&&isBoy())?'1':'');}catch(e){}
     if(ROLE==='staff'){TABS=isBoy()?TABS_B:TABS_S;if(TABS.map(function(t){return t[0];}).indexOf(TAB)<0)TAB=TABS[0][0];}
     var A=list(true),cnt={all:A.length};TABS.forEach(function(t){cnt[t[0]]=0;});
     A.forEach(function(o){var b=tabOf(o);if(b&&cnt[b]!=null)cnt[b]++;});
@@ -370,7 +386,7 @@ body:not([data-role=staff]) #pwb{display:none}
     rows.sort(function(a,b){return TAB==='rdy'||TAB==='all'||TAB==='done'||TAB==='comp'?(b.ts-a.ts):(a.ts-b.ts);});
     var hint={pend:'Koi ready delivery order nahi 👍',comp:'Abhi koi complete order nahi',new:'Koi naya order nahi 👍',acc:'Abhi kuch ban nahi raha',rdy:'Koi ready order nahi',done:'Abhi koi complete order nahi',all:'Aaj koi KOT nahi'}[TAB];
     var ln=$('#list'),clr=(TAB==='all'&&rows.length&&ROLE==='admin')?'<button type="button" class="btn gr" id="clr" style="width:100%;background:'+(CLRARM?'#E5484D':'#3A4C58')+'">'+(CLRARM?'⚠️ Pakka? Dobara dabao — '+rows.length+' KOT hat jayenge':'🧹 Sab KOT clear karo ('+rows.length+')')+'</button>':'';
-    ln.innerHTML=clr+(rows.length?rows.map(card).join(''):'<div class="empty">'+hint+'</div>');
+    ln.innerHTML=clr+(rows.length?rows.map(card).join(''):'<div class="empty">'+hint+'</div>');try{if(ROLE==='staff'&&isBoy())bImgLoad();}catch(e){}
     if(dir){ln.className=dir>0?'sl-l':'sl-r';}
   }
   function goTab(d){var ix=TABS.map(function(t){return t[0];}).indexOf(TAB),nx=ix+d;if(nx<0||nx>=TABS.length)return;TAB=TABS[nx][0];sfx('tab');render(d);}
@@ -472,6 +488,14 @@ body:not([data-role=staff]) #pwb{display:none}
     h+=(KV&&KV.intro?'<div class="sr2"><button type="button" class="tn" id="kv-del" style="margin:0">\uD83D\uDD07 Koi nahi (phone ki awaaz)</button></div><div class="sub" style="text-align:left">\u2705 Ek awaaz lagi hui hai</div>':'<div class="sub" style="text-align:left">Abhi koi awaaz nahi lagi (phone ki awaaz chal rahi hai)</div>');
     return h;}
   function billImg(o,cb){toast('Bill ki image la rahe hain...');window.__kvdb.doc('config/kb_'+o.id).get().then(function(sn){var d=sn&&sn.exists?(sn.data()||{}).d:'';if(!d){try{var q={};q[o.id]={ibq:Date.now()};if(REF)REF.set({orders:q},{merge:true});}catch(e){}toast('Bill JPG abhi bani nahi (Billing app khula hona chahiye). 10 second baad dobara dabao.');return;}cb(d);},function(){toast('Image nahi mili');});}
+  var BIMG={},BTRY={},BTM=0;
+  function bImgHtml(o){var d=BIMG[o.id];return d?'<img src="'+d+'" data-bo="1" data-id="'+esc(o.id)+'" style="display:block;width:100%;max-height:420px;object-fit:contain;background:#fff;border-radius:12px;margin-top:8px" alt="Bill">':'<div class="sub" style="text-align:center;padding:14px 8px;margin-top:8px;border-radius:12px;background:rgba(255,255,255,.06)">\u23F3 Bill JPG aa rahi hai...</div>';}
+  function bImgLoad(){if(!window.__kvdb)return;var miss=0;[].forEach.call(document.querySelectorAll('#list [data-bi]'),function(el){var id=el.getAttribute('data-bi'),o=ORD[id];if(!o||BIMG[id])return;if(el.getAttribute('data-bl'))return;miss++;el.setAttribute('data-bl','1');
+      window.__kvdb.doc('config/kb_'+id).get().then(function(sn){var d=sn&&sn.exists?(sn.data()||{}).d:'';el.removeAttribute('data-bl');
+        if(d){BIMG[id]=d;var e2=document.querySelector('#list [data-bi="'+id+'"]');if(e2)e2.innerHTML=bImgHtml(o);return;}
+        BTRY[id]=(BTRY[id]||0)+1;if(BTRY[id]===1){try{var q={};q[id]={ibq:Date.now()};if(REF)REF.set({orders:q},{merge:true});}catch(e){}}
+        if(BTRY[id]<7){clearTimeout(BTM);BTM=setTimeout(bImgLoad,10000);}
+      },function(){el.removeAttribute('data-bl');});});}
   function custPhone(o){var m=String(o.mob||'').replace(/\D/g,'').slice(-10);return m.length===10?'91'+m:'';}
   function boyCust(o){var ph=custPhone(o);if(!ph)toast('Customer ka number nahi hai \u2014 WhatsApp me khud chuno');var txt='North Indian HR 12 Dhaba\nOrder #'+(o.no||'')+' ka bill'+(o.tot?' \u20B9'+o.tot:'')+'. Dhanyavaad! \uD83D\uDE4F';
     billImg(o,function(d){var fn='Bill-'+(o.no||o.id)+'.jpg';
@@ -529,7 +553,7 @@ body:not([data-role=staff]) #pwb{display:none}
      .catch(function(er){var nm=(er&&er.name)||'error';if(m)m.textContent='Mic nahi khula ('+nm+'). '+(window.AndroidKitchen?'Is Kitchen APK me mic abhi band hai \u2014 Chrome me ye link kholkar record karo: vikash-myapp.github.io/Billing/kitchen.html':'Browser ki ijazat (lock icon) me Microphone Allow karo.');});});
   function clRender(){var el=$('#clbar');if(!el)return;var ae=document.activeElement;if(ae&&el.contains(ae)&&/INPUT|SELECT|TEXTAREA/.test(ae.tagName))return;if(!ME){el.innerHTML='';return;}
     var h='';
-    if(ROLE==='staff'){h+='<button type="button" class="btn ok" data-cl="new" style="width:100%">\u2795 Mera order (apne liye / khud liya)</button>';
+    if(ROLE==='staff'&&!isBoy()){h+='<button type="button" class="btn ok" data-cl="new" style="width:100%">\u2795 Mera order (apne liye / khud liya)</button>';
       clMine().forEach(function(c){var hb='<button type="button" class="btn" data-cl="hid" data-id="'+esc(c.id)+'" style="margin-top:6px">\uD83D\uDDD1 Hatao</button>',s=c.st==='new'?'<button type="button" class="btn rdy" data-cl="rdy" data-id="'+esc(c.id)+'" style="margin-top:6px">\uD83C\uDF7D Ready karo</button> '+hb:c.st==='ready'?'<div style="color:#FFD27A;font-weight:700;margin-top:4px">\u23F3 Admin approval baaki</div>'+hb:c.st==='ok'?'<div style="color:#6FDC8C;font-weight:700;margin-top:4px">\u2705 Approve hua \u2014 point mil jayenge</div><button type="button" class="btn" data-cl="hid" data-id="'+esc(c.id)+'" style="margin-top:6px">\uD83D\uDDD1 Hatao</button>':'<div style="color:#FF8A80;font-weight:700;margin-top:4px">\u274C Admin ne reject kiya</div><button type="button" class="btn" data-cl="hid" data-id="'+esc(c.id)+'" style="margin-top:6px">\uD83D\uDDD1 Hatao</button>';
         h+='<div style="margin-top:8px;padding:10px;border-radius:12px;background:#1b2733"><b>'+esc(clLabel(c))+'</b>'+s+'</div>';});}
     if(ROLE==='admin'){var nA=admPendN(),bt=$('#adb');if(bt)bt.textContent=nA?'\uD83D\uDC64 \u2B50'+nA:'\uD83D\uDC64';var ad=$('#adm');if(ad&&!ad.hidden&&ADT==='pts'&&!(ae&&ad.contains(ae)&&/INPUT|SELECT|TEXTAREA/.test(ae.tagName)))drawAdm();}
@@ -598,8 +622,8 @@ body:not([data-role=staff]) #pwb{display:none}
     var SL={new:'🆕 Naya',accepted:'🔥 Ban raha',ready:'✅ Ready',done:'🗑 Hide kiya',cancelled:'❌ CANCEL',rejected:'⛔ Reject'};
     if(ROLE==='staff'&&ME&&(o.st==='accepted'||o.st==='ready')&&o.accBy&&o.accBy!==ME.name)acts='<div class="sub" style="text-align:left;font-weight:700;color:#FFD27A">🔒 Order accept by '+esc(o.accBy)+' — wahi ready / complete karega</div>';
     var nt=function(t){return '<div class="sub" style="text-align:left;font-weight:700;color:#FFD27A">'+t+'</div>';};
-    if(isBoy()){var bq='<button type="button" class="btn fw" data-bc="1" data-id="'+esc(o.id)+'" style="margin-top:6px">\uD83D\uDCF2 Customer ko JPG bhejo'+(o.mob?' ('+esc(String(o.mob).replace(/\D/g,'').slice(-10))+')':'')+'</button><button type="button" class="btn" data-bo="1" data-id="'+esc(o.id)+'" style="margin-top:6px;background:#1d4b5a;color:#fff">\uD83D\uDCC4 Bill kholo</button>';
-      acts=o.st==='ready'?bq+'<div class="sub" style="text-align:left;font-weight:700;margin-top:10px">Payment kaise mila? Dabate hi order complete:</div><div style="display:flex;gap:8px;margin-top:6px">'+Object.keys(PMN).map(function(k){return '<button type="button" class="btn gr" data-bp="'+k+'" data-id="'+esc(o.id)+'" style="flex:1;padding:14px 4px">'+PMN[k]+'</button>';}).join('')+'</div>':o.st==='done'?'<button type="button" class="btn" data-bo="1" data-id="'+esc(o.id)+'" style="margin-top:6px;background:#1d4b5a;color:#fff">\uD83D\uDCC4 Bill kholo</button>':'';}
+    if(isBoy()){var bq='<button type="button" class="btn fw" data-bc="1" data-id="'+esc(o.id)+'" style="margin-top:6px;width:100%;display:block;background:linear-gradient(160deg,#25D366,#128C7E);color:#fff">\uD83D\uDCF2 Customer ko JPG bhejo'+(o.mob?' ('+esc(String(o.mob).replace(/\D/g,'').slice(-10))+')':'')+'</button>';
+      acts=o.st==='ready'?'<div style="width:100%"><div data-bi="'+esc(o.id)+'">'+bImgHtml(o)+'</div>'+bq+'<div class="sub" style="text-align:left;font-weight:700;margin-top:10px">Payment kaise mila? Dabate hi order complete:</div><div style="display:flex;gap:8px;margin-top:6px">'+Object.keys(PMN).map(function(k){return '<button type="button" class="btn gr" data-bp="'+k+'" data-id="'+esc(o.id)+'" style="flex:1;padding:14px 4px">'+PMN[k]+'</button>';}).join('')+'</div></div>':o.st==='done'?'<button type="button" class="btn" data-bo="1" data-id="'+esc(o.id)+'" style="margin-top:6px;background:#1d4b5a;color:#fff;width:100%;display:block">\uD83D\uDCC4 Bill kholo</button>':'';}
     else if(ROLE==='staff'&&o.st==='ready'&&o.ot==='delivery'&&boys().length)acts=nt('🛵 Delivery boy complete karega'+(o.dvn?' ('+esc(o.dvn)+')':''));
     if(TAB==='all'||TAB==='done'||TAB==='usr')acts='';
     return '<div class="card '+esc(o.st)+'"><div class="top"><div><div class="no">#'+esc(o.no)+((TAB==='all'||TAB==='done'||TAB==='usr')?'<span class="stl">'+(ROLE==='viewer'&&o.st==='done'?'📦 Complete':SL[o.st])+'</span>':'')+'</div><span class="tag">'+esc(otLabel(o))+'</span>'+(o.name?' <span style="color:var(--mut)">'+esc(o.name)+'</span>':'')+'</div><div class="ago'+(late?' late':'')+'">'+esc(ago(o.ts))+'</div></div>'+
