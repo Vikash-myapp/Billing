@@ -1,7 +1,7 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <script>
 /* Self-update stub: BUILD is this file's version. A newer downloaded copy (Settings > App update) runs instead. */
-var BUILD=528,BDATE="1 Jan 2027";
+var BUILD=530,BDATE="1 Jan 2027";
 (function(){
   if(window.__ovr){try{localStorage.removeItem('hr12-ovr-boot');}catch(e){}return;}
   try{
@@ -2389,14 +2389,33 @@ document.addEventListener('click',function(ev){
   b64Of(im.blob).then(function(b){window.AndroidBridge.sendWA(b,im.fname,im.blob.type||'image/jpeg',tx,m[1]);}).catch(function(){say('Image bhejne me dikkat');});
 },true);
 function b64Of(blob){return new Promise(function(res,rej){var fr=new FileReader();fr.onload=function(){res(String(fr.result).split(',')[1]||'');};fr.onerror=function(){rej(new Error('read'));};fr.readAsDataURL(blob);});}
-function imgSheet(blob,fname,text){
+function imgSheet(blob,fname,text,mob){
   var old=document.getElementById('imgsheet');if(old)old.remove();
   var u=URL.createObjectURL(blob),d=document.createElement('div');d.id='imgsheet';d.setAttribute('role','dialog');
   d.style.cssText='position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.85);display:flex;flex-direction:column;align-items:center;padding:10px;gap:8px';
   d.innerHTML='<div style="color:#fff;font-weight:700;text-align:center;font-size:.95rem">Image ready \u2014 Download dabao, phir WhatsApp me paperclip se Gallery se attach karo</div><div style="flex:1;min-height:0;width:100%;overflow:auto;text-align:center"><img alt="" src="'+u+'" style="max-width:100%;border-radius:8px;background:#fff"></div><div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center"><a class="btn primary" id="is-dl" href="'+u+'" download="'+esc(fname)+'">Download</a><button type="button" class="btn" id="is-sh">Share</button><button type="button" class="btn" id="is-x">Close</button></div>';
   document.body.appendChild(d);
+  /* Android app ke andar browser ka Download / Share nahi chalta: app bridge se bhejo */
+  var br=window.AndroidBridge,mime=blob.type||'image/jpeg';
+  if(br){
+    var dlb=d.querySelector('#is-dl'),shb=d.querySelector('#is-sh'),bar=dlb.parentNode;
+    if(br.saveImage)dlb.onclick=function(e){e.preventDefault();b64Of(blob).then(function(b){br.saveImage(b,fname,mime);say('Image save ho gayi');}).catch(function(){say('Image save nahi hui');});};
+    else dlb.remove();
+    if(br.shareImage)shb.setAttribute('data-br','1');else if(br.sendWA||br.sendMulti)shb.remove();
+    if(br.sendWA||br.sendMulti){
+      d.firstElementChild.textContent='Image ready \u2014 number likho aur WhatsApp par bhejo (number khali chhodo to WhatsApp me chat chuno)';
+      var row=document.createElement('div');row.style.cssText='display:flex;gap:8px;width:100%;max-width:420px';
+      row.innerHTML='<input id="is-m" type="tel" inputmode="numeric" maxlength="10" placeholder="Mobile (10 digit)" style="flex:1;min-width:0;padding:10px;border-radius:10px;border:0;font:inherit;background:#fff;color:#222"><button type="button" class="btn primary" id="is-wa">WhatsApp par bhejo</button>';
+      d.insertBefore(row,bar);
+      var mi=row.querySelector('#is-m');mi.value=mob||'';
+      row.querySelector('#is-wa').onclick=function(){
+        var m=mi.value.replace(/\D/g,'');if(m&&m.length!==10){say('10 digit mobile number likho, ya khali chhodo.');return;}
+        b64Of(blob).then(function(b){if(m&&br.sendWA)br.sendWA(b,fname,mime,text||'','91'+m);else if(br.sendMulti)br.sendMulti(JSON.stringify([b]),'QR',m?'91'+m:'');else say('Number likho.');}).catch(function(){say('Image bhejne me dikkat');});
+      };
+    }
+  }
   d.querySelector('#is-x').onclick=function(){d.remove();setTimeout(function(){URL.revokeObjectURL(u);},2000);};
-  d.querySelector('#is-sh').onclick=async function(){try{var f=new File([blob],fname,{type:blob.type||'image/jpeg'});if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share(text?{files:[f],text:text}:{files:[f]});else say('Share not supported here. Screenshot or long-press the image.');}catch(e){}};
+  var shBtn=d.querySelector('#is-sh');if(shBtn)shBtn.onclick=async function(){try{if(shBtn.getAttribute('data-br')){br.shareImage(await b64Of(blob),fname,mime,text||'');return;}var f=new File([blob],fname,{type:blob.type||'image/jpeg'});if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share(text?{files:[f],text:text}:{files:[f]});else say('Share not supported here. Screenshot or long-press the image.');}catch(e){}};
 }
 var FBDL={save:async function(o){
   var br=window.AndroidBridge;
@@ -2716,7 +2735,7 @@ function bSheet(id){
   function oldDue(r){return r.cust?Math.max(r2(custBal(r.cust)-billDue(r)),0):0;}
   function doneView(){
     var r=fresh(),due=billDue(r),od=oldDue(r);
-    d.innerHTML='<div style="background:var(--card,#fff);color:var(--text,#222);border-radius:18px 18px 0 0;padding:16px;width:100%;max-width:480px"><b>Order #'+esc(r.no)+' complete — baaki: '+money(Math.max(due,0))+'</b>'+(od>0?'<div style="margin-top:6px;padding:8px 10px;border-radius:10px;background:#FFF1D6;color:#7A4A00;font-weight:700">⚠️ Purana baaki (pichla hisaab): '+money(od)+'<br>Total dena baaki: '+money(Math.max(due,0)+od)+'</div>':'')+'<div style="display:flex;gap:8px;margin:12px 0"><button type="button" class="btn primary" style="flex:1;padding:13px" data-b="cash">Cash mila</button><button type="button" class="btn primary" style="flex:1;padding:13px" data-b="onl">Online mila</button></div>'+payListHtml(r)+(due>0?'<div style="display:flex;gap:8px;margin:0 0 8px"><input type="number" inputmode="decimal" id="bs-disc" placeholder="Discount ₹" style="flex:1;padding:11px;border-radius:10px;border:1px solid #bbb;font-size:1rem"><button type="button" class="btn" style="padding:11px 14px;font-weight:700" data-b="disc">Discount do</button></div>':'')+'<button type="button" class="btn" style="'+BS+'" data-b="cr">Credit (udhar) me daalo</button><button type="button" class="btn" style="'+BS+'" data-b="back">Wapas</button><div id="bs-m"></div></div>';
+    d.innerHTML='<div style="background:var(--card,#fff);color:var(--text,#222);border-radius:18px 18px 0 0;padding:16px;width:100%;max-width:480px"><b>Order #'+esc(r.no)+' complete — baaki: '+money(Math.max(due,0))+'</b>'+(od>0?'<div style="margin-top:6px;padding:8px 10px;border-radius:10px;background:#FFF1D6;color:#7A4A00;font-weight:700">⚠️ Purana baaki (pichla hisaab): '+money(od)+'<br>Total dena baaki: '+money(Math.max(due,0)+od)+'</div>':'')+(due>0?'<div style="display:flex;gap:8px;margin:12px 0"><button type="button" class="btn primary" style="flex:1;padding:13px" data-b="cash">Cash mila</button><button type="button" class="btn primary" style="flex:1;padding:13px" data-b="onl">Online mila</button></div>':'<div style="margin:12px 0;padding:10px 12px;border-radius:10px;background:#E4F5EA;color:#17703A;font-weight:700">\u2705 Payment clear hai</div><button type="button" class="btn primary" style="'+BS+'" data-b="cash">Customer ko Thank you bhejo</button>')+payListHtml(r)+(due>0?'<div style="display:flex;gap:8px;margin:0 0 8px"><input type="number" inputmode="decimal" id="bs-disc" placeholder="Discount ₹" style="flex:1;padding:11px;border-radius:10px;border:1px solid #bbb;font-size:1rem"><button type="button" class="btn" style="padding:11px 14px;font-weight:700" data-b="disc">Discount do</button></div>':'')+(due>0?'<button type="button" class="btn" style="'+BS+'" data-b="cr">Credit (udhar) me daalo</button>':'')+'<button type="button" class="btn" style="'+BS+'" data-b="back">Wapas</button><div id="bs-m"></div></div>';
   }
   function sendView(txt,fn){
     var r=fresh();
@@ -3117,11 +3136,11 @@ function coQrPoster(){
     return new Promise(function(res){cv.toBlob(function(b){res(b);},'image/jpeg',0.92);});
   }catch(e){return null;}
 }
-async function coQrShow(){
+async function coQrShow(mob){
   if(typeof QRCode==='undefined'){say('QR banane ke liye internet chahiye. Net on karke dobara dabao.');return;}
   var pr=coQrPoster();if(!pr){say('QR nahi ban paya.');return;}
   var b=await pr;if(!b){say('QR nahi ban paya.');return;}
-  imgSheet(b,'order-qr.jpg','Scan karke order karo: '+COLINK);
+  imgSheet(b,'order-qr.jpg','Scan karke order karo: '+COLINK,/^\d{10}$/.test(mob||'')?mob:'');
 }
 function coSendLink(){
   var old=document.getElementById('cosend');if(old)old.remove();
@@ -3136,7 +3155,7 @@ function coSendLink(){
   l.addEventListener('click',function(e){var b=e.target.closest('[data-m]');if(!b)return;mi.value=String(b.getAttribute('data-m')).replace(/\D/g,'').slice(-10);pick=b.getAttribute('data-n')||'';q.value=pick;l.innerHTML='';});
   mi.addEventListener('input',function(){var m=mi.value.replace(/\D/g,'').slice(0,10);if(m!==mi.value)mi.value=m;if(!pick||m.length<10)return;});
   o.querySelector('#cs-go').onclick=function(){var m=mi.value.replace(/\D/g,'');if(m.length!==10){msg.style.color='#c0392b';msg.textContent='10 digit mobile number daalo (ya naam se dhundo).';return;}window.open(chatHref(m,txt()),'_blank');msg.style.color='#1a7f37';msg.textContent='WhatsApp khul gaya \u2014 Send dabao.';};
-  o.querySelector('#cs-qr').onclick=function(){coQrShow();};
+  o.querySelector('#cs-qr').onclick=function(){coQrShow(mi.value.replace(/\D/g,''));};
   o.querySelector('#cs-cp').onclick=function(){copyText(txt(),'Link copy ho gaya');msg.style.color='#1a7f37';msg.textContent='Copy ho gaya.';};
   o.querySelector('#cs-x').onclick=function(){o.remove();};
   setTimeout(function(){q.focus();},100);
