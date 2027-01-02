@@ -1,7 +1,7 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <script>
 /* Self-update stub: BUILD is this file's version. A newer downloaded copy (Settings > App update) runs instead. */
-var BUILD=537,BDATE="2 Jan 2027";
+var BUILD=538,BDATE="2 Jan 2027";
 (function(){
   if(window.__ovr){try{localStorage.removeItem('hr12-ovr-boot');}catch(e){}return;}
   try{
@@ -2355,9 +2355,14 @@ function readyBoyText(b){
   T.push('\u23F0 Order time: '+fmtStamp(b.ts));
   return T.join('\n');
 }
+var RDM={};
+function kPendAcc(id){try{var o=KO[id];if(!o||!KC.on||!kRef||o.st!=='accepted')return [];var r=[],seen={};Object.keys(o.ds||{}).forEach(function(d){var e=o.ds[d];if(e&&e.st==='accepted'&&e.by&&!seen[e.by]){seen[e.by]=1;r.push(e.by);}});if(!r.length&&o.aby)r.push(o.aby);return r;}catch(e){return [];}}
 function readyFlow(id){
   var b=getRec('bills',id);if(!b)return;
-  if(!b.rdy){var n=JSON.parse(JSON.stringify(b));n.rdy=Date.now();put('bills',n);renderHome();say('Order #'+b.no+' ready \u2713. Bhejne ke liye button dobara dabao.');return;}
+  if(!b.rdy){
+    var pa=kPendAcc(id);
+    if(pa.length){var nw=Date.now();RDM[id]=RDM[id]||0;if(nw-RDM[id]<30000){say('Message pehle hi bheja hai \u2014 '+pa.join(', ')+' ready dabayega');return;}RDM[id]=nw;pa.forEach(function(nm){kmSend('\uD83C\uDF7D Order #'+b.no+' ready dabao',(nm?'s:'+nm:''));});say('\u2709 '+pa.join(', ')+' ko message gaya: Order #'+b.no+' ready dabao');return;}
+    var n=JSON.parse(JSON.stringify(b));n.rdy=Date.now();put('bills',n);renderHome();say('Order #'+b.no+' ready \u2713. Bhejne ke liye button dobara dabao.');return;}
   readySheet(b);
 }
 function readySheet(b){
